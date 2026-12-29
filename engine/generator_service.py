@@ -1141,8 +1141,20 @@ def generate_live_teams(
     count=3,
     attempts=24,
     validate=True,
+    instructions="",
 ):
+    from engine.competitive_intel import parse_team_instructions
+
     fmt = _validate_format_id(format_id)
+    parsed_instr = parse_team_instructions(instructions)
+    if parsed_instr.get("detected"):
+        if str(playstyle or "any").lower() in ("any", "", "none") and parsed_instr.get("playstyle"):
+            playstyle = parsed_instr["playstyle"] if parsed_instr["playstyle"] in PLAYSTYLE_MAP else playstyle
+        needs_list = list(needs or [])
+        for nd in parsed_instr.get("needs") or []:
+            if nd in TEAM_NEED_IDS and nd not in needs_list:
+                needs_list.append(nd)
+        needs = needs_list
     playstyle = _validate_playstyle(playstyle)
     wanted_needs = _validate_needs(needs)
     count = max(1, min(6, int(count or 3)))
@@ -1254,6 +1266,55 @@ def generate_live_teams(
             fallback.append(summarized)
 
     teams = accepted if accepted else fallback[:count]
+    try:
+        from engine.multiformat_generator import (
+            _build_mon_explanation,
+            _build_slot_alternatives,
+            _build_team_strategy,
+            _build_team_weaknesses_and_threats,
+            _get_chart,
+            _infer_mon_roles,
+            _recommend_leads,
+            _usage_val,
+        )
+        from engine.format_registry import get_format as _reg_get_format
+        stats_pokes = (bundle.get("stats") or {}).get("pokemon") or {}
+        chart = _get_chart()
+        fmt_info = _reg_get_format(fmt) or {"id": fmt, "name": SUPPORTED_FORMATS[fmt], "shortName": SUPPORTED_FORMATS[fmt], "gen": 9}
+        pool_ranked = sorted(
+            [(sp, rec, _usage_val(rec)) for sp, rec in stats_pokes.items() if isinstance(rec, dict)],
+            key=lambda x: -x[2],
+        )[:25]
+        for t in teams:
+            mons = t.get("pokemon") or []
+            used_keys = {_normalize_key(m.get("species") or m.get("name") or "") for m in mons}
+            for m in mons:
+                if not m.get("types"):
+                    m["types"] = (dex_index.get(_normalize_key(m.get("species") or m.get("name") or "")) or {}).get("types") or []
+                if not m.get("baseStats"):
+                    m["baseStats"] = (dex_index.get(_normalize_key(m.get("species") or m.get("name") or "")) or {}).get("baseStats") or {}
+                m["role"] = " / ".join(_infer_mon_roles(m)[:2])
+                if not m.get("explanation_lines"):
+                    ex = _build_mon_explanation(m, mons, chart, fmt_info)
+                    m["explanation_lines"] = ex
+                    m["explanation"] = "\n".join(ex)
+                m["alternatives"] = _build_slot_alternatives(m, stats_pokes, used_keys, allow_items=True)
+            t["recommended_leads"] = _recommend_leads(mons, dex_index, chart)
+            w_list, thr_list = _build_team_weaknesses_and_threats(mons, stats_pokes, pool_ranked, dex_index, chart)
+            t["weaknesses"] = w_list
+            t["threats"] = thr_list
+            if not t.get("strategy"):
+                t["strategy"] = _build_team_strategy(mons, PLAYSTYLE_MAP[playstyle]["label"], fmt_info, [x[0] for x in pool_ranked[:10]])
+            t["provenance"] = {
+                "source": "data.pkmn.cc (Smogon Ladder Usage Statistics)",
+                "format": fmt,
+                "generation": int(fmt_info.get("gen") or 9),
+                "battles": int((bundle.get("stats") or {}).get("battles", 0) or 0),
+                "isolation_notice": f"Strictly generated using {SUPPORTED_FORMATS[fmt]} data only.",
+            }
+    except Exception:
+        pass
+
     for index, item in enumerate(teams, start=1):
         item["rank"] = index
 
@@ -1265,6 +1326,7 @@ def generate_live_teams(
         "needs": wanted_needs,
         "seeds": seeds,
         "excludes": excludes,
+        "instructions_parsed": parsed_instr,
         "generated_candidates": len(raw_scored),
         "rejected_illegal": rejected_count,
         "validated": bool(validate),
@@ -1477,16 +1539,24 @@ def get_pokemon_suggestions(format_id, species_name):
 
 
 def export_to_pokepaste(paste, title="PokemonPilot Team", author="PokemonPilot", notes=""):
-    paste_text = str(paste or "").strip()
+    # Normalize curly apostrophes & stray whitespace so PokéPaste resolves every sprite cleanly!
+    paste_text = (
+        str(paste or "")
+        .replace("\u2019", "'")
+        .replace("\u2018", "'")
+        .replace("\u02bc", "'")
+        .strip()
+    )
     if not paste_text:
         raise ValueError("Team paste is empty.")
 
+    final_author = str(author or "").strip() or "PokemonPilot"
     response = requests.post(
         "https://pokepast.es/create",
         data={
             "paste": paste_text,
             "title": str(title or "PokemonPilot Team")[:100],
-            "author": str(author or "PokemonPilot")[:60],
+            "author": final_author[:60],
             "notes": str(notes or "Generated by PokemonPilot")[:500],
         },
         headers={"User-Agent": "PokemonPilot/1.0"},
@@ -1498,12 +1568,44 @@ def export_to_pokepaste(paste, title="PokemonPilot Team", author="PokemonPilot",
         location = response.headers["Location"]
         if location.startswith("/"):
             location = f"https://pokepast.es{location}"
-        return {"url": location, "title": title}
+        return {"url": location, "title": title, "author": final_author}
 
     if response.status_code == 200 and response.url and "pokepast.es/" in response.url:
         if not response.url.rstrip("/").endswith("/create"):
-            return {"url": response.url, "title": title}
+            return {"url": response.url, "title": title, "author": final_author}
 
     raise RuntimeError(
         f"PokéPaste returned HTTP {response.status_code}. Please copy the Showdown paste manually."
     )
+
+
+def import_from_pokepaste(url_or_id, format_id="gen9ou"):
+    """Safely fetch & parse a public pokepast.es URL or paste ID (SSRF-protected)."""
+    import re
+    from engine.data_engine import parse_showdown_team_paste
+    raw = str(url_or_id or "").strip()
+    m = re.match(r"^(?:https?://(?:www\.)?pokepast\.es/)?([a-f0-9]{8,24})(?:/raw)?/?$", raw, re.IGNORECASE)
+    if not m:
+        raise ValueError("Enter a valid PokéPaste URL (e.g. https://pokepast.es/abc123def456) or paste ID.")
+    paste_id = m.group(1)
+    raw_url = f"https://pokepast.es/{paste_id}/raw"
+    resp = requests.get(raw_url, headers={"User-Agent": "PokemonPilot/1.0"}, timeout=12)
+    if resp.status_code != 200:
+        raise ValueError(f"PokéPaste returned HTTP {resp.status_code} for ID '{paste_id}'.")
+    paste_text = resp.text.replace("\u2019", "'").replace("\u2018", "'").strip()
+    team = parse_showdown_team_paste(paste_text, format_id=format_id)
+    if not team:
+        raise ValueError("Could not parse any valid Pokémon sets from that PokéPaste.")
+    smap = _get_sprite_map()
+    for p in team:
+        nm = str(p.get("name") or p.get("species") or "").lower().strip()
+        p["sprite"] = p.get("sprite") or smap.get(nm) or smap.get(_normalize_key(nm)) or _normalize_key(nm)
+    return {
+        "paste_id": paste_id,
+        "url": f"https://pokepast.es/{paste_id}",
+        "format": format_id,
+        "author": "PokemonPilot",
+        "count": len(team),
+        "raw_paste": paste_text,
+        "team": team,
+    }

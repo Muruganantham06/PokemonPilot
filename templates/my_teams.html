@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PokémonPilot — My Teams (Browser-Only Storage)</title>
+<link rel="icon" type="image/png" href="/static/art/captain-pikachu-art.png">
+<link rel="stylesheet" href="/static/theme.css">
+<script src="/static/theme.js"></script>
+<script src="/static/local-teams.js"></script>
+<style>
+:root{--ps-bg:#22262e;--ps-surface:#2c313c;--ps-panel:#242933;--ps-input:#1b2028;--ps-border:#454f61;--ps-text:#e9eef5;--ps-muted:#9eacc2;--good:#42c88a;--warn:#f0b84e;--bad:#eb6c78}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;background:var(--ps-bg);color:var(--ps-text);font-family:Verdana,Arial,sans-serif;font-size:12.5px}
+header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 16px;background:linear-gradient(180deg,#3d4f69,#2e3b4f);border-bottom:2px solid #5f82b0}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none}
+.logo{width:46px;height:46px;border-radius:10px;overflow:hidden}.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.brand h1{margin:0;font-size:16px;color:#fff}.brand small{color:#c9d7eb;font-size:11px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#e0e8f5;text-decoration:none;background:#263242;border:1px solid #4c6485;border-radius:4px;padding:5px 9px;font-size:11.5px;font-weight:bold}
+nav a.active{background:#5f82b0;border-color:#91b3e0;color:#fff}
+.wrap{max-width:1280px;margin:0 auto;padding:14px 16px 50px}
+.box{background:var(--ps-surface);border:1px solid var(--ps-border);border-radius:8px;padding:14px;margin-bottom:14px}
+input,select,textarea,button{font-family:inherit;font-size:12.5px;color:var(--ps-text);background:var(--ps-input);border:1px solid #505b70;border-radius:5px;padding:7px 10px}
+button{cursor:pointer;font-weight:bold;background:#374050;border:1px solid #58657c}
+button:hover{background:#455268}
+.primary{background:linear-gradient(180deg,#5982bd,#41669c);border-color:#7ba4de;color:#fff}
+.danger{color:#ff9aa3;border-color:#7d4248}
+.privacy-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;border-radius:6px;background:#1c2e42;border:1px solid #4e78b5;color:#cfe4ff;font-size:12px;margin-bottom:12px}
+.meter{height:8px;width:180px;background:#0f172a;border-radius:99px;overflow:hidden;border:1px solid #334155}
+.meter>div{height:100%;background:#38bdf8}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar input[type=search]{flex:1;min-width:190px}
+.grid{display:grid;gap:10px}
+.team-card{background:var(--ps-panel);border:1px solid #48546a;border-radius:7px;padding:12px}
+.tc-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tc-title{font-size:14.5px;font-weight:bold;color:#fff;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.badge{font-size:10px;font-weight:bold;padding:2px 6px;border-radius:4px;background:#2f4566;color:#d6e8ff;text-transform:uppercase}
+.sprites-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
+.mon-mini{background:#1b2029;border:1px solid #3c4657;border-radius:5px;padding:6px;text-align:center}
+.mon-mini img{width:46px;height:42px;object-fit:contain;image-rendering:pixelated}
+.mon-mini b{display:block;font-size:11px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mon-mini small{display:block;font-size:9.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+.actions button{padding:5px 9px;font-size:11.5px}
+.modal-bg{position:fixed;inset:0;z-index:80;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--ps-surface);border:1px solid #6b88b3;border-radius:8px;max-width:600px;width:100%;padding:16px}
+.modal textarea{width:100%;min-height:200px;font-family:Consolas,monospace;margin:8px 0}
+@media(max-width:780px){.sprites-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.sprites-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/">
+    <div class="logo"><img src="/static/art/captain-pikachu-art.png" alt="PokémonPilot"></div>
+    <div><h1>PokémonPilot</h1><small>My Teams (Private Browser IndexedDB)</small></div>
+  </a>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/my-teams" class="active">My Teams</a>
+    <a href="/team">Builder</a>
+    <a href="/generator">Generator</a>
+    <a href="/pvp-arena">Online PvP</a>
+    <a href="/arena">Arena AI</a>
+    <a href="/battle-assistant">Battle Assistant</a>
+    <a href="/calculator">Calc</a>
+    <a href="/replay-analyzer">Replays</a>
+    <a href="/settings">⚙</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="privacy-bar">
+    <div>
+      🔒 <b>Private Browser Storage (IndexedDB)</b> — Your saved teams stay exclusively inside <b>this browser</b>. They are never uploaded to PokémonPilot's server automatically. Only a single selected team is sent when you enter an Online PvP match.
+      <div style="font-size:11px;color:#93c5fd;margin-top:2px">Clearing browser site data or switching devices removes local teams unless you export a backup JSON.</div>
+    </div>
+    <div style="text-align:right">
+      <div id="storageText" style="font-size:11px;color:#dbeafe;margin-bottom:3px">Calculating local storage…</div>
+      <div class="meter"><div id="storageBar" style="width:2%"></div></div>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="toolbar">
+      <button class="primary" onclick="openImportModal()">⊕ Import Showdown Team</button>
+      <a href="/team?edit=1"><button type="button">✎ New in Builder</button></a>
+      <button type="button" onclick="syncFromActiveDraft()" title="Save the team currently open in Team Builder into IndexedDB">💾 Save Current Builder Draft</button>
+      <button type="button" onclick="exportAll()">⇪ Backup All (.json)</button>
+      <button type="button" onclick="document.getElementById('restoreFile').click()">⇩ Restore (.json)</button>
+      <input type="file" id="restoreFile" accept=".json,application/json" hidden onchange="restoreAll(this)">
+    </div>
+    <div class="toolbar">
+      <input type="search" id="qSearch" placeholder="Search team name, Pokémon, item, ability, or tag…" oninput="renderList()">
+      <select id="qFormat" onchange="renderList()"><option value="">All Formats</option></select>
+      <select id="qGen" onchange="renderList()">
+        <option value="">All Gens</option>
+        <option value="9">Gen 9</option><option value="8">Gen 8</option><option value="7">Gen 7</option>
+        <option value="6">Gen 6</option><option value="5">Gen 5</option><option value="4">Gen 4</option>
+        <option value="3">Gen 3</option><option value="2">Gen 2</option><option value="1">Gen 1</option>
+      </select>
+    </div>
+    <div id="teamsList" class="grid"></div>
+  </div>
+</main>
+
+<div id="importModal" class="modal-bg" hidden onclick="if(event.target===this)this.hidden=true">
+  <div class="modal">
+    <h3 style="margin:0 0 8px;color:#fff">Import Team to Browser IndexedDB</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <input id="impName" placeholder="Team name (e.g. Sun Offense)" maxlength="80">
+      <select id="impFormat"><option value="gen9ou">Gen 9 OU</option><option value="gen9nationaldex">National Dex OU</option></select>
+    </div>
+    <textarea id="impPaste" placeholder="Paste Pokémon Showdown team export here…"></textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button onclick="document.getElementById('importModal').hidden=true">Cancel</button>
+      <button class="primary" onclick="submitImport()">Save Locally</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let spriteMap = {};
+let itemSprites = {};
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function slugOf(p){
+  const n = String(p?.species || p?.name || "").toLowerCase().trim();
+  return p?.sprite || spriteMap[n] || spriteMap[n.replace(/[^a-z0-9]/g,"")] || n.replace(/[^a-z0-9]/g,"");
+}
+function spriteURL(sl){return sl?`https://play.pokemonshowdown.com/sprites/gen5/${encodeURIComponent(sl)}.png`:""}
+function itemIcon(name){
+  const k = String(name||"").toLowerCase().trim();
+  const num = typeof itemSprites[k]==="number" ? itemSprites[k] : itemSprites[k.replace(/[^a-z0-9]/g,"")];
+  if (typeof num !== "number") return "";
+  const top = Math.floor(num/16)*24, left = (num%16)*24;
+  return `<span title="${esc(name)}" style="display:inline-block;width:16px;height:16px;overflow:hidden;vertical-align:middle;margin-right:2px"><span style="display:block;width:24px;height:24px;background:url(https://play.pokemonshowdown.com/sprites/itemicons-sheet.png) -${left}px -${top}px no-repeat;image-rendering:pixelated;transform:scale(0.67);transform-origin:top left"></span></span>`;
+}
+function fmtBytes(b){
+  if (b < 1024) return b + " B";
+  if (b < 1048576) return (b/1024).toFixed(1) + " KB";
+  return (b/1048576).toFixed(2) + " MB";
+}
+
+async function updateStorageMeter(){
+  const est = await window.PPLocalTeams.estimateStorage();
+  const txt = document.getElementById("storageText");
+  const bar = document.getElementById("storageBar");
+  txt.textContent = `${est.teamCount} local team(s) · ${fmtBytes(est.approxTeamBytes)}${est.quotaBytes?` / ${fmtBytes(est.quotaBytes)} quota`:""}`;
+  const pct = est.quotaBytes ? Math.min(100, Math.max(2, (est.usageBytes/est.quotaBytes)*100)) : 5;
+  bar.style.width = pct.toFixed(1) + "%";
+}
+
+async function renderList(){
+  const box = document.getElementById("teamsList");
+  const teams = await window.PPLocalTeams.listTeams({
+    q: document.getElementById("qSearch").value,
+    format: document.getElementById("qFormat").value,
+    gen: document.getElementById("qGen").value,
+  });
+  await updateStorageMeter();
+  if (!teams.length){
+    box.innerHTML = `<div style="padding:28px;text-align:center;color:var(--ps-muted);border:1px dashed #454f61;border-radius:6px">No teams stored in this browser yet. Click <b>⊕ Import Showdown Team</b> or <b>💾 Save Current Builder Draft</b>!</div>`;
+    return;
+  }
+  box.innerHTML = teams.map(t => `
+    <div class="team-card">
+      <div class="tc-head">
+        <div class="tc-title">
+          <span>${esc(t.name)}</span>
+          <span class="badge">${esc(t.format)}</span>
+          <span class="badge" style="background:#374151">Gen ${t.gen || 9}</span>
+          <span style="font-size:11px;color:#94a3b8;font-weight:normal">${(t.pokemon||[]).length}/6 Pokémon</span>
+        </div>
+        <span style="font-size:11px;color:#94a3b8">Updated ${new Date(t.updatedAt).toLocaleString()}</span>
+      </div>
+      <div class="sprites-row">
+        ${(t.pokemon||[]).map(p => `
+          <div class="mon-mini">
+            <img src="${spriteURL(slugOf(p))}" alt="${esc(p.species||p.name)}" onerror="this.style.visibility='hidden'">
+            <b>${esc(p.species||p.name)}</b>
+            <small>${itemIcon(p.item)}${esc(p.item||"No item")}</small>
+            <small>${esc(p.ability||"")}${p.nature?` · ${esc(p.nature)}`:""}</small>
+          </div>`).join("")}
+      </div>
+      <details style="margin-top:8px;font-size:11px;color:#cbd5e1">
+        <summary style="cursor:pointer;color:#93c5fd">Show Moves, EVs &amp; Export Text</summary>
+        <pre style="white-space:pre-wrap;background:#161b23;border:1px solid #3c4657;border-radius:4px;padding:8px;margin-top:5px;font-size:11px">${esc(window.PPLocalTeams.toShowdownPaste(t))}</pre>
+      </details>
+      <div class="actions">
+        <button class="primary" onclick='editTeam(${JSON.stringify(t.id)})'>✎ Edit in Builder</button>
+        <button onclick='playPvP(${JSON.stringify(t.id)})'>🌐 Play Online PvP</button>
+        <button onclick='copyTeam(${JSON.stringify(t.id)})'>📋 Copy</button>
+        <button onclick='exportTxt(${JSON.stringify(t.id)})'>↓ .txt</button>
+        <button onclick='dupTeam(${JSON.stringify(t.id)})'>⧉ Duplicate</button>
+        <button onclick='renTeam(${JSON.stringify(t.id)}, ${JSON.stringify(t.name)})'>Rename</button>
+        <button class="danger" onclick='delTeam(${JSON.stringify(t.id)}, ${JSON.stringify(t.name)})'>Delete</button>
+      </div>
+    </div>`).join("");
+}
+
+function openImportModal(){ document.getElementById("importModal").hidden = false; }
+async function submitImport(){
+  const paste = document.getElementById("impPaste").value.trim();
+  const format = document.getElementById("impFormat").value;
+  const name = document.getElementById("impName").value.trim() || "Imported Team";
+  if (!paste) return alert("Paste a Showdown team first.");
+  const res = await fetch("/api/team/import", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paste,format})});
+  const d = await res.json();
+  if (!res.ok) return alert(d.error || "Import failed");
+  await window.PPLocalTeams.saveTeam({ name, format, pokemon: d.team });
+  document.getElementById("importModal").hidden = true;
+  document.getElementById("impPaste").value = "";
+  renderList();
+}
+async function syncFromActiveDraft(){
+  try {
+    const raw = localStorage.getItem("pokemonpilot-team");
+    if (!raw) return alert("No active draft found in Team Builder.");
+    const s = JSON.parse(raw);
+    if (!(s.team||[]).length) return alert("Your Team Builder draft is empty.");
+    const name = prompt("Name for this locally saved team:", `Draft ${s.format || "gen9ou"}`);
+    if (!name) return;
+    await window.PPLocalTeams.saveTeam({ name, format: s.format || "gen9ou", pokemon: s.team });
+    renderList();
+  } catch (e) { alert(e.message); }
+}
+async function editTeam(id){
+  const t = await window.PPLocalTeams.getTeam(id);
+  if (!t) return;
+  localStorage.setItem("pokemonpilot-team", JSON.stringify({ format: t.format, team: t.pokemon }));
+  location.href = "/team?edit=1";
+}
+function playPvP(id){ location.href = `/pvp-arena?team=${encodeURIComponent(id)}`; }
+async function copyTeam(id){
+  const t = await window.PPLocalTeams.getTeam(id);
+  if (!t) return;
+  await navigator.clipboard.writeText(window.PPLocalTeams.toShowdownPaste(t));
+  alert("Showdown paste copied!");
+}
+async function exportTxt(id){
+  const t = await window.PPLocalTeams.getTeam(id);
+  if (!t) return;
+  window.PPLocalTeams.downloadFile(`${t.name.replace(/[^a-z0-9-_]/gi,"_")}.txt`, window.PPLocalTeams.toShowdownPaste(t), "text/plain");
+}
+async function dupTeam(id){ await window.PPLocalTeams.duplicateTeam(id); renderList(); }
+async function renTeam(id, cur){
+  const n = prompt("Rename team:", cur);
+  if (!n) return;
+  await window.PPLocalTeams.renameTeam(id, n);
+  renderList();
+}
+async function delTeam(id, name){
+  if (!confirm(`Delete "${name}" from your browser's local storage?`)) return;
+  await window.PPLocalTeams.deleteTeam(id);
+  renderList();
+}
+async function exportAll(){
+  const data = await window.PPLocalTeams.exportAllBackup();
+  window.PPLocalTeams.downloadFile(`PokemonPilot-LocalTeams-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(data, null, 2));
+}
+async function restoreAll(inp){
+  const f = inp.files?.[0]; if (!f) return;
+  try {
+    const res = await window.PPLocalTeams.importBackup(JSON.parse(await f.text()));
+    alert(`Restored ${res.imported} team(s) into IndexedDB!`);
+    renderList();
+  } catch (e) { alert("Invalid backup file: " + e.message); }
+  inp.value = "";
+}
+
+window.addEventListener("pp:formats-ready", () => {
+  const imp = document.getElementById("impFormat");
+  const qf = document.getElementById("qFormat");
+  if (window.PPFormats && imp) window.PPFormats.populateFormatSelect(imp, { filterFn: f => !f.isRandom });
+  if (window.PPFormats && qf) {
+    window.PPFormats.populateFormatSelect(qf, { filterFn: f => !f.isRandom });
+    const o = document.createElement("option"); o.value = ""; o.textContent = "All Formats";
+    qf.insertBefore(o, qf.firstChild); qf.value = "";
+  }
+});
+
+(async () => {
+  try {
+    const [sp, it] = await Promise.all([fetch("/api/sprite-map").then(r=>r.json()), fetch("/api/item-sprites").then(r=>r.json())]);
+    spriteMap = sp; itemSprites = it;
+  } catch {}
+  renderList();
+})();
+</script>
+</body>
+</html>

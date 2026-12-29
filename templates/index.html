@@ -232,12 +232,16 @@ header.ps-topbar{
   </a>
   <nav class="ps-tabs">
     <a href="/" class="active">🏠 Home</a>
-    <a href="/team">Team</a>
+    <a href="/my-teams">💾 My Teams</a>
+    <a href="/team">Team Builder</a>
     <a href="/generator">Generator</a>
-    <a href="/arena">Arena</a>
+    <a href="/pvp-arena">🌐 Online PvP</a>
+    <a href="/arena">Arena AI</a>
     <a href="/calculator">Calc</a>
+    <a href="/replay-analyzer">Replays</a>
     <a href="/analytics">Stats</a>
     <a href="/settings">⚙</a>
+    <button type="button" id="ppInstallAppBtn" hidden onclick="window.PPInstallApp && window.PPInstallApp()" style="padding:6px 10px;border-radius:6px;border:1px solid #0284c7;background:#0ea5e9;color:#fff;font-size:11.5px;font-weight:bold;cursor:pointer">📲 Install App</button>
   </nav>
 </header>
 
@@ -285,14 +289,16 @@ header.ps-topbar{
       <div class="ps-panel ps-menu-group">
         <a href="/team" class="ps-btn coral">Teambuilder</a>
         <a href="/generator" class="ps-btn teal">AI Team Generator</a>
+        <a href="/lab" class="ps-btn indigo">Team Laboratory</a>
       </div>
 
       <!-- Secondary Tools Stack -->
       <div class="ps-panel ps-menu-group">
         <a href="/battle-assistant" class="ps-btn indigo">Battle Assistant</a>
         <a href="/calculator" class="ps-btn bronze">Damage Calculator</a>
-        <a href="/analytics" class="ps-btn sky">Meta Stats & AI Coach</a>
+        <a href="/analytics" class="ps-btn sky">Meta Stats & Tracker</a>
         <a href="/replay-analyzer" class="ps-btn steel">Replay Analyzer</a>
+        <a href="/scouting" class="ps-btn steel">Opponent Scouting</a>
         <a href="/compare" class="ps-btn steel">Compare Teams & Settings</a>
         <a href="/account" class="ps-btn indigo">Discord Bot & Account Sync</a>
       </div>

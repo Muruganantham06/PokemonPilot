@@ -75,6 +75,7 @@ th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
       </div>
       <div class="field"><label>Showdown Theme</label>
         <select id="themeSelect" onchange="window.PPTheme && window.PPTheme.set(this.value)">
+          <option value="auto">Auto (Follow Device)</option>
           <option value="dark">Dark (Showdown Slate)</option>
           <option value="light">Light (Classic Showdown)</option>
         </select>
@@ -96,7 +97,10 @@ th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
 <script>
 function saveSettings() {
   if (window.PPTheme) window.PPTheme.set(document.getElementById("themeSelect").value);
+  let prev = {};
+  try { prev = JSON.parse(localStorage.getItem("pokemonpilot-battle-settings") || "{}"); } catch {}
   localStorage.setItem("pokemonpilot-battle-settings", JSON.stringify({
+    ...prev,
     default_max: Number(document.getElementById("thDef").value) || 1300,
     high_max: Number(document.getElementById("thHigh").value) || 1650,
     auto_level: true,

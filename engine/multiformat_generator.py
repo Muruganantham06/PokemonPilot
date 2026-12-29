@@ -381,6 +381,125 @@ def _score_team(team, stats_pokemon, chart, playstyle, needs):
     }
 
 
+def _infer_mon_roles(mon):
+    mvs = set(mon.get("moves") or [])
+    roles = []
+    if mvs & HAZARD_MOVES:
+        roles.append("Hazard Setter")
+    if mvs & REMOVAL_MOVES:
+        roles.append("Hazard Control")
+    if mvs & PIVOT_MOVES:
+        roles.append("Pivot")
+    if mvs & SETUP_MOVES:
+        roles.append("Setup Sweeper")
+    if mvs & RECOVERY_MOVES:
+        roles.append("Defensive Anchor")
+    if mvs & PRIORITY_MOVES:
+        roles.append("Revenge Killer")
+    if mvs & SPEED_CONTROL_MOVES:
+        roles.append("Speed Control")
+    item_l = str(mon.get("item") or "").lower()
+    if item_l == "choice scarf":
+        roles.append("Scarf Revenge Killer")
+    elif item_l in ("choice band", "choice specs", "life orb"):
+        roles.append("Wallbreaker")
+    elif item_l in ("rocky helmet", "leftovers", "eviolite", "heavy-duty boots") and not roles:
+        roles.append("Balanced Utility")
+    return list(dict.fromkeys(roles)) or ["Flex Threat"]
+
+
+def _build_mon_explanation(mon, teammates, chart, fmt_info):
+    """Build a unique, grounded 5-line competitive explanation for each generated Pokémon."""
+    sp = mon.get("species") or mon.get("name") or "Pokémon"
+    types = mon.get("types") or ["Normal"]
+    types_str = "/".join(types)
+    roles = _infer_mon_roles(mon)
+    role_str = " / ".join(roles[:2])
+    mvs = [m for m in (mon.get("moves") or []) if m]
+    item = mon.get("item") or "No item"
+    item_reason = mon.get("item_reason") or ""
+    ability = mon.get("ability") or "Standard ability"
+    nature = mon.get("nature") or "Serious"
+    tera = mon.get("teraType") or mon.get("tera") or ""
+    fmt_name = fmt_info.get("shortName") or fmt_info.get("name") or "this format"
+
+    weak_types = [t for t in ALL_TYPES if get_multiplier(chart, t, types) >= 2.0]
+    best_partner = None
+    best_covered = []
+    for tm in teammates:
+        if (tm.get("species") or "") == sp:
+            continue
+        tm_types = tm.get("types") or []
+        covered = [wt for wt in weak_types if get_multiplier(chart, wt, tm_types) <= 0.5]
+        if len(covered) > len(best_covered):
+            best_covered = covered
+            best_partner = tm.get("species") or tm.get("name")
+
+    line1 = f"Purpose & Role: {sp} ({types_str}) serves as the team's {role_str} in {fmt_name}, leveraging {ability} to anchor key matchups."
+    line2 = (
+        f"Moveset: {', '.join(mvs) or 'Format-legal moves'} combines reliable STAB pressure with targeted coverage/utility"
+        + (" and immediate pivoting momentum." if set(mvs) & PIVOT_MOVES else (" and setup sweep potential." if set(mvs) & SETUP_MOVES else (" plus longevity via recovery." if set(mvs) & RECOVERY_MOVES else " to pressure opposing cores.")))
+    )
+    if item_reason:
+        line3 = f"Item Choice: {item} — {item_reason}"
+    elif item.lower() == "choice scarf":
+        line3 = f"Item Choice: Choice Scarf turns {sp} into a fast revenge killer that outruns boosted threats and cleans weakened teams."
+    elif item.lower() == "heavy-duty boots":
+        line3 = f"Item Choice: Heavy-Duty Boots negates Stealth Rock and Spikes damage, letting {sp} switch in freely across long games."
+    elif item.lower() == "leftovers":
+        line3 = f"Item Choice: Leftovers provides steady passive healing every turn, maximizing {sp}'s staying power against neutral hits."
+    elif item.lower() == "rocky helmet":
+        line3 = f"Item Choice: Rocky Helmet punishes physical contact moves and pivot spam, racking up decisive chip damage."
+    elif item.lower() == "eviolite":
+        line3 = f"Item Choice: Eviolite boosts both defenses dramatically, allowing {sp} to survive key Little Cup/NFE hits."
+    elif item.lower() in ("choice band", "choice specs", "life orb"):
+        line3 = f"Item Choice: {item} pushes {sp}'s immediate breaking power to force OHKOs/2HKOs on opposing defensive cores."
+    else:
+        line3 = f"Item Choice: {item} complements {sp}'s {nature} spread and role in {fmt_name}."
+
+    if best_partner and best_covered:
+        line4 = f"Teammate Synergy: Pairs naturally with {best_partner}, which checks {', '.join(best_covered[:3])} attacks aimed at {sp}."
+    elif best_partner:
+        line4 = f"Teammate Synergy: Works alongside {best_partner} to maintain offensive pressure and defensive switching flexibility."
+    else:
+        line4 = f"Teammate Synergy: Rounds out the squad's type chart and helps keep momentum across different archetypes."
+
+    tera_note = f" Reserve Tera {tera} to flip bad matchups or secure a late-game sweep." if tera else ""
+    evs = mon.get("evs") or {}
+    ev_focus = "offensive speed/power" if (evs.get("spe", 0) >= 200 or evs.get("atk", 0) >= 200 or evs.get("spa", 0) >= 200) else "defensive bulk & longevity"
+    line5 = f"How to Play: Invested in {ev_focus} ({nature} Nature) — bring {sp} in on favorable resists, preserve its HP for its core job, and pivot carefully.{tera_note}"
+
+    return [line1, line2, line3, line4, line5]
+
+
+def _build_team_strategy(team_sets, ps_label, fmt_info, top_threats):
+    names = [m.get("species") or m.get("name") for m in team_sets]
+    setters = [m["species"] for m in team_sets if set(m.get("moves") or []) & HAZARD_MOVES]
+    removers = [m["species"] for m in team_sets if set(m.get("moves") or []) & REMOVAL_MOVES]
+    wincons = [m["species"] for m in team_sets if (set(m.get("moves") or []) & SETUP_MOVES) or str(m.get("item") or "").lower() == "choice scarf"]
+    pivots = [m["species"] for m in team_sets if set(m.get("moves") or []) & PIVOT_MOVES]
+    return {
+        "archetype": ps_label,
+        "format": fmt_info.get("name") or fmt_info.get("id"),
+        "game_plan": (
+            f"Built around {', '.join(names[:3])} supported by {', '.join(names[3:])}. "
+            + (f"Establish entry hazards early with {', '.join(setters[:2])}" if setters else "Apply immediate turn-one pressure")
+            + (f", keep your field clean with {', '.join(removers[:2])}" if removers else "")
+            + (f", and generate safe entries via {', '.join(pivots[:2])}." if pivots else ".")
+        ),
+        "win_condition": (
+            f"Weaken opposing checks and finish the game with {', '.join(wincons[:2])}."
+            if wincons else "Outlast opposing cores through superior synergy, chip damage, and positioning."
+        ),
+        "key_notes": [
+            f"Hazards: {', '.join(setters) or 'None — play aggressively'}",
+            f"Removal: {', '.join(removers) or 'None — manage Stealth Rock carefully'}",
+            f"Win Conditions: {', '.join(wincons) or 'Balanced team pressure'}",
+            f"Top Threats Tracked: {', '.join(top_threats[:5])}",
+        ],
+    }
+
+
 def _roles_present(team):
     mvs = {mv for m in team for mv in (m.get("moves") or [])}
     out = []
@@ -403,6 +522,114 @@ def _roles_present(team):
     return out
 
 
+def _recommend_leads(team_sets, dex, chart):
+    """Recommend top lead options grounded in real moves, items, and base Speed."""
+    scored = []
+    for m in team_sets:
+        sp = m.get("species") or m.get("name") or ""
+        mvs = set(m.get("moves") or [])
+        item_l = str(m.get("item") or "").lower()
+        ab_l = str(m.get("ability") or "").lower()
+        spe = int((m.get("baseStats") or {}).get("spe", 70) or 70)
+        pts = 0
+        reasons = []
+        if mvs & HAZARD_MOVES:
+            pts += 32
+            hz = sorted(mvs & HAZARD_MOVES)[0]
+            reasons.append(f"sets {hz} early")
+        if mvs & PIVOT_MOVES:
+            pts += 22
+            pv = sorted(mvs & PIVOT_MOVES)[0]
+            reasons.append(f"keeps turn-1 momentum with {pv}")
+        if item_l == "focus sash":
+            pts += 24
+            reasons.append("Focus Sash guarantees a safe lead turn")
+        if item_l == "heavy-duty boots":
+            pts += 8
+            reasons.append("ignores hazard trades")
+        if ab_l in ("drizzle", "drought", "sand stream", "snow warning", "orichalcum pulse"):
+            pts += 28
+            reasons.append(f"activates {m.get('ability')} immediately")
+        if spe >= 100:
+            pts += 12
+            reasons.append(f"fast base {spe} Speed")
+        if mvs & STATUS_MOVES:
+            pts += 8
+            reasons.append("can disrupt opposing leads with status")
+        if not reasons:
+            reasons.append("solid neutral matchup and early pressure")
+        scored.append((pts, sp, "; ".join(reasons[:3])))
+    scored.sort(key=lambda x: -x[0])
+    return [
+        {"species": sp, "sprite": _sprite_slug(sp), "reason": reason, "priority_score": pts}
+        for pts, sp, reason in scored[:3]
+    ]
+
+
+def _build_team_weaknesses_and_threats(team_sets, stats_pokemon, pool, dex, chart):
+    weaknesses = []
+    for atk_t in ALL_TYPES:
+        weak_mons = [m["species"] for m in team_sets if get_multiplier(chart, atk_t, m.get("types") or []) >= 2.0]
+        resist_mons = [m["species"] for m in team_sets if get_multiplier(chart, atk_t, m.get("types") or []) <= 0.5]
+        if len(weak_mons) >= 3 or (len(weak_mons) >= 2 and not resist_mons):
+            weaknesses.append({
+                "type": atk_t,
+                "weak_count": len(weak_mons),
+                "weak_pokemon": weak_mons,
+                "resist_count": len(resist_mons),
+                "severity": "High" if len(weak_mons) >= 3 else "Moderate",
+            })
+    weaknesses.sort(key=lambda w: (-w["weak_count"], w["resist_count"]))
+
+    threats = []
+    for sp, rec, u in pool[:15]:
+        t_types = (dex.get(_normalize_key(sp)) or {}).get("types") or []
+        hits_weak = sum(
+            1 for m in team_sets
+            if any(get_multiplier(chart, tt, m.get("types") or []) >= 2.0 for tt in t_types)
+        )
+        checks = [
+            m["species"] for m in team_sets
+            if any(get_multiplier(chart, mt, t_types) >= 2.0 for mt in (m.get("types") or []))
+            and all(get_multiplier(chart, tt, m.get("types") or []) <= 1.0 for tt in t_types)
+        ]
+        if hits_weak >= 2 or not checks:
+            level = "High" if (hits_weak >= 3 or not checks) else "Medium"
+            threats.append({
+                "species": sp,
+                "sprite": _sprite_slug(sp),
+                "usage_pct": round(u * 100.0, 2),
+                "level": level,
+                "reason": f"STAB hits {hits_weak} teammates super-effectively; {len(checks)} clean type check(s).",
+                "checks": checks[:3],
+            })
+    return weaknesses[:6], threats[:6]
+
+
+def _build_slot_alternatives(mon, stats_pokemon, used_keys, allow_items=True, rule_flags=None):
+    sp = mon.get("species") or ""
+    rec = stats_pokemon.get(sp) or {}
+    cur_mvs = set(mon.get("moves") or [])
+    cur_it = str(mon.get("item") or "").lower()
+    alt_moves = [
+        k for k, _ in sorted((rec.get("moves") or {}).items(), key=lambda kv: -float(kv[1]))
+        if k and k.lower() != "nothing" and k not in cur_mvs
+    ][:4]
+    alt_items = []
+    if allow_items:
+        alt_items = [
+            k for k, _ in sorted((rec.get("items") or {}).items(), key=lambda kv: -float(kv[1]))
+            if k and k.lower() != "nothing" and k.lower() != cur_it
+        ][:3]
+    alt_pokemon = []
+    for tm, _ in sorted((rec.get("teammates") or {}).items(), key=lambda kv: -float(kv[1])):
+        if _normalize_key(tm) not in used_keys and tm in stats_pokemon:
+            alt_pokemon.append({"species": tm, "sprite": _sprite_slug(tm)})
+            if len(alt_pokemon) >= 3:
+                break
+    return {"alt_moves": alt_moves, "alt_items": alt_items, "alt_pokemon": alt_pokemon}
+
+
 def generate_multiformat_teams(
     format_id,
     seed_species=None,
@@ -412,8 +639,11 @@ def generate_multiformat_teams(
     count=3,
     attempts=18,
     validate=True,
+    instructions="",
 ):
     """Best-in-class multi-format team generator grounded in real Smogon stats + teammate graph + TeamValidator."""
+    from engine.competitive_intel import parse_team_instructions
+
     fmt = normalize_format_id(format_id)
     fmt_info = get_format(fmt)
     if not fmt_info:
@@ -427,6 +657,7 @@ def generate_multiformat_teams(
     team_size = int(rules.get("maxTeamSize") or 6)
     is_monotype = "monotype" in fmt
     allow_tera = bool(rules.get("allowTera", False))
+    allow_items = rules.get("allowItems", True) is not False
     count = max(1, min(8, int(count or 3)))
     attempts = max(count * 3, min(40, int(attempts or 18)))
 
@@ -434,6 +665,13 @@ def generate_multiformat_teams(
     excludes = {_normalize_key(x) for x in (exclude_species or []) if str(x).strip()}
     needs = list(needs or [])
     ps = str(playstyle or "any").lower()
+    parsed_instr = parse_team_instructions(instructions)
+    if parsed_instr.get("detected"):
+        if ps in ("any", "", "none") and parsed_instr.get("playstyle"):
+            ps = parsed_instr["playstyle"]
+        for nd in parsed_instr.get("needs") or []:
+            if nd not in needs:
+                needs.append(nd)
 
     # Rank viable pool by real ladder weighted usage
     pool = [
@@ -598,6 +836,21 @@ def generate_multiformat_teams(
             }
             for nd in needs
         ]
+        used_keys_team = {_normalize_key(m["species"]) for m in team_sets}
+        builder_mons = []
+        for m in team_sets:
+            bm = _to_builder_pokemon(m, dex, fmt)
+            exp_lines = _build_mon_explanation(m, team_sets, chart, fmt_info)
+            bm["role"] = " / ".join(_infer_mon_roles(m)[:2])
+            bm["explanation_lines"] = exp_lines
+            bm["explanation"] = "\n".join(exp_lines)
+            bm["item_reason"] = m.get("item_reason") or ""
+            bm["alternatives"] = _build_slot_alternatives(m, stats_pokemon, used_keys_team, allow_items=allow_items, rule_flags=rules)
+            builder_mons.append(bm)
+        strategy = _build_team_strategy(team_sets, ps_label, fmt_info, top15)
+        rec_leads = _recommend_leads(team_sets, dex, chart)
+        weaknesses, threats = _build_team_weaknesses_and_threats(team_sets, stats_pokemon, pool, dex, chart)
+
         overall = scores["combined"]["score"]
         teams_out.append({
             "rank": len(teams_out) + 1,
@@ -605,6 +858,17 @@ def generate_multiformat_teams(
             "format": fmt,
             "format_label": fmt_info["name"],
             "source": f"Smogon stats ({fmt}) + synergy engine",
+            "strategy": strategy,
+            "recommended_leads": rec_leads,
+            "weaknesses": weaknesses,
+            "threats": threats,
+            "provenance": {
+                "source": "data.pkmn.cc (Smogon Ladder Usage Statistics)",
+                "format": fmt,
+                "generation": int(fmt_info.get("gen") or 9),
+                "battles": int(stats_raw.get("battles", 0) or 0),
+                "isolation_notice": f"Strictly generated using {fmt_info['name']} data only.",
+            },
             "playstyle": {
                 "playstyle": ps,
                 "playstyle_label": ps_label,
@@ -623,7 +887,7 @@ def generate_multiformat_teams(
             },
             "legality": val,
             "validation": val,
-            "pokemon": [_to_builder_pokemon(m, dex, fmt) for m in team_sets],
+            "pokemon": builder_mons,
             "showdown_paste": paste,
         })
 
@@ -635,6 +899,7 @@ def generate_multiformat_teams(
         "generated_count": len(teams_out),
         "candidates_evaluated": len(candidates),
         "playstyle": ps,
+        "instructions_parsed": parsed_instr,
         "teams": teams_out,
     }
 

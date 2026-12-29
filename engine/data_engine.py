@@ -142,7 +142,7 @@ def search_species(query="", type_filter="", tier_filter="", limit=30, include_a
     limit = max(1, min(2000, int(limit or 30)))
 
     matches = []
-    fuzzy_matches = []
+    fuzzy_pool = []
     for sp in _CACHE["species"]:
         name = sp.get("name", "")
         if not name:
@@ -167,36 +167,39 @@ def search_species(query="", type_filter="", tier_filter="", limit=30, include_a
                 if sp_num != q_num:
                     continue
                 rank = 0
-                is_fuzzy = False
-                sim = 1.0
+            elif name_low.startswith(q) or (q_norm and pid.startswith(q_norm)):
+                rank = 0
+            elif q in name_low or (q_norm and q_norm in pid):
+                rank = 1
             else:
-                f_res = fuzzy_score_match(query, name, pid)
-                if f_res is None:
-                    continue
-                rank, sim, is_fuzzy = f_res
-                if is_fuzzy:
-                    entry = dict(sp)
-                    entry["sprite"] = get_sprite_id(sp)
-                    entry["usage"] = round(usage * 100, 2)
-                    entry["fuzzy"] = True
-                    entry["similarity"] = round(sim, 3)
-                    fuzzy_matches.append(((rank, -sim, -usage, is_alt, len(name), name_low), entry))
-                    continue
+                # Defer expensive edit-distance scoring unless exact/prefix matches are scarce
+                fuzzy_pool.append((sp, name, name_low, pid, usage, is_alt))
+                continue
         else:
             rank = 0
-            is_fuzzy = False
-            sim = 1.0
 
         entry = dict(sp)
         entry["sprite"] = get_sprite_id(sp)
         entry["usage"] = round(usage * 100, 2)
         if q:
-            entry["fuzzy"] = is_fuzzy
+            entry["fuzzy"] = False
         matches.append(((rank, -usage, is_alt, len(name), name_low), entry))
 
     matches.sort(key=lambda item: item[0])
     out = [item[1] for item in matches[:limit]]
-    if q and len(out) < min(limit, 10) and fuzzy_matches:
+    if q and q_num is None and len(out) < min(limit, 10) and fuzzy_pool:
+        fuzzy_matches = []
+        for sp, name, name_low, pid, usage, is_alt in fuzzy_pool:
+            f_res = fuzzy_score_match(query, name, pid)
+            if f_res is None:
+                continue
+            rank, sim, _ = f_res
+            entry = dict(sp)
+            entry["sprite"] = get_sprite_id(sp)
+            entry["usage"] = round(usage * 100, 2)
+            entry["fuzzy"] = True
+            entry["similarity"] = round(sim, 3)
+            fuzzy_matches.append(((rank, -sim, -usage, is_alt, len(name), name_low), entry))
         fuzzy_matches.sort(key=lambda item: item[0])
         out.extend(item[1] for item in fuzzy_matches[: max(0, limit - len(out))])
     return out

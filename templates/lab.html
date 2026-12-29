@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PokémonPilot — Team Laboratory</title>
+<link rel="icon" type="image/png" href="/static/art/captain-pikachu-art.png">
+<link rel="stylesheet" href="/static/theme.css">
+<link rel="stylesheet" href="/static/format-selector.css">
+<script src="/static/theme.js"></script>
+<script src="/static/format-selector.js"></script>
+<script src="/static/library.js"></script>
+<style>
+:root{--ps-bg:#22262e;--ps-surface:#2c313c;--ps-panel:#252a33;--ps-input:#1d2128;--ps-border:#454f61;--ps-text:#e9eef5;--ps-muted:#9eacc2;--good:#42c88a;--warn:#f0b84e;--bad:#eb6c78}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;background:var(--ps-bg);color:var(--ps-text);font-family:Verdana,Arial,sans-serif;font-size:12.5px}
+header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 16px;background:linear-gradient(180deg,#3d4f69,#2e3b4f);border-bottom:2px solid #5f82b0}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.logo{width:46px;height:46px;border-radius:10px;overflow:hidden;flex-shrink:0}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.brand h1{margin:0;font-size:16px;color:#fff}.brand small{color:#c9d7eb;font-size:11px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#e0e8f5;text-decoration:none;background:#263242;border:1px solid #4c6485;border-radius:4px;padding:5px 8px;font-size:11.5px;font-weight:bold}
+nav a.active{background:#5f82b0;border-color:#91b3e0;color:#fff}
+.wrap{max-width:1360px;margin:0 auto;padding:12px 16px 60px}
+.box{background:var(--ps-surface);border:1px solid var(--ps-border);border-radius:7px;padding:14px;margin-bottom:14px}
+.title{font-size:11.5px;font-weight:bold;text-transform:uppercase;letter-spacing:.5px;color:#9cc0f2;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+select,input,textarea,button{font-family:inherit;font-size:12px;color:var(--ps-text);background:var(--ps-input);border:1px solid #505b70;border-radius:4px;padding:7px 9px}
+button{cursor:pointer;font-weight:bold;background:#374050;border:1px solid #58657c}
+button.primary{background:linear-gradient(180deg,#5982bd,#41669c);border-color:#7ba4de;color:#fff}
+button.good{background:#1d6b47;border-color:#42c88a;color:#fff}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab.active{background:#5f82b0;border-color:#91b3e0;color:#fff}
+.grid-cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.grid-mons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--ps-panel);border:1px solid #3e4a5e;border-radius:6px;padding:10px}
+.bar-bg{height:8px;background:#1a1f27;border-radius:4px;overflow:hidden;margin:6px 0}
+.bar-fill{height:100%;background:linear-gradient(90deg,#4e78b5,#42c88a)}
+.bar-fill.warn{background:var(--warn)}.bar-fill.bad{background:var(--bad)}
+.badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;text-transform:uppercase}
+.b-good{background:#163d2c;color:#8ef0be;border:1px solid #2ea06c}
+.b-warn{background:#473715;color:#ffd984;border:1px solid #a87b22}
+.b-bad{background:#472026;color:#ffadb9;border:1px solid #9f3e4c}
+.b-info{background:#1d3557;color:#a5c8ff;border:1px solid #4b79b8}
+.mon-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.mon-head img{width:48px;height:48px;object-fit:contain;image-rendering:pixelated}
+.item-ico{display:inline-block;width:24px;height:24px;background-image:url('https://play.pokemonshowdown.com/sprites/itemicons-sheet.png');vertical-align:middle;margin-right:4px}
+.err{background:#3a1d24;border:1px solid #9f3e4c;color:#ffb4be;padding:8px 10px;border-radius:5px;margin-top:8px}
+.note{background:#1c2b40;border:1px solid #45658f;color:#c8ddf7;padding:8px 10px;border-radius:5px;font-size:11.5px;margin-bottom:10px}
+@media(max-width:960px){.grid-cats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-mons,.grid2{grid-template-columns:1fr}}
+@media(max-width:560px){.grid-cats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/">
+    <div class="logo"><img src="/static/art/captain-pikachu-art.png" alt="PokémonPilot"></div>
+    <div><h1>PokémonPilot</h1><small>Team Laboratory · Transparent Competitive Intel</small></div>
+  </a>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/generator">Generator</a>
+    <a href="/team">Team</a>
+    <a href="/lab" class="active">Team Lab</a>
+    <a href="/calculator">Calc</a>
+    <a href="/arena">Arena</a>
+    <a href="/battle-assistant">Battle Assistant</a>
+    <a href="/replay-analyzer">Replays</a>
+    <a href="/scouting">Scouting</a>
+    <a href="/analytics">Stats</a>
+    <a href="/settings">⚙</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="box">
+    <div class="title">
+      <span>Import & Analyze Team</span>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <select id="labFormat"></select>
+        <select id="labLibSel" onchange="loadSavedTeam(this.value)"><option value="">Load Saved Team…</option></select>
+        <label style="font-size:11px;display:flex;align-items:center;gap:4px"><input type="checkbox" id="learnToggle" onchange="toggleLearning()"> Learning Mode</label>
+      </div>
+    </div>
+    <textarea id="labPaste" rows="7" style="width:100%;font-family:Consolas,monospace;font-size:11.5px" placeholder="Paste any Pokémon Showdown team importable here to evaluate, swap individual slots, inspect threats, or simulate matchups..."></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <button type="button" class="primary" onclick="evaluateTeam()">🔬 Analyze Team</button>
+      <button type="button" onclick="saveVersion()">💾 Save Version Snapshot</button>
+      <button type="button" onclick="loadSampleFromGen()">🎲 Generate Quick Sample</button>
+    </div>
+    <div id="labErr" class="err" hidden></div>
+    <div id="labProv" class="note" style="margin-top:10px" hidden></div>
+  </section>
+
+  <div class="tabs">
+    <button type="button" class="tab active" data-t="eval" onclick="showTab('eval')">8-Category Evaluation</button>
+    <button type="button" class="tab" data-t="roster" onclick="showTab('roster')">Roster & Replace 1 Mon</button>
+    <button type="button" class="tab" data-t="threats" onclick="showTab('threats')">Threat Analyzer</button>
+    <button type="button" class="tab" data-t="recs" onclick="showTab('recs')">Item & Move Recs</button>
+    <button type="button" class="tab" data-t="matchup" onclick="showTab('matchup')">Matchup Simulator</button>
+    <button type="button" class="tab" data-t="versions" onclick="showTab('versions')">Saved Versions</button>
+  </div>
+
+  <section id="tab_eval" class="box">
+    <div class="title"><span>Transparent 8-Category Team Rating</span><span id="overallBadge"></span></div>
+    <div id="missingInfoBox" class="note" hidden></div>
+    <div id="catsGrid" class="grid-cats">Paste a team and click <b>Analyze Team</b> to inspect transparent formulas and evidence.</div>
+    <div id="weakBox" style="margin-top:14px"></div>
+    <div id="improvBox" style="margin-top:14px"></div>
+    <div id="learnBox" class="card" style="margin-top:14px" hidden></div>
+  </section>
+
+  <section id="tab_roster" class="box" hidden>
+    <div class="title"><span>Roster — Regenerate ONE Pokémon (Preserves the Other 5)</span></div>
+    <div id="rosterGrid" class="grid-mons">Run Analyze Team first.</div>
+    <div id="replaceResults" style="margin-top:14px"></div>
+  </section>
+
+  <section id="tab_threats" class="box" hidden>
+    <div class="title"><span>Advanced Threat Analyzer (Reliably / Conditionally / Poorly Handled)</span></div>
+    <div id="threatsList" class="grid2">Run Analyze Team first.</div>
+  </section>
+
+  <section id="tab_recs" class="box" hidden>
+    <div class="title"><span>Dynamic Format-Legal Item & Move Recommendations</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <input id="recSpecies" placeholder="Pokémon (typo-safe, e.g. Great Tusk)" style="min-width:210px">
+      <input id="recRole" placeholder="Optional role (e.g. wallbreaker, scarf, wall)" style="min-width:220px">
+      <input id="recQuery" placeholder="Optional move search (e.g. knock off)" style="min-width:200px">
+      <button type="button" class="primary" onclick="fetchRecs()">Get Recommendations</button>
+    </div>
+    <div id="recsOut"></div>
+  </section>
+
+  <section id="tab_matchup" class="box" hidden>
+    <div class="title"><span>Two-Team Matchup Simulator (Uncertainty-Aware)</span></div>
+    <div class="note">Uses your active team above as <b>Your Team</b>. Paste an opposing team below to inspect speed order, type pressure, and real <code>@smogon/calc</code> damage thresholds.</div>
+    <textarea id="oppPaste" rows="6" style="width:100%;font-family:Consolas,monospace;font-size:11.5px" placeholder="Paste opponent Pokémon Showdown team here..."></textarea>
+    <button type="button" class="primary" style="margin-top:8px" onclick="runMatchup()">⚔ Compare Matchup</button>
+    <div id="matchupOut" style="margin-top:12px"></div>
+  </section>
+
+  <section id="tab_versions" class="box" hidden>
+    <div class="title"><span>Saved Team Versions (Browser-Local Comparison)</span></div>
+    <div id="versionsList">No versions saved yet.</div>
+  </section>
+</main>
+
+<script>
+const VERSIONS_KEY = 'pokemonpilot_lab_versions';
+let currentEval = null;
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function spriteUrl(slug){return `https://play.pokemonshowdown.com/sprites/ani/${slug}.gif`;}
+function itemStyle(num){if(num==null)return'display:none';const x=(num%16)*24,y=Math.floor(num/16)*24;return`background-position:-${x}px -${y}px`;}
+
+function showTab(t){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active', b.dataset.t===t));
+  ['eval','roster','threats','recs','matchup','versions'].forEach(k=>document.getElementById('tab_'+k).hidden=(k!==t));
+  if(t==='versions') renderVersions();
+}
+
+function showErr(msg){
+  const el=document.getElementById('labErr');
+  el.textContent=msg||''; el.hidden=!msg;
+}
+
+async function initLab(){
+  const fmtSel = document.getElementById('labFormat');
+  const params = new URLSearchParams(location.search);
+  const wantFmt = params.get('format') || (window.PPFormats?.getActiveFormatId?.() || 'gen9ou');
+  if(window.PPFormats?.populateFormatSelect){
+    window.PPFormats.populateFormatSelect(fmtSel, {selectedId: wantFmt, groupByCategory: true});
+  }else{
+    fmtSel.innerHTML='<option value="gen9ou">Gen 9 OU</option><option value="gen9nationaldex">National Dex OU</option>';
+    if([...fmtSel.options].some(o=>o.value===wantFmt)) fmtSel.value = wantFmt;
+  }
+  window.addEventListener('pp:formats-ready', () => {
+    if(window.PPFormats?.populateFormatSelect){
+      window.PPFormats.populateFormatSelect(fmtSel, {selectedId: fmtSel.value || wantFmt, groupByCategory: true});
+    }
+  });
+  if(window.PokemonPilotLib?.populateSelect){
+    window.PokemonPilotLib.populateSelect(document.getElementById('labLibSel'), {placeholder:'Load Saved Team…'});
+  }
+  const pre=sessionStorage.getItem('pp_lab_paste');
+  if(pre){document.getElementById('labPaste').value=pre;sessionStorage.removeItem('pp_lab_paste');evaluateTeam();}
+}
+
+async function loadSavedTeam(id){
+  if(!id || !window.PokemonPilotLib) return;
+  try{
+    const tm = await window.PokemonPilotLib.loadTeam(id);
+    const paste = tm?.paste || window.PokemonPilotLib.toShowdownPaste(tm?.team || [], tm?.format || 'gen9ou');
+    if(paste){document.getElementById('labPaste').value=paste;if(tm.format)document.getElementById('labFormat').value=tm.format;evaluateTeam();}
+  }catch(e){showErr(e.message);}
+}
+
+async function loadSampleFromGen(){
+  showErr('');
+  const fmt=document.getElementById('labFormat').value||'gen9ou';
+  try{
+    const r=await fetch('/api/generator/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({format:fmt,count:1,playstyle:'balance'})});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error||'Generation failed');
+    const paste=d.teams?.[0]?.showdown_paste||'';
+    if(!paste) throw new Error('No sample team returned for this format.');
+    document.getElementById('labPaste').value=paste;
+    evaluateTeam();
+  }catch(e){showErr(e.message);}
+}
+
+async function evaluateTeam(){
+  showErr('');
+  const paste=document.getElementById('labPaste').value.trim();
+  const fmt=document.getElementById('labFormat').value||'gen9ou';
+  if(!paste){showErr('Paste a Pokémon Showdown team first.');return;}
+  try{
+    const r=await fetch('/api/lab/evaluate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({format:fmt,paste})});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error||'Evaluation failed');
+    currentEval=d;
+    renderEval(d);
+    renderRoster(d);
+    renderThreats(d);
+  }catch(e){showErr(e.message);}
+}
+
+function renderEval(d){
+  const p=d.provenance||{};
+  const provEl=document.getElementById('labProv');
+  provEl.innerHTML=`<b>Data Source:</b> ${esc(p.source||'')} · <b>Format:</b> ${esc(p.format_label||p.format)} (Gen ${p.generation||9}) · <b>Battles:</b> ${(p.sample_size||0).toLocaleString()} · <b>Date:</b> ${esc(p.collection_date||'Unknown')} — <i>${esc(p.isolation_notice||'')}</i>`;
+  provEl.hidden=false;
+
+  const badgeCls=d.overall_score>=80?'b-good':(d.overall_score>=55?'b-warn':'b-bad');
+  document.getElementById('overallBadge').innerHTML=`<span class="badge ${badgeCls}">${d.overall_score}/100 · ${esc(d.overall_label)}</span>`;
+
+  const missEl=document.getElementById('missingInfoBox');
+  if((d.missing_info||[]).length){
+    missEl.innerHTML=`<b>Missing Information:</b> ${d.missing_info.map(esc).join(' · ')}`;
+    missEl.hidden=false;
+  }else missEl.hidden=true;
+
+  document.getElementById('catsGrid').innerHTML=(d.categories||[]).map(c=>{
+    const cls=c.score>=75?'':(c.score>=50?'warn':'bad');
+    return `<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(c.label)}</b><span><b>${c.score}</b>/100</span></div>
+      <div class="bar-bg"><div class="bar-fill ${cls}" style="width:${c.score}%"></div></div>
+      <div style="font-size:11px;color:#dbeafe;margin-bottom:4px">${esc(c.evidence)}</div>
+      <div style="font-size:10.5px;color:var(--ps-muted)"><b>Formula:</b> ${esc(c.formula)}</div>
+      ${(c.missing_info||[]).length?`<div style="font-size:10.5px;color:var(--warn);margin-top:4px">⚠ ${c.missing_info.map(esc).join(' ')}</div>`:''}
+    </div>`;
+  }).join('');
+
+  const wb=document.getElementById('weakBox');
+  if((d.shared_weaknesses||[]).length){
+    wb.innerHTML=`<div class="title">Shared Defensive Weaknesses</div>`+d.shared_weaknesses.map(w=>
+      `<span class="badge ${w.severity==='High'?'b-bad':'b-warn'}" style="margin:3px">${esc(w.type)}: ${w.weak_count} weak (${w.weak_pokemon.map(esc).join(', ')})</span>`
+    ).join('');
+  }else wb.innerHTML=`<div class="note">No severe shared type-weakness stacks (3+) detected.</div>`;
+
+  const ib=document.getElementById('improvBox');
+  if((d.improvements||[]).length){
+    ib.innerHTML=`<div class="title">Actionable Improvements (Apply Individually)</div><div class="grid2">`+d.improvements.map(im=>
+      `<div class="card">
+        <b>${esc(im.title)}</b>
+        <div style="font-size:11px;color:#cbd5e1;margin:4px 0">${esc(im.reason)}</div>
+        <div style="font-size:10.5px;color:var(--good);margin-bottom:6px">Expected impact: ${esc(im.impact)}</div>
+        ${im.kind==='replace_slot'?`<button type="button" onclick="showTab('roster');replaceSlot(${im.slot_index},'${esc(im.target_weakness||'')}')">🔄 Find Replacement for Slot #${im.slot_index+1}</button>`:''}
+      </div>`
+    ).join('')+`</div>`;
+  }else ib.innerHTML='';
+
+  document.getElementById('learnBox').innerHTML=`<div class="title">Team Building Learning Mode</div><div class="grid2">`+
+    (d.learning_concepts||[]).map(lc=>`<div><b>${esc(lc.title)}:</b> ${esc(lc.summary)}<div style="color:var(--good);font-size:11px;margin-top:2px">Tip: ${esc(lc.tip)}</div></div>`).join('')+`</div>`;
+}
+
+function toggleLearning(){
+  document.getElementById('learnBox').hidden=!document.getElementById('learnToggle').checked;
+}
+
+function renderRoster(d){
+  document.getElementById('rosterGrid').innerHTML=(d.pokemon||[]).map((m,i)=>`
+    <div class="card">
+      <div class="mon-head">
+        <img src="${spriteUrl(m.sprite)}" onerror="this.src='https://play.pokemonshowdown.com/sprites/dex/${m.sprite}.png'" alt="${esc(m.species)}">
+        <div>
+          <b>${esc(m.species)}</b>
+          <div style="font-size:10.5px;color:var(--ps-muted)">${(m.types||[]).join(' / ')} · Eff Spe ${m.effective_speed}</div>
+          <div style="font-size:10.5px">${m.item?`<span class="item-ico" style="${itemStyle(m.item_icon)}"></span>${esc(m.item)}`:'No Item'}</div>
+        </div>
+      </div>
+      <div style="font-size:10.5px;color:#9cc0f2;margin-bottom:4px">Role: ${(m.roles||[]).slice(0,2).map(esc).join(', ')}</div>
+      <div style="font-size:11px;color:#cbd5e1;margin-bottom:8px">${(m.moves||[]).map(esc).join(' · ')||'No moves'}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="primary" onclick="replaceSlot(${i},'')">🔄 Regenerate Slot #${i+1}</button>
+        <button type="button" onclick="openRecsFor('${esc(m.species)}')">Items/Moves</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function replaceSlot(slotIndex, targetWeakness){
+  if(!currentEval) return;
+  const out=document.getElementById('replaceResults');
+  out.innerHTML='<div class="note">Evaluating replacements while preserving the other 5 Pokémon…</div>';
+  try{
+    const r=await fetch('/api/lab/replace-slot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({format:currentEval.provenance.format,team:currentEval.pokemon,slot_index:slotIndex,target_weakness:targetWeakness})});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error||'Replacement failed');
+    out.innerHTML=`<div class="title">Replacements for Slot #${slotIndex+1} (${esc(d.removed_pokemon)}) — Preserved: ${d.preserved_pokemon.map(esc).join(', ')}</div>`+
+      `<div class="grid2">`+d.replacements.map((rep,ri)=>{
+        const cls=rep.overall_delta>0?'b-good':(rep.overall_delta===0?'b-info':'b-warn');
+        const sign=rep.overall_delta>0?'+':'';
+        return `<div class="card">
+          <div class="mon-head">
+            <img src="${spriteUrl(rep.candidate.sprite)}" onerror="this.src='https://play.pokemonshowdown.com/sprites/dex/${rep.candidate.sprite}.png'" alt="">
+            <div><b>${esc(rep.candidate.species)}</b> <span class="badge ${cls}">${rep.overall_before} → ${rep.overall_after} (${sign}${rep.overall_delta})</span>
+            <div style="font-size:10.5px;color:var(--ps-muted)">${(rep.candidate.types||[]).join('/')} · ${esc(rep.candidate.item||'No item')}</div></div>
+          </div>
+          <div style="font-size:11px;margin:4px 0"><b>Improves:</b> <span style="color:var(--good)">${rep.improves.map(esc).join(', ')}</span></div>
+          <div style="font-size:11px;margin:4px 0"><b>Sacrifices:</b> <span style="color:var(--warn)">${rep.sacrifices.map(esc).join(', ')}</span></div>
+          <button type="button" class="good" style="margin-top:6px" onclick='applyReplacement(${JSON.stringify(rep.team_paste)})'>✓ Apply Replacement</button>
+        </div>`;
+      }).join('')+`</div>`;
+  }catch(e){out.innerHTML=`<div class="err">${esc(e.message)}</div>`;}
+}
+
+function applyReplacement(paste){
+  document.getElementById('labPaste').value=paste;
+  evaluateTeam();
+  showTab('eval');
+}
+
+function renderThreats(d){
+  document.getElementById('threatsList').innerHTML=(d.threats||[]).map(t=>{
+    const cls=t.handling==='reliably'?'b-good':(t.handling==='conditionally'?'b-warn':'b-bad');
+    return `<div class="card">
+      <div class="mon-head">
+        <img src="${spriteUrl(t.sprite)}" onerror="this.src='https://play.pokemonshowdown.com/sprites/dex/${t.sprite}.png'" alt="">
+        <div><b>${esc(t.species)}</b> (${t.usage_pct}% usage) <span class="badge ${cls}">${esc(t.handling)} handled</span>
+        <div style="font-size:10.5px;color:var(--ps-muted)">${t.tags.map(esc).join(' · ')}</div></div>
+      </div>
+      <div style="font-size:11px;margin-bottom:4px">${esc(t.why)}</div>
+      <div style="font-size:10.5px"><b>Common Moves:</b> ${t.threatening_moves.map(esc).join(', ')||'—'}</div>
+      <div style="font-size:10.5px;color:var(--good)"><b>Defensive Checks:</b> ${t.defensive_responses.map(esc).join(', ')||'None clean'}</div>
+      <div style="font-size:10.5px;color:#9cc0f2"><b>Offensive Checks:</b> ${t.offensive_responses.map(esc).join(', ')||'None faster SE'}</div>
+    </div>`;
+  }).join('');
+}
+
+function openRecsFor(sp){
+  document.getElementById('recSpecies').value=sp;
+  showTab('recs');
+  fetchRecs();
+}
+
+async function fetchRecs(){
+  const sp=document.getElementById('recSpecies').value.trim();
+  const fmt=document.getElementById('labFormat').value||'gen9ou';
+  const role=document.getElementById('recRole').value.trim();
+  const query=document.getElementById('recQuery').value.trim();
+  const out=document.getElementById('recsOut');
+  if(!sp){out.innerHTML='<div class="err">Enter a Pokémon species.</div>';return;}
+  out.innerHTML='<div class="note">Loading format-legal recommendations…</div>';
+  try{
+    const r=await fetch('/api/intel/recommendations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({format:fmt,species:sp,role,query,teammates:(currentEval?.pokemon||[]).map(m=>m.species)})});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error||'Failed');
+    out.innerHTML=`${d.corrected_from?`<div class="note">Showing results for <b>${esc(d.species)}</b> (fuzzy match from "${esc(d.corrected_from)}").</div>`:''}
+    <div class="grid2">
+      <div><div class="title">Recommended Held Items</div>`+(d.item_recommendations||[]).map(it=>
+        `<div class="card" style="margin-bottom:8px">
+          <b><span class="item-ico" style="${itemStyle(it.icon_num)}"></span>${esc(it.name)}</b> <span class="badge b-info">${esc(it.role)}</span> ${it.usage_pct!=null?`<span style="color:var(--ps-muted);font-size:10.5px">${it.usage_pct}% usage</span>`:''}
+          <div style="font-size:11px;margin:4px 0">${esc(it.why)}</div>
+          <div style="font-size:10.5px;color:var(--good)">+ ${it.pros.map(esc).join(' · ')}</div>
+          <div style="font-size:10.5px;color:var(--warn)">− ${it.cons.map(esc).join(' · ')}</div>
+        </div>`
+      ).join('')+`</div>
+      <div><div class="title">Recommended Legal Moves</div>`+(d.move_recommendations||[]).map(mv=>
+        `<div class="card" style="margin-bottom:6px">
+          <b>${esc(mv.name)}</b> <span class="badge b-info">${esc(mv.type)} · ${esc(mv.category)}</span> ${mv.power?`BP ${mv.power}`:''} ${mv.accuracy?`· Acc ${mv.accuracy}`:''} ${mv.pp?`· PP ${mv.pp}`:''} ${mv.priority?`· Prio ${mv.priority>0?'+':''}${mv.priority}`:''}
+          <div style="font-size:10.5px;color:#9cc0f2;margin-top:3px">${esc(mv.purpose)} ${mv.usage_pct!=null?`(${mv.usage_pct}%)`:''}</div>
+        </div>`
+      ).join('')+`</div>
+    </div>`;
+  }catch(e){out.innerHTML=`<div class="err">${esc(e.message)}</div>`;}
+}
+
+async function runMatchup(){
+  const pasteA=document.getElementById('labPaste').value.trim();
+  const pasteB=document.getElementById('oppPaste').value.trim();
+  const fmt=document.getElementById('labFormat').value||'gen9ou';
+  const out=document.getElementById('matchupOut');
+  if(!pasteA||!pasteB){out.innerHTML='<div class="err">Both Your Team and Opponent Team are required.</div>';return;}
+  out.innerHTML='<div class="note">Computing speed order, type pressure, and real @smogon/calc damage thresholds…</div>';
+  try{
+    const r=await fetch('/api/lab/matchup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({format:fmt,paste_a:pasteA,paste_b:pasteB})});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error||'Matchup failed');
+    out.innerHTML=`<div class="card" style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <b>Estimated Matchup Difficulty: <span class="badge b-info">${esc(d.difficulty_estimate)}</span></b>
+        <span>Edge Index: <b>${d.edge_index}</b> · SE Pressure: You <b>${d.type_pressure.team_a_se_hits}</b> vs Opp <b>${d.type_pressure.team_b_se_hits}</b></span>
+      </div>
+      <div style="font-size:11px;color:var(--warn);margin-top:6px">⚠ ${esc(d.uncertainty_note)}</div>
+    </div>
+    <div class="grid2">
+      <div class="card"><div class="title">Combined Speed Order</div>${d.speed_board.map(s=>`<div style="display:flex;justify-content:space-between;border-bottom:1px solid #364052;padding:3px 0"><span><b style="color:${s.side==='A'?'#8ef0be':'#ffadb9'}">${s.side==='A'?'YOU':'OPP'}</b> ${esc(s.species)}</span><span><b>${s.speed}</b></span></div>`).join('')}</div>
+      <div class="card"><div class="title">Key @smogon/calc Thresholds</div>${(d.key_damage_thresholds||[]).map(k=>`<div style="border-bottom:1px solid #364052;padding:5px 0"><b>${esc(k.matchup)}</b><br><span style="color:#9cc0f2">${esc(k.move)}</span>: ${k.min_pct}%–${k.max_pct}% ${esc(k.ko_chance)}</div>`).join('')||'<div style="color:var(--ps-muted)">No move calcs available.</div>'}</div>
+    </div>`;
+  }catch(e){out.innerHTML=`<div class="err">${esc(e.message)}</div>`;}
+}
+
+function saveVersion(){
+  if(!currentEval){showErr('Analyze a team before saving a version.');return;}
+  const list=JSON.parse(localStorage.getItem(VERSIONS_KEY)||'[]');
+  list.unshift({id:Date.now(),savedAt:new Date().toISOString().slice(0,16).replace('T',' '),format:currentEval.provenance.format,score:currentEval.overall_score,label:currentEval.overall_label,paste:currentEval.showdown_paste,mons:currentEval.pokemon.map(m=>m.species)});
+  localStorage.setItem(VERSIONS_KEY, JSON.stringify(list.slice(0,20)));
+  alert('Saved team version locally in your browser!');
+}
+
+function renderVersions(){
+  const list=JSON.parse(localStorage.getItem(VERSIONS_KEY)||'[]');
+  const el=document.getElementById('versionsList');
+  if(!list.length){el.innerHTML='<div class="note">No versions saved yet. Click Save Version Snapshot above.</div>';return;}
+  el.innerHTML=list.map((v,i)=>`<div class="card" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+    <div><b>v${list.length-i} · ${esc(v.format)} · ${v.score}/100 (${esc(v.label)})</b><div style="font-size:11px;color:var(--ps-muted)">${esc(v.savedAt)} — ${v.mons.map(esc).join(', ')}</div></div>
+    <button type="button" onclick='applyReplacement(${JSON.stringify(v.paste)})'>Load into Lab</button>
+  </div>`).join('');
+}
+
+initLab();
+</script>
+</body>
+</html>

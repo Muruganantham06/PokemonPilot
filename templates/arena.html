@@ -100,6 +100,7 @@ th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
     <a href="/team">Team</a>
     <a href="/calculator">Calc</a>
     <a href="/arena" class="active">Arena</a>
+    <a href="/pvp-arena">Online PvP</a>
     <a href="/battle-assistant">Battle Assistant</a>
     <a href="/replay-analyzer">Replay Analyzer</a>
     <a href="/analytics">Stats</a>
@@ -162,6 +163,8 @@ th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
             <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
               <span style="font-size:10px;color:var(--ps-muted);font-weight:normal;text-transform:none">Keys: 1–4 Moves · Q–Y Switch</span>
               <label id="teraWrap" style="display:none;font-size:11.5px;cursor:pointer"><input type="checkbox" id="useTera"> Terastallize</label>
+              <label id="megaWrap" style="display:none;font-size:11.5px;cursor:pointer"><input type="checkbox" id="useMega"> Mega Evolve</label>
+              <label id="zWrap" style="display:none;font-size:11.5px;cursor:pointer"><input type="checkbox" id="useZ"> Z-Move</label>
               <button class="danger" id="forfeitBtn" onclick="sendAct('forfeit')" style="padding:4px 9px;font-size:11px">Forfeit</button>
               <button class="primary" id="newBattleTopBtn" onclick="location.reload()" style="display:none;padding:4px 10px;font-size:11px">New Battle</button>
             </span>
@@ -570,9 +573,17 @@ async function sendAct(action) {
 
   document.querySelectorAll("#movesBox button, #switchBox button, #forfeitBtn").forEach(b => { b.disabled = true; });
   const teraCb = document.getElementById("useTera");
-  const useTera = teraCb?.checked && action.startsWith("move ");
-  const finalAct = useTera ? `${action} terastallize` : action;
+  const megaCb = document.getElementById("useMega");
+  const zCb = document.getElementById("useZ");
+  let finalAct = action;
+  if (action.startsWith("move ")) {
+    if (teraCb?.checked) finalAct = `${action} terastallize`;
+    else if (megaCb?.checked) finalAct = `${action} mega`;
+    else if (zCb?.checked) finalAct = `${action} zmove`;
+  }
   if (teraCb) teraCb.checked = false;
+  if (megaCb) megaCb.checked = false;
+  if (zCb) zCb.checked = false;
 
   pendingAbort = new AbortController();
   try {
@@ -817,6 +828,10 @@ function renderState(d, playFX=true) {
     if (newTopBtn) newTopBtn.style.display = "none";
     const activeData = req.active?.[0];
     if (teraWrap) teraWrap.style.display = activeData?.canTerastallize ? "inline-flex" : "none";
+    const megaWrap = document.getElementById("megaWrap");
+    if (megaWrap) megaWrap.style.display = activeData?.canMegaEvo ? "inline-flex" : "none";
+    const zWrap = document.getElementById("zWrap");
+    if (zWrap) zWrap.style.display = activeData?.canZMove ? "inline-flex" : "none";
 
     if (!forced && activeData?.moves?.length) {
       movesBox.innerHTML = activeData.moves.map((m, i) => {

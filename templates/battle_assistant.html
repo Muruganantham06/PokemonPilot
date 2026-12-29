@@ -60,10 +60,12 @@ th{background:#303d52;color:#dce8fa;font-size:10px;text-transform:uppercase}
     <a href="/">Home</a>
     <a href="/generator">Generator</a>
     <a href="/team">Team</a>
+    <a href="/lab">Team Lab</a>
     <a href="/calculator">Calc</a>
     <a href="/arena">Arena</a>
     <a href="/battle-assistant" class="active">Battle Assistant</a>
     <a href="/replay-analyzer">Replay Analyzer</a>
+    <a href="/scouting">Scouting</a>
     <a href="/analytics">Stats</a>
     <a href="/account">Discord</a>
     <a href="/settings">⚙</a>
@@ -81,6 +83,7 @@ th{background:#303d52;color:#dce8fa;font-size:10px;text-transform:uppercase}
     <button class="ba-tab" data-t="opponent" onclick="switchTab('opponent')">7. Opponent Intelligence</button>
     <button class="ba-tab" data-t="overlay" onclick="switchTab('overlay')">8. Overlay Settings</button>
     <button class="ba-tab" data-t="history" onclick="switchTab('history')">9. Session History</button>
+    <button class="ba-tab" data-t="prep" onclick="switchTab('prep')">10. Pre-Battle Prep</button>
   </div>
 
   <div id="errBox" class="err"></div>
@@ -138,30 +141,39 @@ th{background:#303d52;color:#dce8fa;font-size:10px;text-transform:uppercase}
   <!-- 7. Opponent Intelligence -->
   <section id="sec_opponent" class="box" hidden><div class="title">Opponent Intelligence (CONFIRMED / INFERRED / ESTIMATED / UNKNOWN)</div><div id="oppBox">No opponent information revealed yet.</div></section>
 
-  <!-- 8. Overlay Settings -->
+  <!-- 8. Pre-Battle Prep -->
+  <section id="sec_prep" class="box" hidden>
+    <div class="title"><span>Intelligent Pre-Battle Preparation</span></div>
+    <p style="font-size:11.5px;color:var(--ps-muted);margin:0 0 8px">Paste your opponent's Team Preview (comma-separated species OR Showdown paste) to generate best/alternative leads, speed tiers, key <code>@smogon/calc</code> thresholds, switching plans, and win conditions.</p>
+    <textarea id="baPrepOpp" rows="4" style="width:100%;font-family:Consolas,monospace;font-size:11px" placeholder="e.g. Great Tusk, Kingambit, Gholdengo, Dragapult, Ogerpon-Wellspring, Landorus-Therian"></textarea>
+    <button type="button" class="primary" style="margin-top:8px" onclick="runPreBattlePrep()">📋 Generate Battle Plan</button>
+    <div id="baPrepOut" style="margin-top:10px"></div>
+  </section>
+
+  <!-- 9. Manual Analysis & Privacy -->
   <section id="sec_overlay" class="box" hidden>
-    <div class="title">Screen Overlay & Mode Settings (Strictly Read-Only)</div>
+    <div class="title">Manual Read-Only Analysis &amp; Privacy</div>
     <div class="grid2">
       <div class="card">
-        <b>Mode Selection</b>
-        <div style="margin-top:8px">
-          <label style="display:block;margin-bottom:6px;cursor:pointer"><input type="radio" name="ovMode" value="normal" checked> <b>Normal Mode</b> — Paste battle logs right here.</label>
-          <label style="display:block;cursor:pointer"><input type="radio" name="ovMode" value="overlay"> <b>Overlay Mode</b> — Read-only floating panel via authorized browser extension.</label>
-        </div>
-        <p style="font-size:11px;color:var(--ps-muted);margin-top:10px">Privacy guarantee: never bypasses Showdown spectator rules, never requests passwords, never clicks or executes moves automatically.</p>
+        <b>Manual Log-Paste Workflow</b>
+        <ol style="font-size:11.5px;color:var(--ps-muted);padding-left:18px;margin:8px 0 10px;line-height:1.55">
+          <li>Select your battle format and import your own team in <b>1. Session Setup</b>.</li>
+          <li>Start your Pokémon Showdown battle normally.</li>
+          <li>Copy the battle log text from your match and paste it in <b>3. Battle Log</b>.</li>
+          <li>PokémonPilot identifies your side, analyses the state, and recommends the best move with alternatives &amp; damage math.</li>
+        </ol>
       </div>
       <div class="card">
-        <b>Google Chrome Extension (Manifest V3 · Overlay + Side Panel)</b>
-        <ol style="font-size:11.5px;color:var(--ps-muted);padding-left:18px;margin:6px 0 10px;line-height:1.55">
-          <li>Download &amp; unzip the extension below.</li>
-          <li>Open <code>chrome://extensions</code> and enable <b>Developer mode</b>.</li>
-          <li>Click <b>Load unpacked</b> and pick the extracted folder.</li>
-          <li>Open <code>play.pokemonshowdown.com</code>, click the PokémonPilot icon, paste your Session ID, and click <b>START</b>.</li>
-        </ol>
-        <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
-          <a href="/live-coach/extension"><button type="button" class="primary">⬇ Download Chrome Extension (.zip)</button></a>
-          <button type="button" onclick="if(curSession){navigator.clipboard.writeText(curSession.id);showOk('Copied Session ID: '+curSession.id);}else{showErr('Start a session first.');}">Copy Session ID</button>
-        </div>
+        <b>Privacy &amp; Safety Guarantee</b>
+        <p style="font-size:11.5px;color:var(--ps-muted);margin:8px 0;line-height:1.55">
+          The old Chrome screen-overlay and Tampermonkey reader have been retired. Battle Assistant is now strictly a <b>manual, read-only analysis tool</b>:
+        </p>
+        <ul style="font-size:11.5px;color:var(--ps-muted);padding-left:18px;margin:0;line-height:1.5">
+          <li>Never requires browser extensions or scripts.</li>
+          <li>Never reads your screen automatically.</li>
+          <li>Never clicks moves or controls your battles.</li>
+          <li>Never asks for your Showdown password.</li>
+        </ul>
       </div>
     </div>
   </section>
@@ -187,10 +199,30 @@ function showOk(m){const e=document.getElementById("okBox");e.style.display=m?"b
 function confBadge(c){const u=String(c||"UNKNOWN").toUpperCase();const cls=u==="CONFIRMED"?"b-conf":u==="INFERRED"?"b-inf":(u==="ESTIMATED"||u==="PARTIAL")?"b-est":"b-unk";return `<span class="badge ${cls}">${esc(u)}</span>`;}
 function switchTab(t){
   document.querySelectorAll(".ba-tab").forEach(b=>b.classList.toggle("active",b.dataset.t===t));
-  ["setup","team","log","state","recs","damage","opponent","overlay","history"].forEach(id=>{
+  ["setup","team","log","state","recs","damage","opponent","prep","overlay","history"].forEach(id=>{
     document.getElementById("sec_"+id).hidden = id!==t;
   });
   if(t==="history"){loadSessions();loadSyncStatus();}
+}
+
+async function runPreBattlePrep(){
+  const out=document.getElementById("baPrepOut");
+  const paste=document.getElementById("baTeamPaste").value.trim()||(curSession?.team_paste||"");
+  const fmt=document.getElementById("baFormat").value||(curSession?.format_id||"gen9ou");
+  const opp=document.getElementById("baPrepOpp").value.trim();
+  if(!paste){showErr("Provide your team in Tab 1 (Session Setup) first.");return;}
+  out.innerHTML='<div class="card">Building pre-battle prep report…</div>';
+  try{
+    const res=await fetch("/api/battle-assistant/prep",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({format:fmt,team_paste:paste,opponent_preview:opp})});
+    const d=await res.json();
+    if(!res.ok) throw new Error(d.error||"Prep failed");
+    out.innerHTML=`<div class="rec-hero"><b>Best Lead:</b> ${d.best_lead?`${esc(d.best_lead.species)} — ${esc(d.best_lead.reason)}`:"—"}<br><b>Alternative Leads:</b> ${(d.alternative_leads||[]).map(l=>`${esc(l.species)}`).join(", ")||"—"}<br><b>Early-Game Plan:</b> ${esc(d.early_game_strategy)}</div>
+    <div class="grid2">
+      <div class="card"><b>Switching Plans</b><ul style="padding-left:18px;margin:5px 0">${(d.switching_plans||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div class="card"><b>Key Thresholds (@smogon/calc)</b>${(d.matchup?.key_damage_thresholds||[]).map(k=>`<div style="border-bottom:1px solid #364052;padding:3px 0"><b>${esc(k.matchup)}</b><br>${esc(k.move)}: ${k.min_pct}%–${k.max_pct}%</div>`).join("")||'<div style="color:var(--ps-muted)">Add opponent preview Pokémon for damage calcs.</div>'}</div>
+    </div>
+    <div style="font-size:11px;color:var(--warn);margin-top:8px">⚠ ${esc(d.uncertainty_notice)}</div>`;
+  }catch(e){out.innerHTML=`<div class="err" style="display:block">${esc(e.message)}</div>`;}
 }
 
 function applySession(s){

@@ -267,7 +267,7 @@ textarea.log-box{width:100%;min-height:145px;font-family:Consolas,"Courier New",
       <div class="card">
         <div class="card-title">
           <span>Showdown Battle Log / Screen Reader</span>
-          <a href="/battle/userscript" download="pokemonpilot-showdown-reader.user.js" style="color:#7cc4ff;text-transform:none;letter-spacing:0;font-weight:600;text-decoration:none">↓ Live Reader Script</a>
+          <span style="color:#94a3b8;font-size:11px">Manual read-only log analysis</span>
         </div>
         <textarea id="battleLog" class="log-box" placeholder="Paste your Pokémon Showdown battle log here (supports raw |turn|/|move| logs OR plain copied text from the Showdown battle screen)..."></textarea>
         <div class="btn-row" style="justify-content:flex-start;margin-top:9px">
@@ -277,8 +277,7 @@ textarea.log-box{width:100%;min-height:145px;font-family:Consolas,"Courier New",
           <select id="battleLibSelect" onchange="loadLibraryForBattle(this.value)" style="max-width:190px;padding:4px 7px;font-size:12px"><option value="">Library Team…</option></select>
         </div>
         <div class="notice">
-          Want automatic live screen reading directly inside <b>play.pokemonshowdown.com</b>?
-          Install the optional <a href="/battle/userscript" download="pokemonpilot-showdown-reader.user.js">Tampermonkey Userscript</a> — it reads opponent Elo, active HP, timer & moves right from your screen and queries your local PokémonPilot server.
+          Paste any Pokémon Showdown battle log above for manual, read-only move recommendations, damage math, and switch advice. Screen overlays and Tampermonkey scripts have been retired in favor of simple, private log pasting.
         </div>
       </div>
 

@@ -109,9 +109,13 @@ app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024  # 2 MB payload guard
 from engine.discord_api import discord_bp
 from engine.discord_oauth import oauth_bp
 from engine.battle_assistant_api import ba_bp
+from engine.pvp_api import pvp_bp
+from engine.intel_api import intel_bp
 app.register_blueprint(discord_bp)
 app.register_blueprint(oauth_bp)
 app.register_blueprint(ba_bp)
+app.register_blueprint(pvp_bp)
+app.register_blueprint(intel_bp)
 
 
 @app.after_request
@@ -195,6 +199,40 @@ def health():
         "status": "online",
         "app": "PokemonPilot"
     }
+
+
+@app.route("/offline")
+def offline_page():
+    return render_template("offline.html")
+
+
+@app.route("/sw.js")
+def service_worker():
+    from flask import send_from_directory
+    resp = send_from_directory(app.static_folder, "sw.js", mimetype="application/javascript")
+    resp.headers["Service-Worker-Allowed"] = "/"
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
+@app.route("/my-teams")
+def my_teams_page():
+    return render_template("my_teams.html")
+
+
+@app.route("/pvp-arena")
+def pvp_arena_page():
+    return render_template("pvp_arena.html")
+
+
+@app.route("/lab")
+def team_lab_page():
+    return render_template("lab.html")
+
+
+@app.route("/scouting")
+def scouting_page():
+    return render_template("scouting.html")
 
 
 @app.route("/api/species")
@@ -284,6 +322,18 @@ def team_import():
     if not team:
         return jsonify({"error": "No valid Pokémon found in the pasted text."}), 400
     return jsonify({"format": format_id, "count": len(team), "team": team})
+
+
+@app.route("/api/pokepaste/import", methods=["POST"])
+def pokepaste_import():
+    from engine.generator_service import import_from_pokepaste
+    payload = request.get_json(silent=True) or {}
+    try:
+        return jsonify(import_from_pokepaste(payload.get("url", ""), payload.get("format", "gen9ou")))
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    except Exception as e:
+        return jsonify({"error": f"Could not fetch PokéPaste: {e}"}), 502
 
 
 @app.route("/api/team/random-sample", methods=["GET"])
@@ -538,6 +588,7 @@ def generator_generate():
     count = payload.get("count", 3)
     attempts = payload.get("attempts", 24)
     validate = payload.get("validate", True)
+    instructions = str(payload.get("instructions", "") or "")
 
     if not isinstance(seeds, list):
         return jsonify({"error": "'seeds' must be a list of Pokémon names."}), 400
@@ -557,6 +608,7 @@ def generator_generate():
                 count=count,
                 attempts=min(30, max(9, int(attempts or 18))),
                 validate=validate,
+                instructions=instructions,
             ))
         result = generate_live_teams(
             format_id=format_id,
@@ -567,6 +619,7 @@ def generator_generate():
             count=count,
             attempts=attempts,
             validate=validate,
+            instructions=instructions,
         )
         return jsonify(result)
     except ValueError as error:

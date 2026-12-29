@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PokémonPilot — Online PvP Arena</title>
+<link rel="icon" type="image/png" href="/static/art/captain-pikachu-art.png">
+<link rel="stylesheet" href="/static/theme.css">
+<link rel="stylesheet" href="/static/battle-fx.css">
+<script src="/static/theme.js"></script>
+<script src="/static/local-teams.js"></script>
+<script src="/static/battle-fx.js"></script>
+<style>
+:root{--ps-bg:#22262e;--ps-surface:#2c313c;--ps-panel:#242933;--ps-input:#1b2028;--ps-border:#454f61;--ps-text:#e9eef5;--ps-muted:#9eacc2;--good:#42c88a;--warn:#f0b84e;--bad:#eb6c78}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;background:var(--ps-bg);color:var(--ps-text);font-family:Verdana,Arial,sans-serif;font-size:12.5px}
+header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 16px;background:linear-gradient(180deg,#3d4f69,#2e3b4f);border-bottom:2px solid #5f82b0}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none}
+.logo{width:46px;height:46px;border-radius:10px;overflow:hidden}.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.brand h1{margin:0;font-size:16px;color:#fff}.brand small{color:#c9d7eb;font-size:11px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#e0e8f5;text-decoration:none;background:#263242;border:1px solid #4c6485;border-radius:4px;padding:5px 9px;font-size:11.5px;font-weight:bold}
+nav a.active{background:#5f82b0;border-color:#91b3e0;color:#fff}
+.wrap{max-width:1280px;margin:0 auto;padding:14px 16px 50px}
+.box{background:var(--ps-surface);border:1px solid var(--ps-border);border-radius:8px;padding:14px;margin-bottom:14px}
+.title{font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:.5px;color:#9cc0f2;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+input,select,button{font-family:inherit;font-size:12.5px;color:var(--ps-text);background:var(--ps-input);border:1px solid #505b70;border-radius:5px;padding:7px 10px}
+button{cursor:pointer;font-weight:bold;background:#374050;border:1px solid #58657c}
+button:hover{background:#455268}
+.primary{background:linear-gradient(180deg,#5982bd,#41669c);border-color:#7ba4de;color:#fff}
+.danger{color:#ff9aa3;border-color:#7d4248}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.arena-layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;align-items:start}
+.kpi-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.kpi{background:var(--ps-panel);border:1px solid #404b5f;border-radius:6px;padding:9px;text-align:center}
+.kpi b{display:block;font-size:19px;color:#fff}.kpi span{font-size:10.5px;color:var(--ps-muted)}
+.queue-box{text-align:center;padding:24px;border:2px dashed #60a5fa;border-radius:10px;background:#1a283d;margin-top:12px}
+.timer-big{font-size:38px;font-weight:900;color:#38bdf8;font-family:Consolas,monospace}
+.err{background:#422126;border:1px solid #eb6c78;color:#ffc4ce;padding:10px;border-radius:6px;margin-bottom:12px}
+.ok{background:#183a2d;border:1px solid #3ecf8e;color:#9cf2c6;padding:10px;border-radius:6px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th,td{padding:6px 8px;border-bottom:1px solid #364052;text-align:left}
+th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
+.log-box{background:#171b22;border:1px solid #3c4657;border-radius:5px;padding:9px;height:380px;overflow-y:auto;font-size:11.5px}
+@media(max-width:920px){.arena-layout,.grid2{grid-template-columns:1fr}.kpi-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/">
+    <div class="logo"><img src="/static/art/captain-pikachu-art.png" alt="PokémonPilot"></div>
+    <div><h1>PokémonPilot</h1><small>Online PvP Arena (Real Human Players)</small></div>
+  </a>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/my-teams">My Teams</a>
+    <a href="/team">Builder</a>
+    <a href="/generator">Generator</a>
+    <a href="/pvp-arena" class="active">Online PvP</a>
+    <a href="/arena">vs AI</a>
+    <a href="/battle-assistant">Battle Assistant</a>
+    <a href="/calculator">Calc</a>
+    <a href="/replay-analyzer">Replays</a>
+    <a href="/settings">⚙</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div id="errBox" class="err" hidden></div>
+  <div id="okBox" class="ok" hidden></div>
+
+  <!-- Auth Screen (Separate Arena Account; local teams remain in browser IndexedDB) -->
+  <section id="authPanel" class="box" hidden>
+    <div class="title"><span>Online PvP Arena Account</span><span style="font-size:11px;color:#94a3b8;text-transform:none">Teams stay private in your browser IndexedDB</span></div>
+    <div class="grid2">
+      <div class="box" style="background:var(--ps-panel);margin:0">
+        <b>Log In</b>
+        <div style="display:grid;gap:8px;margin-top:8px">
+          <input id="loginUser" placeholder="Username">
+          <input id="loginPass" type="password" placeholder="Password">
+          <button class="primary" onclick="doLogin()">Log In to Arena</button>
+        </div>
+      </div>
+      <div class="box" style="background:var(--ps-panel);margin:0">
+        <b>Create Arena Account</b>
+        <div style="display:grid;gap:8px;margin-top:8px">
+          <input id="regUser" placeholder="Unique username (3–20 chars)">
+          <input id="regPass" type="password" placeholder="Password (min 6 chars)">
+          <input id="regPass2" type="password" placeholder="Confirm password">
+          <button class="primary" onclick="doRegister()">Create Account</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Online PvP Hub -->
+  <section id="hubPanel" hidden>
+    <div class="box">
+      <div class="title">
+        <span>🌐 Online PvP Arena — <b id="pName" style="color:#fff"></b> (<span id="pRank">Bronze</span>)</span>
+        <div style="display:flex;gap:6px">
+          <a href="/my-teams"><button type="button">💾 Manage Local Teams</button></a>
+          <button type="button" onclick="doLogout()">Logout</button>
+        </div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi"><b id="kRating">1000</b><span>Rating (Elo)</span></div>
+        <div class="kpi"><b id="kWL">0–0</b><span>W–L</span></div>
+        <div class="kpi"><b id="kWR">0%</b><span>Win Rate</span></div>
+        <div class="kpi"><b id="kPeak">1000</b><span>Peak Rating</span></div>
+        <div class="kpi"><b id="kStreak">0</b><span>Streak</span></div>
+      </div>
+
+      <div class="grid2">
+        <div style="display:grid;gap:8px">
+          <label>Format <select id="pvpFormat" style="width:100%"><option value="gen9ou">Gen 9 OU</option><option value="gen9nationaldex">National Dex OU</option><option value="gen9randombattle">Random Battle</option></select></label>
+          <label>Match Mode <select id="pvpMode" style="width:100%"><option value="ranked">Ranked (Elo)</option><option value="casual">Casual</option></select></label>
+        </div>
+        <div style="display:grid;gap:8px">
+          <label>Your Local Team (from IndexedDB) <select id="pvpTeamSel" style="width:100%"><option value="">Loading local teams…</option></select></label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="primary" id="findBtn" style="flex:1;padding:11px;font-size:14px" onclick="joinQueue()">⚔ Find Real Opponent (30s)</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="queueBox" class="queue-box" hidden>
+        <div id="queueHeading" style="font-size:14px;font-weight:bold;color:#dbeafe">Searching for a real opponent…</div>
+        <div class="timer-big" id="queueTimer">30s</div>
+        <div id="queueSub" style="font-size:11.5px;color:#93c5fd;margin-bottom:10px">No bots — matching real human players only.</div>
+        <div style="display:flex;gap:8px;justify-content:center">
+          <button id="retryQueueBtn" class="primary" hidden onclick="joinQueue()">↻ Retry</button>
+          <button onclick="cancelQueue()">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="box">
+        <div class="title"><span>🏆 Leaderboard</span><button onclick="loadLeaderboard()">↻</button></div>
+        <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Player</th><th>Rating</th><th>Rank</th><th>W–L</th></tr></thead><tbody id="lbBody"></tbody></table></div>
+      </div>
+      <div class="box">
+        <div class="title"><span>📜 Match History</span><button onclick="loadHistory()">↻</button></div>
+        <div style="overflow-x:auto"><table><thead><tr><th>Format</th><th>Opponent</th><th>Result</th><th>Δ Elo</th></tr></thead><tbody id="histBody"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Team Preview (Both Players Must Confirm) -->
+  <section id="previewPanel" class="box" hidden></section>
+
+  <!-- Live 2-Human Battle Arena -->
+  <section id="matchPanel" hidden>
+    <div class="arena-layout">
+      <div>
+        <div id="matchHead" class="box" style="padding:8px 12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"></div>
+        <div id="fieldStage" class="bfx-stage"></div>
+        <div class="deck-box">
+          <div class="title" style="margin-bottom:6px">
+            <span id="actHeading">Choose Your Move</span>
+            <span style="display:flex;gap:8px;align-items:center">
+              <label id="teraWrap" hidden><input type="checkbox" id="useTera"> Terastallize</label>
+              <label id="megaWrap" hidden><input type="checkbox" id="useMega"> Mega Evolve</label>
+              <label id="zWrap" hidden><input type="checkbox" id="useZ"> Z-Move</label>
+              <button class="danger" onclick="forfeitMatch()" style="padding:4px 9px;font-size:11px">Forfeit</button>
+            </span>
+          </div>
+          <div id="movesBox" class="moves-deck"></div>
+          <div id="switchBox" class="party-strip"></div>
+        </div>
+      </div>
+      <div class="box">
+        <div class="title"><span>Battle Log</span><span id="turnLbl">Turn 1</span></div>
+        <div id="logBox" class="log-box"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const TOKEN_KEY = "pokemonpilot-pvp-token";
+let token = localStorage.getItem(TOKEN_KEY) || "";
+let account = null;
+let es = null;
+let qTimerInt = null;
+let qRemaining = 30;
+let currentMatch = null;
+let previewOrder = [];
+
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function showErr(m){const b=document.getElementById("errBox");b.hidden=!m;b.textContent=m||"";}
+function showOk(m){const b=document.getElementById("okBox");b.hidden=!m;b.textContent=m||"";if(m)setTimeout(()=>b.hidden=true,3500);}
+function slug(sp){return String(sp||"").toLowerCase().replace(/[^a-z0-9]/g,"");}
+function hpCls(pct){return pct<20?"low":pct<=50?"mid":"";}
+
+async function api(path, opts={}){
+  const headers = {"Content-Type":"application/json", ...(opts.headers||{})};
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+  const r = await fetch(path, {...opts, headers});
+  const d = await r.json().catch(()=>({}));
+  if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+  return d;
+}
+
+function connectStream(){
+  if (es) es.close();
+  if (!token) return;
+  es = new EventSource(`/api/pvp/stream?token=${encodeURIComponent(token)}`);
+  es.addEventListener("match_found", e => {
+    stopQueueTimer();
+    const view = JSON.parse(e.data);
+    openMatch(view);
+  });
+  es.addEventListener("match_state", e => {
+    const view = JSON.parse(e.data);
+    openMatch(view);
+  });
+  es.addEventListener("match_error", e => {
+    const d = JSON.parse(e.data);
+    showErr(d.error);
+  });
+  es.addEventListener("queue_timeout", () => {
+    stopQueueTimer();
+    document.getElementById("queueHeading").textContent = "No Opponent Found";
+    document.getElementById("queueTimer").textContent = "0s";
+    document.getElementById("retryQueueBtn").hidden = false;
+  });
+}
+
+async function doLogin(){
+  showErr("");
+  try {
+    const d = await api("/api/pvp/auth/login", {method:"POST", body:JSON.stringify({
+      username: document.getElementById("loginUser").value.trim(),
+      password: document.getElementById("loginPass").value,
+    })});
+    token = d.token; localStorage.setItem(TOKEN_KEY, token);
+    boot();
+  } catch (e) { showErr(e.message); }
+}
+async function doRegister(){
+  showErr("");
+  try {
+    const d = await api("/api/pvp/auth/register", {method:"POST", body:JSON.stringify({
+      username: document.getElementById("regUser").value.trim(),
+      password: document.getElementById("regPass").value,
+      confirm_password: document.getElementById("regPass2").value,
+    })});
+    token = d.token; localStorage.setItem(TOKEN_KEY, token);
+    showOk("Arena account created!");
+    boot();
+  } catch (e) { showErr(e.message); }
+}
+async function doLogout(){
+  try { await api("/api/pvp/auth/logout", {method:"POST"}); } catch {}
+  token = ""; localStorage.removeItem(TOKEN_KEY);
+  if (es) es.close();
+  boot();
+}
+
+async function loadLocalTeamOptions(){
+  const sel = document.getElementById("pvpTeamSel");
+  const teams = await window.PPLocalTeams.listTeams();
+  if (!teams.length){
+    sel.innerHTML = `<option value="">No local teams (create one in My Teams)</option>`;
+    return;
+  }
+  const urlTeam = new URLSearchParams(location.search).get("team");
+  sel.innerHTML = teams.map(t => `<option value="${esc(t.id)}" ${t.id===urlTeam?"selected":""}>${esc(t.name)} [${esc(t.format)} · ${(t.pokemon||[]).length}/6]</option>`).join("");
+}
+
+async function loadLeaderboard(){
+  try {
+    const d = await api("/api/pvp/leaderboard");
+    document.getElementById("lbBody").innerHTML = (d.leaderboard||[]).map(p =>
+      `<tr><td>${p.position}</td><td><b>${esc(p.username)}</b></td><td>${p.rating}</td><td>${esc(p.rank)}</td><td>${p.wins}–${p.losses}</td></tr>`
+    ).join("") || `<tr><td colspan="5" style="color:#94a3b8">No players ranked yet.</td></tr>`;
+  } catch {}
+}
+async function loadHistory(){
+  try {
+    const d = await api("/api/pvp/history");
+    document.getElementById("histBody").innerHTML = (d.matches||[]).map(m => {
+      const isP1 = m.p1_account_id === account.id;
+      const opp = isP1 ? m.p2_username : m.p1_username;
+      const delta = isP1 ? (m.p1_rating_after - m.p1_rating_before) : (m.p2_rating_after - m.p2_rating_before);
+      const res = m.winner_username === account.username ? "WIN" : (m.winner_side === "tie" ? "TIE" : "LOSS");
+      return `<tr><td>${esc(m.format)}</td><td>${esc(opp)}</td><td><b>${res}</b></td><td>${delta>=0?"+":""}${delta}</td></tr>`;
+    }).join("") || `<tr><td colspan="4" style="color:#94a3b8">No matches played yet.</td></tr>`;
+  } catch {}
+}
+
+function startQueueTimer(sec=30){
+  stopQueueTimer();
+  qRemaining = sec;
+  document.getElementById("queueBox").hidden = false;
+  document.getElementById("retryQueueBtn").hidden = true;
+  document.getElementById("queueHeading").textContent = "Searching for a real opponent…";
+  document.getElementById("queueTimer").textContent = `${qRemaining}s`;
+  qTimerInt = setInterval(async () => {
+    qRemaining = Math.max(0, qRemaining - 1);
+    document.getElementById("queueTimer").textContent = `${qRemaining}s`;
+    if (qRemaining === 0){
+      stopQueueTimer();
+      document.getElementById("queueHeading").textContent = "No Opponent Found";
+      document.getElementById("retryQueueBtn").hidden = false;
+    }
+  }, 1000);
+}
+function stopQueueTimer(){ if (qTimerInt) { clearInterval(qTimerInt); qTimerInt = null; } }
+
+async function joinQueue(){
+  showErr("");
+  const fmt = document.getElementById("pvpFormat").value;
+  const mode = document.getElementById("pvpMode").value;
+  let team = [];
+  if (!fmt.includes("random")){
+    const tid = document.getElementById("pvpTeamSel").value;
+    if (!tid) return showErr("Create or import a local team in My Teams first.");
+    const rec = await window.PPLocalTeams.getTeam(tid);
+    if (!rec) return showErr("Selected local team not found.");
+    team = rec.pokemon || [];
+  }
+  try {
+    const d = await api("/api/pvp/queue/join", {method:"POST", body:JSON.stringify({format:fmt, mode, team})});
+    if (d.status === "matched" && d.match){
+      stopQueueTimer();
+      openMatch(d.match);
+    } else {
+      startQueueTimer(d.ticket?.remaining_sec ?? 30);
+    }
+  } catch (e) { showErr(e.message); }
+}
+async function cancelQueue(){
+  stopQueueTimer();
+  document.getElementById("queueBox").hidden = true;
+  try { await api("/api/pvp/queue/cancel", {method:"POST"}); } catch {}
+}
+
+function openMatch(v){
+  currentMatch = v;
+  document.getElementById("hubPanel").hidden = true;
+  if (v.status === "preview" && v.preview){
+    document.getElementById("matchPanel").hidden = true;
+    renderPreview(v);
+    return;
+  }
+  document.getElementById("previewPanel").hidden = true;
+  document.getElementById("matchPanel").hidden = false;
+  renderMatch(v);
+}
+
+function renderPreview(v){
+  const el = document.getElementById("previewPanel");
+  el.hidden = false;
+  const pv = v.preview;
+  if (!previewOrder.length) previewOrder = pv.my.map((_,i)=>i+1);
+  el.innerHTML = `
+    <div class="title"><span>Team Preview — Both Players Must Confirm</span><span>${esc(v.me.username)} vs ${esc(v.opp.username)}</span></div>
+    <div class="tp-grid">
+      <div class="tp-col"><b style="color:#86efac">Your Team</b><div class="tp-cards">
+        ${pv.my.map((pk,i)=>{const s=i+1;const lead=previewOrder[0]===s;return `<button class="tp-card ${lead?"selected":""}" onclick="previewOrder=[${s},...previewOrder.filter(x=>x!==${s})];renderPreview(currentMatch)">
+          ${lead?`<span class="tp-lead-badge">LEAD</span>`:""}<img src="https://play.pokemonshowdown.com/sprites/gen5/${slug(pk.species)}.png" alt=""><b style="font-size:11px;color:#fff">${esc(pk.species)}</b></button>`;}).join("")}
+      </div></div>
+      <div class="tp-col"><b style="color:#fca5a5">Opponent's Team</b><div class="tp-cards">
+        ${pv.opp.map(pk=>`<div class="tp-card opp"><img src="https://play.pokemonshowdown.com/sprites/gen5/${slug(pk.species)}.png" alt=""><b style="font-size:11px;color:#fff">${esc(pk.species)}</b></div>`).join("")}
+      </div></div>
+    </div>
+    ${pv.myReady ? `<b style="color:#93c5fd">Waiting for ${esc(v.opp.username)} to confirm lead…</b>` : `<button class="primary" onclick="sendPvPAction('team ' + previewOrder.join(''))">⚔ Confirm Lead &amp; Start</button>`}
+  `;
+}
+
+function renderMatch(v){
+  const fx = window.PokemonPilotFX;
+  document.getElementById("matchHead").innerHTML = `
+    <div><b>${esc(v.me.username)}</b> (${v.me.rating}) vs <b>${esc(v.opp.username)}</b> (${v.opp.rating}) · <span style="color:${v.opp.online?"#4ade80":"#f87171"}">${v.opp.online?"● Online":"○ Reconnecting"}</span></div>
+    <div>Timer: <b>${v.turn_remaining_sec ?? 90}s</b> · ${esc(v.format)} (${esc(v.mode)})</div>`;
+  document.getElementById("turnLbl").textContent = `Turn ${v.turn || 1}`;
+  const stage = document.getElementById("fieldStage");
+  const myMeta = v.my_active_meta || {};
+  const oppMeta = v.opp_active_meta || {};
+  stage.className = `bfx-stage bg-${(fx?.getSettings?.().background)||"stadium"}`;
+  stage.innerHTML = `
+    <div class="bfx-stadium-back"><div class="bfx-cyan-band"></div></div>
+    <div class="bfx-ground"><div class="bfx-center-ring"></div></div>
+    <div class="bfx-arena-inner">
+      <div class="bfx-plate opp">
+        <div class="bfx-plate-top"><span class="bfx-mon-name">${esc(v.opp_active||"—")}</span><span class="bfx-lv">Lv.${oppMeta.level||100}</span></div>
+        <div class="bfx-hp-row"><span class="bfx-hp-tag">HP</span><div class="bfx-hp-track"><div class="bfx-hp-fill ${hpCls(oppMeta.pct??100)}" style="width:${oppMeta.pct??100}%"></div></div></div>
+        <div class="bfx-hp-sub"><span>${oppMeta.pct??100}%</span>${fx?fx.buildPartyBallsHTML(v.opp_party||[],6):""}</div>
+        <div class="bfx-badges-row">${fx?fx.buildStatusHTML(oppMeta.status):""}${oppMeta.terastallized?`<span class="bfx-tera-badge">TERA ${esc(oppMeta.teraType)}</span>`:""}${fx?fx.buildBoostsHTML(oppMeta.boosts):""}${fx&&fx.buildVolatilesHTML?fx.buildVolatilesHTML(oppMeta.volatiles):""}</div>
+      </div>
+      <div class="bfx-sprite-zone opp"><img class="bfx-sprite bfx-sprite-p2 ${oppMeta.fainted?"fainted-out":""}" src="${fx?fx.animatedSpriteURL(slug(v.opp_active),false):""}" alt="" onerror="window.PokemonPilotFX?.handleSpriteError(this,'${slug(v.opp_active)}',false)"></div>
+      <div class="bfx-sprite-zone player"><img class="bfx-sprite bfx-sprite-p1 ${myMeta.fainted?"fainted-out":""}" src="${fx?fx.animatedSpriteURL(slug(v.my_active),true):""}" alt="" onerror="window.PokemonPilotFX?.handleSpriteError(this,'${slug(v.my_active)}',true)"></div>
+      <div class="bfx-plate player">
+        <div class="bfx-plate-top"><span class="bfx-mon-name">${esc(v.my_active||"—")}</span><span class="bfx-lv">Lv.${myMeta.level||100}</span></div>
+        <div class="bfx-hp-row"><span class="bfx-hp-tag">HP</span><div class="bfx-hp-track"><div class="bfx-hp-fill ${hpCls(myMeta.pct??100)}" style="width:${myMeta.pct??100}%"></div></div></div>
+        <div class="bfx-hp-sub">${fx?fx.buildPartyBallsHTML(v.my_party||[],6):""}<span>${myMeta.cur??100}/${myMeta.max??100}</span></div>
+        <div class="bfx-badges-row">${fx?fx.buildStatusHTML(myMeta.status):""}${myMeta.terastallized?`<span class="bfx-tera-badge">TERA ${esc(myMeta.teraType)}</span>`:""}${fx?fx.buildBoostsHTML(myMeta.boosts):""}${fx&&fx.buildVolatilesHTML?fx.buildVolatilesHTML(myMeta.volatiles):""}</div>
+      </div>
+    </div><div class="bfx-fx-layer"></div>`;
+  document.getElementById("logBox").innerHTML = (v.log||[]).map(ln=>`<div>${esc(ln)}</div>`).join("");
+  document.getElementById("logBox").scrollTop = 999999;
+
+  const act = v.request?.active?.[0];
+  document.getElementById("teraWrap").hidden = !act?.canTerastallize;
+  document.getElementById("megaWrap").hidden = !act?.canMegaEvo;
+  document.getElementById("zWrap").hidden = !act?.canZMove;
+
+  const mb = document.getElementById("movesBox");
+  if (v.status === "finished"){
+    document.getElementById("actHeading").textContent = `Match Over — Winner: ${v.winner_name || "Tie"}`;
+    const rr = v.rating_result;
+    mb.innerHTML = `<div style="grid-column:1/-1;color:#86efac">${rr?`Rating updated! ${v.me.username}: ${v.side==="p1"?rr.p1_rating_before:rr.p2_rating_before} → <b>${v.side==="p1"?rr.p1_rating_after:rr.p2_rating_after}</b>`:""} <button class="primary" onclick="location.reload()" style="margin-left:8px">Back to Lobby</button></div>`;
+  } else if (v.waiting_for_opponent){
+    document.getElementById("actHeading").textContent = `Waiting for ${v.opp.username}…`;
+    mb.innerHTML = `<div style="grid-column:1/-1;color:#93c5fd">Action locked in! Waiting for your opponent.</div>`;
+  } else if (act?.moves?.length){
+    document.getElementById("actHeading").textContent = "Choose Your Move";
+    mb.innerHTML = act.moves.map((m,i)=>`<button class="mv-card" style="--mv-color:${fx?.TYPE_COLORS[m.type]||"#5f82b0"}" ${m.disabled?"disabled":""} onclick="sendMove(${i+1})"><div class="mv-card-top"><span class="mv-name">${esc(m.move||m.id)}</span></div><div class="mv-card-bot"><span class="mv-type-pill">${esc(m.type||"")}</span><span class="mv-pp">${m.pp!==undefined?`PP ${m.pp}/${m.maxpp}`:""}</span></div></button>`).join("");
+  } else {
+    mb.innerHTML = `<div style="grid-column:1/-1;color:#fde047">Pick a healthy Pokémon below to switch in.</div>`;
+  }
+
+  document.getElementById("switchBox").innerHTML = (v.my_party||[]).map(pk=>`
+    <button class="party-slot ${pk.active?"is-active":""} ${pk.fainted?"is-fainted":""}" ${v.status==="finished"||pk.active||pk.fainted?"disabled":""} onclick="sendPvPAction('switch ${pk.slot}')">
+      <img src="https://play.pokemonshowdown.com/sprites/gen5/${slug(pk.species)}.png" alt="">
+      <span class="party-slot-name">${esc(pk.species)}</span>
+      <div class="party-micro-bar"><div class="party-micro-fill ${hpCls(pk.pct)}" style="width:${pk.pct}%"></div></div>
+    </button>`).join("");
+}
+
+function sendMove(idx){
+  let act = `move ${idx}`;
+  if (document.getElementById("useTera").checked) act += " terastallize";
+  else if (document.getElementById("useMega").checked) act += " mega";
+  else if (document.getElementById("useZ").checked) act += " zmove";
+  sendPvPAction(act);
+}
+async function sendPvPAction(action){
+  if (!currentMatch) return;
+  showErr("");
+  try {
+    const v = await api(`/api/pvp/match/${encodeURIComponent(currentMatch.match_id)}/action`, {method:"POST", body:JSON.stringify({action})});
+    openMatch(v);
+  } catch (e) { showErr(e.message); }
+}
+async function forfeitMatch(){
+  if (!currentMatch || !confirm("Forfeit this online match?")) return;
+  try {
+    const v = await api(`/api/pvp/match/${encodeURIComponent(currentMatch.match_id)}/forfeit`, {method:"POST"});
+    openMatch(v);
+  } catch (e) { showErr(e.message); }
+}
+
+async function boot(){
+  document.getElementById("authPanel").hidden = true;
+  document.getElementById("hubPanel").hidden = true;
+  document.getElementById("previewPanel").hidden = true;
+  document.getElementById("matchPanel").hidden = true;
+  if (!token){ document.getElementById("authPanel").hidden = false; return; }
+  try {
+    const me = await api("/api/pvp/auth/me");
+    account = me.account;
+    document.getElementById("pName").textContent = account.username;
+    document.getElementById("pRank").textContent = account.rank;
+    document.getElementById("kRating").textContent = account.rating;
+    document.getElementById("kWL").textContent = `${account.wins}–${account.losses}`;
+    document.getElementById("kWR").textContent = `${account.win_rate}%`;
+    document.getElementById("kPeak").textContent = account.peak_rating;
+    document.getElementById("kStreak").textContent = account.streak;
+    document.getElementById("hubPanel").hidden = false;
+    connectStream();
+    loadLocalTeamOptions();
+    loadLeaderboard();
+    loadHistory();
+    if (me.active_match_id){
+      const mv = await api(`/api/pvp/match/${me.active_match_id}`);
+      if (mv.match_id) openMatch(mv);
+    } else if (me.queue && me.queue.status === "searching"){
+      startQueueTimer(me.queue.remaining_sec);
+    }
+  } catch {
+    token = ""; localStorage.removeItem(TOKEN_KEY);
+    document.getElementById("authPanel").hidden = false;
+  }
+}
+
+window.addEventListener("pp:formats-ready", () => {
+  const sel = document.getElementById("pvpFormat");
+  if (window.PPFormats && sel) window.PPFormats.populateFormatSelect(sel, { filterFn: f => f.gameType === "singles" });
+});
+boot();
+</script>
+</body>
+</html>

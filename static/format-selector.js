@@ -18,6 +18,8 @@
     try {
       const saved = localStorage.getItem(ACTIVE_KEY);
       if (saved) return saved;
+      const favs = getFavorites();
+      if (Array.isArray(favs) && favs.length) return favs[0];
       const prefs = JSON.parse(localStorage.getItem("pokemonpilot-prefs") || "{}");
       return prefs.format || "gen9ou";
     } catch { return "gen9ou"; }
@@ -101,9 +103,24 @@
     const cur = selectedId || selectEl.value || getActiveFormatId();
     const list = (registry.formats || []).filter(f => (filterFn ? filterFn(f) : true));
     selectEl.innerHTML = "";
+    const favIds = getFavorites();
+    const favItems = favIds.map(id => list.find(f => f.id === id)).filter(Boolean);
+    const favSet = new Set(favItems.map(f => f.id));
+
     if (groupByCategory) {
+      if (favItems.length) {
+        const fg = document.createElement("optgroup");
+        fg.label = "★ Favorite Formats";
+        favItems.forEach(f => {
+          const opt = document.createElement("option");
+          opt.value = f.id;
+          opt.textContent = `★ ${f.name}`;
+          fg.appendChild(opt);
+        });
+        selectEl.appendChild(fg);
+      }
       for (const cat of registry.categories || []) {
-        const items = cat.formatIds.map(id => list.find(f => f.id === id)).filter(Boolean);
+        const items = cat.formatIds.map(id => list.find(f => f.id === id)).filter(f => f && !favSet.has(f.id));
         if (!items.length) continue;
         const og = document.createElement("optgroup");
         og.label = `${cat.icon} ${cat.label}`;
@@ -116,7 +133,8 @@
         selectEl.appendChild(og);
       }
     } else {
-      list.forEach(f => {
+      const ordered = [...favItems, ...list.filter(f => !favSet.has(f.id))];
+      ordered.forEach(f => {
         const opt = document.createElement("option");
         opt.value = f.id;
         opt.textContent = f.name;

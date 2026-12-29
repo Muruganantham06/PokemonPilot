@@ -70,10 +70,12 @@ td img{width:34px;height:30px;object-fit:contain;image-rendering:pixelated;verti
     <a href="/">Home</a>
     <a href="/generator">Generator</a>
     <a href="/team">Team</a>
+    <a href="/lab">Team Lab</a>
     <a href="/calculator">Calc</a>
     <a href="/arena">Arena</a>
     <a href="/battle-assistant">Battle Assistant</a>
     <a href="/replay-analyzer">Replay Analyzer</a>
+    <a href="/scouting">Scouting</a>
     <a href="/analytics" class="active">Stats</a>
     <a href="/settings">⚙</a>
   </nav>
@@ -99,9 +101,19 @@ td img{width:34px;height:30px;object-fit:contain;image-rendering:pixelated;verti
   <div class="tabs">
     <button class="tab active" data-t="usage" onclick="switchTab('usage')">Usage & Viability</button>
     <button class="tab" data-t="speed" onclick="switchTab('speed')">Speed Tiers</button>
-    <button class="tab" data-t="trends" onclick="switchTab('trends')">Metagame Trends</button>
+    <button class="tab" data-t="trends" onclick="switchTab('trends')">Metagame & History</button>
+    <button class="tab" data-t="tracker" onclick="switchTab('tracker')">Performance Tracker</button>
     <button class="tab" data-t="coach" onclick="switchTab('coach')">Ask AI Coach</button>
   </div>
+
+  <section class="box" style="padding:10px 14px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <b style="color:#9cc0f2;font-size:11.5px;text-transform:uppercase">Pokémon Lookup:</b>
+      <input id="speciesLookup" placeholder="Search any Pokémon (typo-safe, e.g. Great Tusk)" style="min-width:240px;flex:1;max-width:360px">
+      <button type="button" class="primary" onclick="lookupSpecies()">Inspect Usage</button>
+    </div>
+    <div id="speciesLookupOut" style="margin-top:8px" hidden></div>
+  </section>
 
   <section id="tab_usage" class="box" style="overflow-x:auto">
     <div class="title"><span>Top Competitive Usage Rankings</span></div>
@@ -116,6 +128,11 @@ td img{width:34px;height:30px;object-fit:contain;image-rendering:pixelated;verti
   <section id="tab_trends" class="box" hidden>
     <div class="title"><span>Metagame Archetype Tags</span></div>
     <div id="trendsBox"></div>
+  </section>
+
+  <section id="tab_tracker" class="box" hidden>
+    <div class="title"><span>Verified Competitive Performance Tracker</span><button type="button" onclick="loadTracker()">↻ Refresh</button></div>
+    <div id="trackerBox">Loading verified battle records...</div>
   </section>
 
   <section id="tab_coach" class="box" hidden>
@@ -142,7 +159,49 @@ function itemIcon(n,sz=18){const l=String(n||"").toLowerCase().trim();const num=
 
 function switchTab(t) {
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.t === t));
-  ["usage","speed","trends","coach"].forEach(id => { document.getElementById("tab_" + id).hidden = id !== t; });
+  ["usage","speed","trends","tracker","coach"].forEach(id => { document.getElementById("tab_" + id).hidden = id !== t; });
+  if (t === "tracker") loadTracker();
+}
+
+async function lookupSpecies() {
+  const sp = document.getElementById("speciesLookup").value.trim();
+  const fmt = document.getElementById("formatSelect").value;
+  const out = document.getElementById("speciesLookupOut");
+  if (!sp) return;
+  const res = await fetch(`/api/intel/species?format=${encodeURIComponent(fmt)}&species=${encodeURIComponent(sp)}`);
+  const d = await res.json();
+  if (!res.ok) { out.innerHTML = `<span class="stale">${esc(d.error||"Lookup failed")}</span>`; out.hidden = false; return; }
+  if (!d.in_usage_stats) { out.innerHTML = `<span class="stale">${esc(d.notice)}</span>`; out.hidden = false; return; }
+  out.innerHTML = `<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+    <b>${esc(d.species)}</b>${d.corrected_from?`<small class="stale">(from "${esc(d.corrected_from)}")</small>`:""}
+    <span class="chip">Usage: ${d.usage_pct}%</span>
+    ${d.lead_pct!=null?`<span class="chip">Lead: ${d.lead_pct}%</span>`:""}
+    <span class="chip">Top Item: ${esc(d.items?.[0]?.name||"—")}</span>
+    <span class="chip">Top Ability: ${esc(d.abilities?.[0]?.name||"—")}</span>
+    <span class="chip">Top Moves: ${(d.moves||[]).slice(0,4).map(m=>esc(m.name)).join(", ")}</span>
+    <span class="chip">Teammates: ${(d.teammates||[]).slice(0,4).map(t=>esc(t.name)).join(", ")}</span>
+  </div><small style="color:var(--ps-muted)">Source: ${esc(d.source)} · Sample: ${Number(d.sample_size||0).toLocaleString()} battles · Date: ${esc(d.collection_date||"Unknown")}</small>`;
+  out.hidden = false;
+}
+
+async function loadTracker() {
+  const box = document.getElementById("trackerBox");
+  const fmt = document.getElementById("formatSelect").value;
+  const res = await fetch(`/api/performance/summary`);
+  const d = await res.json();
+  if (!d.total_battles) {
+    box.innerHTML = `<div class="chip" style="padding:8px 12px">${esc(d.empty_note)}</div><div style="margin-top:6px;font-size:11px;color:var(--ps-muted)">${esc(d.privacy)}</div>`;
+    return;
+  }
+  box.innerHTML = `<div class="meta-strip" style="margin-bottom:10px">
+    <span>Battles: <b>${d.total_battles}</b></span>
+    <span>Record: <b>${d.wins}W – ${d.losses}L${d.ties?` – ${d.ties}T`:""}</b></span>
+    <span>Win Rate: <b>${d.win_rate}%</b></span>
+    <span>Privacy: <b>Local private record</b></span>
+  </div>
+  <table><thead><tr><th>Format</th><th>Total</th><th>W</th><th>L</th><th>WR</th></tr></thead><tbody>
+  ${(d.by_format||[]).map(f=>`<tr><td>${esc(f.format)}</td><td>${f.total}</td><td>${f.wins}</td><td>${f.losses}</td><td>${f.win_rate!=null?f.win_rate+"%":"—"}</td></tr>`).join("")}
+  </tbody></table>`;
 }
 
 async function loadAnalytics() {
@@ -195,7 +254,20 @@ async function loadAnalytics() {
       <div class="bar-bg"><div class="bar-fill" style="width:${(t.pct/maxPct)*100}%"></div></div>
       <span style="text-align:right">${t.pct}%</span>
     </div>
-  `).join("");
+  `).join("") + `<div id="histTrendsBox" style="margin-top:14px"></div>`;
+  try {
+    const tr = await (await fetch(`/api/intel/trends?format=${encodeURIComponent(fmt)}`)).json();
+    const hb = document.getElementById("histTrendsBox");
+    if (!tr.available) {
+      hb.innerHTML = `<div class="title"><span>Historical Rising / Declining Comparison</span></div><div style="font-size:11.5px;color:var(--warn)">${esc(tr.reason)}</div>`;
+    } else {
+      hb.innerHTML = `<div class="title"><span>Historical Changes (${esc((tr.from_date||"").slice(0,10))} → ${esc((tr.to_date||"").slice(0,10))})</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><b style="color:var(--good)">▲ Rising</b>${(tr.rising||[]).map(r=>`<div>${esc(r.name)}: ${r.from_pct}% → ${r.to_pct}% (+${r.delta_pct}%)</div>`).join("")}</div>
+        <div><b style="color:var(--warn)">▼ Declining</b>${(tr.declining||[]).map(r=>`<div>${esc(r.name)}: ${r.from_pct}% → ${r.to_pct}% (${r.delta_pct}%)</div>`).join("")}</div>
+      </div>`;
+    }
+  } catch {}
 }
 
 function quickAsk(text) {

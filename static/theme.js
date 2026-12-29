@@ -1,29 +1,97 @@
 (function () {
   const KEY = "pokemonpilot-theme";
+  let _deferredInstallPrompt = null;
 
-  function getTheme() {
+  function getMode() {
     try {
-      return localStorage.getItem(KEY) === "light" ? "light" : "dark";
+      const v = localStorage.getItem(KEY);
+      if (v === "light" || v === "dark" || v === "auto") return v;
+      return "auto";
     } catch {
-      return "dark";
+      return "auto";
     }
   }
 
-  function applyTheme(theme) {
-    const t = theme === "light" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", t);
+  function resolveEffectiveTheme(mode) {
+    if (mode === "light" || mode === "dark") return mode;
     try {
-      localStorage.setItem(KEY, t);
+      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+        return "light";
+      }
     } catch {}
+    return "dark";
+  }
+
+  function getTheme() {
+    return resolveEffectiveTheme(getMode());
+  }
+
+  function applyTheme(mode) {
+    const m = mode === "light" || mode === "dark" || mode === "auto" ? mode : "auto";
+    const eff = resolveEffectiveTheme(m);
+    document.documentElement.setAttribute("data-theme", eff);
+    document.documentElement.setAttribute("data-theme-mode", m);
+    try { localStorage.setItem(KEY, m); } catch {}
     const btn = document.getElementById("themeQuickBtn");
-    if (btn) btn.textContent = t === "light" ? "🌙 Dark" : "☀ Light";
+    if (btn) btn.textContent = eff === "light" ? "🌙 Dark" : "☀ Light";
     const sel = document.getElementById("themeSelect");
-    if (sel) sel.value = t;
-    return t;
+    if (sel) sel.value = m;
+    return eff;
   }
 
   // Apply immediately to avoid flash of wrong theme
   document.documentElement.setAttribute("data-theme", getTheme());
+  document.documentElement.setAttribute("data-theme-mode", getMode());
+
+  // Follow device color-scheme changes automatically when in "auto" mode
+  try {
+    const mq = window.matchMedia("(prefers-color-scheme: light)");
+    if (mq && mq.addEventListener) {
+      mq.addEventListener("change", () => {
+        if (getMode() === "auto") applyTheme("auto");
+      });
+    }
+  } catch {}
+
+  // Ensure PWA manifest & theme-color are injected on every page
+  if (!document.querySelector('link[rel="manifest"]')) {
+    const mf = document.createElement("link");
+    mf.rel = "manifest";
+    mf.href = "/static/manifest.json";
+    document.head.appendChild(mf);
+  }
+  if (!document.querySelector('meta[name="theme-color"]')) {
+    const tc = document.createElement("meta");
+    tc.name = "theme-color";
+    tc.content = "#2e3b4f";
+    document.head.appendChild(tc);
+  }
+
+  // Register Service Worker for PWA installability & offline fallback
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    });
+  }
+
+  // Capture browser Install App prompt
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    _deferredInstallPrompt = e;
+    const installBtn = document.getElementById("ppInstallAppBtn");
+    if (installBtn) installBtn.hidden = false;
+    window.dispatchEvent(new CustomEvent("pp:install-available"));
+  });
+
+  window.PPInstallApp = async function () {
+    if (!_deferredInstallPrompt) return false;
+    _deferredInstallPrompt.prompt();
+    try { await _deferredInstallPrompt.userChoice; } catch {}
+    _deferredInstallPrompt = null;
+    const installBtn = document.getElementById("ppInstallAppBtn");
+    if (installBtn) installBtn.hidden = true;
+    return true;
+  };
 
   // Auto-load centralized Global Format Selector assets on every page
   if (!document.querySelector('link[href="/static/format-selector.css"]')) {
@@ -41,6 +109,7 @@
 
   window.PPTheme = {
     get: getTheme,
+    getMode: getMode,
     set: applyTheme,
     toggle: function () {
       return applyTheme(getTheme() === "light" ? "dark" : "light");

@@ -387,6 +387,14 @@ button:disabled{opacity:.55;cursor:not-allowed}
       <div class="needs-grid" id="needsGrid"></div>
     </div>
 
+    <div>
+      <div class="section-label">
+        <span>Optional Team-Building Instructions</span>
+        <small>Plain English — e.g. "rain team with rapid spin and fast pivot"</small>
+      </div>
+      <input type="text" id="genInstructions" placeholder="Optional: e.g. bulky balance with stealth rock, hazard removal, and a strong late-game setup sweeper" style="width:100%;padding:8px 10px;border-radius:5px;border:1px solid #4c6485;background:#1d2128;color:#e9eef5;font-size:12px">
+    </div>
+
     <div class="action-bar">
       <div class="action-left">
         <button id="generateBtn" class="primary gen-btn">⚡ Generate Best Teams</button>
@@ -877,6 +885,7 @@ async function generateTeams() {
         needs: [...selectedNeeds],
         seeds: selectedSeeds,
         excludes: selectedExcludes,
+        instructions: (document.getElementById("genInstructions")?.value || "").trim(),
         count,
         attempts: Math.max(20, count * 6),
         validate: true
@@ -956,6 +965,7 @@ function renderTeams() {
             <button class="small-btn" onclick="copyPaste('${activeTab}', ${idx})">Copy Showdown</button>
             <button class="small-btn" onclick="downloadPaste('${activeTab}', ${idx})">↓ .txt</button>
             <button class="small-btn" onclick="openInBuilder('${activeTab}', ${idx})">Edit in Builder</button>
+            <button class="small-btn" onclick="openInLab('${activeTab}', ${idx})">🔬 Open in Lab</button>
             <button class="ghost small-btn" onclick="togglePaste('${activeTab}', ${idx})">Paste</button>
           </div>
         </div>
@@ -1013,10 +1023,33 @@ function renderTeams() {
                 <div class="move-grid">
                   ${(p.moves || []).map(m => `<span class="move-pill" title="${escapeHTML(m)}">${escapeHTML(m)}</span>`).join("")}
                 </div>
+                ${(p.explanation_lines || []).length ? `
+                  <details style="margin-top:6px;background:rgba(15,23,42,.45);border:1px solid #3c485e;border-radius:4px;padding:4px 7px;font-size:10.5px;color:#cbd5e1">
+                    <summary style="cursor:pointer;color:#93c5fd;font-weight:bold">Set Explanation &amp; Alternatives</summary>
+                    <ul style="margin:4px 0 2px;padding-left:15px;line-height:1.4">
+                      ${p.explanation_lines.map(ln => `<li>${escapeHTML(ln)}</li>`).join("")}
+                    </ul>
+                    ${p.alternatives ? `<div style="margin-top:4px;color:#94a3b8;border-top:1px solid #334155;padding-top:3px">
+                      ${(p.alternatives.alt_items||[]).length ? `<div><b>Alt Items:</b> ${p.alternatives.alt_items.map(escapeHTML).join(", ")}</div>` : ""}
+                      ${(p.alternatives.alt_moves||[]).length ? `<div><b>Alt Moves:</b> ${p.alternatives.alt_moves.map(escapeHTML).join(", ")}</div>` : ""}
+                      ${(p.alternatives.alt_pokemon||[]).length ? `<div><b>Alt Partners:</b> ${p.alternatives.alt_pokemon.map(a=>escapeHTML(a.species)).join(", ")}</div>` : ""}
+                    </div>` : ""}
+                  </details>
+                ` : ""}
               </div>
             `;
           }).join("")}
         </div>
+
+        ${team.strategy ? `
+          <div style="margin-top:8px;padding:9px 12px;border-radius:5px;background:rgba(30,41,59,.68);border:1px solid #4c6485;font-size:11.5px;color:#dce8fa;line-height:1.45">
+            <div><b style="color:#93c5fd">Game Plan:</b> ${escapeHTML(team.strategy.game_plan || "")}</div>
+            <div style="margin-top:3px"><b style="color:#86efac">Win Condition:</b> ${escapeHTML(team.strategy.win_condition || "")}</div>
+            ${(team.recommended_leads || []).length ? `<div style="margin-top:4px"><b style="color:#fcd34d">Recommended Leads:</b> ${team.recommended_leads.map(l => `${escapeHTML(l.species)} (${escapeHTML(l.reason)})`).join(" · ")}</div>` : ""}
+            ${(team.weaknesses || []).length ? `<div style="margin-top:3px"><b style="color:#fca5a5">Weaknesses:</b> ${team.weaknesses.map(w => `${escapeHTML(w.type)} (${w.weak_count} weak)`).join(", ")}</div>` : ""}
+            ${(team.threats || []).length ? `<div style="margin-top:3px"><b style="color:#fdba74">Key Threats:</b> ${team.threats.map(t => escapeHTML(t.species)).join(", ")}</div>` : ""}
+          </div>
+        ` : ""}
 
         <div class="meta-box">
           <div class="meta-line">
@@ -1125,6 +1158,14 @@ async function exportPokepaste(source, idx) {
     toast(err.message, true);
     if (btn) { btn.disabled = false; btn.textContent = "↗ PokéPaste"; }
   }
+}
+
+function openInLab(source, idx) {
+  const team = getTeamByKey(source, idx);
+  if (!team) return;
+  const paste = team.showdown_paste || "";
+  if (paste) sessionStorage.setItem("pp_lab_paste", paste);
+  window.location.href = `/lab?format=${encodeURIComponent(team.format || formatSelect.value || "gen9ou")}`;
 }
 
 function openInBuilder(source, idx) {

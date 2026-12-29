@@ -163,6 +163,32 @@ def reconstruct_opponent_team(parsed):
         max_bits = 7 if allow_tera else 6
         conf_pct = round((revealed_bits / max_bits) * 100)
 
+        # Build complete separate best-estimate set (NEVER overwriting UNKNOWN/CONFIRMED honesty fields!)
+        est_item = rec.get("revealed_item") or (possible_items[0]["name"] if possible_items else "")
+        est_item_lbl = "Confirmed from replay" if rec.get("revealed_item") else ("Predicted" if est_item else "Unknown")
+        est_abil = rec.get("revealed_ability") or (possible_abilities[0]["name"] if possible_abilities else "")
+        est_abil_lbl = "Confirmed from replay" if rec.get("revealed_ability") else ("Predicted" if est_abil else "Unknown")
+        est_tera = (rec.get("revealed_tera") or (possible_teras[0]["name"] if possible_teras else "")) if allow_tera else None
+        est_tera_lbl = ("Confirmed from replay" if rec.get("revealed_tera") else ("Predicted" if est_tera else "Unknown")) if allow_tera else "N/A"
+        est_moves = [{"name": m, "label": "Confirmed from replay"} for m in revealed_moves_list]
+        for pm in possible_moves:
+            if len(est_moves) >= 4:
+                break
+            est_moves.append({"name": pm["name"], "label": "Strongly inferred" if pm["weight"] >= 50 else "Predicted", "usage_pct": pm["weight"]})
+        est_spread = possible_spreads[0]["name"] if possible_spreads else None
+        best_estimate = {
+            "species": sp,
+            "item": est_item,
+            "item_status": est_item_lbl,
+            "ability": est_abil,
+            "ability_status": est_abil_lbl,
+            "tera": est_tera,
+            "tera_status": est_tera_lbl,
+            "moves": est_moves,
+            "spread": est_spread,
+            "spread_status": "Predicted" if est_spread else "Unknown",
+        }
+
         reconstructed.append({
             "species": sp,
             "sprite": _sprite_slug(sp),
@@ -200,6 +226,7 @@ def reconstruct_opponent_team(parsed):
             "possible_teras_from_meta": possible_teras,
             "meta_source": f"Smogon stats ({fmt_id})" if stat_rec else None,
             "reveal_completeness_pct": conf_pct,
+            "best_estimate": best_estimate,
             "battle_stats": {
                 "knockouts_scored": rec.get("knockouts_scored", 0),
                 "damage_dealt_pct": rec.get("damage_dealt_pct", 0.0),
