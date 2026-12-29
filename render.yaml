@@ -7,3 +7,39 @@ services:
     envVars:
       - key: POKEMONPILOT_DEBUG
         value: "0"
+      - key: POKEMONPILOT_API_KEY
+        sync: false
+      - key: POKEMONPILOT_ACCESS_PASSKEY
+        sync: false
+      - key: DISCORD_CLIENT_ID
+        sync: false
+      - key: DISCORD_CLIENT_SECRET
+        sync: false
+      - key: POKEMONPILOT_OAUTH_REDIRECT_URI
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+
+  - type: worker
+    name: pokemonpilot-discord-bot
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r discord_bot/requirements.txt
+    startCommand: python -m discord_bot.bot
+    envVars:
+      - key: DISCORD_BOT_TOKEN
+        sync: false
+      - key: DISCORD_CLIENT_ID
+        sync: false
+      - key: DISCORD_CLIENT_SECRET
+        sync: false
+      - key: POKEMONPILOT_API_URL
+        value: https://pokemonpilot.onrender.com
+      - key: POKEMONPILOT_API_KEY
+        sync: false
+      - key: POKEMONPILOT_ACCESS_PASSKEY
+        sync: false
+      - key: POKEMONPILOT_OAUTH_REDIRECT_URI
+        sync: false
+      - key: DATABASE_URL
+        sync: false

@@ -63,6 +63,13 @@ from engine.teams_store import (
     save_team as store_save_team,
     update_team_meta as store_update_team_meta,
 )
+from engine.format_registry import (
+    format_exists as reg_format_exists,
+    get_format as reg_get_format,
+    get_registry_payload as reg_get_payload,
+    normalize_format_id as reg_norm_fmt,
+)
+from engine.team_validator import validate_team as ps_validate_team
 from engine.live_coach_service import (
     control_session as lc_control_session,
     get_coach_options as lc_get_options,
@@ -99,6 +106,13 @@ from engine.generator_service import (
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024  # 2 MB payload guard
 
+from engine.discord_api import discord_bp
+from engine.discord_oauth import oauth_bp
+from engine.battle_assistant_api import ba_bp
+app.register_blueprint(discord_bp)
+app.register_blueprint(oauth_bp)
+app.register_blueprint(ba_bp)
+
 
 @app.after_request
 def add_security_headers(response):
@@ -128,6 +142,11 @@ def battle_assistant_page():
     return render_template("battle.html")
 
 
+@app.route("/battle-assistant")
+def unified_battle_assistant_page():
+    return render_template("battle_assistant.html")
+
+
 @app.route("/live-coach")
 def live_coach_page():
     return render_template("live_coach.html")
@@ -148,6 +167,8 @@ def arena_page():
     return render_template("arena.html")
 
 
+@app.route("/replay-analyzer")
+@app.route("/replay-analyser")
 @app.route("/history")
 def history_page():
     return render_template("history.html")
@@ -182,8 +203,10 @@ def species_search():
     type_filter = request.args.get("type", "")
     tier_filter = request.args.get("tier", "")
     limit = request.args.get("limit", default=30, type=int)
+    allow_all = request.args.get("all", "").lower() in ("1", "true", "yes")
+    include_all = request.args.get("include_all", "").lower() in ("1", "true", "yes") or allow_all
 
-    if not query.strip() and not type_filter.strip() and not tier_filter.strip():
+    if not allow_all and not query.strip() and not type_filter.strip() and not tier_filter.strip():
         return jsonify([])
 
     results = engine_search_species(
@@ -191,6 +214,7 @@ def species_search():
         type_filter=type_filter,
         tier_filter=tier_filter,
         limit=limit,
+        include_all=include_all,
     )
     return jsonify(results)
 
@@ -201,6 +225,19 @@ def get_tiers():
         "tiers": get_available_tiers(),
         "types": get_move_types(),
     })
+
+
+@app.route("/api/items/search")
+def items_search():
+    from engine.data_engine import search_items
+    allow_mega = request.args.get("allow_mega", "1").lower() not in ("0", "false", "no")
+    allow_z = request.args.get("allow_z", "1").lower() not in ("0", "false", "no")
+    return jsonify(search_items(
+        query=request.args.get("q", ""),
+        allow_mega=allow_mega,
+        allow_z=allow_z,
+        limit=request.args.get("limit", default=200, type=int),
+    ))
 
 
 @app.route("/api/moves/search")
@@ -400,6 +437,10 @@ def competitive_update():
 
 @app.route("/api/generator/formats", methods=["GET"])
 def generator_formats():
+    from engine.multiformat_generator import list_generator_formats
+    mf = list_generator_formats()
+    if mf:
+        return jsonify(mf)
     return jsonify([
         {"id": format_id, "label": label}
         for format_id, label in SUPPORTED_FORMATS.items()
@@ -408,14 +449,22 @@ def generator_formats():
 
 @app.route("/api/generator/options", methods=["GET"])
 def generator_options():
-    return jsonify(get_generator_options())
+    from engine.multiformat_generator import list_generator_formats
+    opts = get_generator_options()
+    mf = list_generator_formats()
+    if mf:
+        opts["formats"] = mf
+    return jsonify(opts)
 
 
 @app.route("/api/generator/meta/<format_id>", methods=["GET"])
 def generator_meta(format_id):
+    from engine.multiformat_generator import get_multiformat_summary, has_stats_for
     try:
         return jsonify(get_format_data_summary(format_id))
     except ValueError as error:
+        if has_stats_for(format_id):
+            return jsonify(get_multiformat_summary(format_id))
         return jsonify({"error": str(error)}), 400
     except FileNotFoundError as error:
         return jsonify({"error": str(error)}), 404
@@ -423,9 +472,12 @@ def generator_meta(format_id):
 
 @app.route("/api/generator/pool/<format_id>", methods=["GET"])
 def generator_pool(format_id):
+    from engine.multiformat_generator import get_multiformat_pool, has_stats_for
     try:
         return jsonify(get_pool_species(format_id))
     except ValueError as error:
+        if has_stats_for(format_id):
+            return jsonify(get_multiformat_pool(format_id))
         return jsonify({"error": str(error)}), 400
     except FileNotFoundError as error:
         return jsonify({"error": str(error)}), 404
@@ -433,15 +485,16 @@ def generator_pool(format_id):
 
 @app.route("/api/generator/ranked/<format_id>", methods=["GET"])
 def generator_ranked(format_id):
+    from engine.multiformat_generator import generate_multiformat_teams, has_stats_for
+    limit = request.args.get("limit", default=15, type=int)
+    playstyle = request.args.get("playstyle", default="any", type=str)
+    needs_param = request.args.get("needs", default="", type=str)
+    seeds_param = request.args.get("seeds", default="", type=str)
+    excludes_param = request.args.get("excludes", default="", type=str)
+    seeds = [item.strip() for item in seeds_param.split(",") if item.strip()]
+    excludes = [item.strip() for item in excludes_param.split(",") if item.strip()]
+    needs = [item.strip() for item in needs_param.split(",") if item.strip()]
     try:
-        limit = request.args.get("limit", default=15, type=int)
-        playstyle = request.args.get("playstyle", default="any", type=str)
-        needs_param = request.args.get("needs", default="", type=str)
-        seeds_param = request.args.get("seeds", default="", type=str)
-        excludes_param = request.args.get("excludes", default="", type=str)
-        seeds = [item.strip() for item in seeds_param.split(",") if item.strip()]
-        excludes = [item.strip() for item in excludes_param.split(",") if item.strip()]
-        needs = [item.strip() for item in needs_param.split(",") if item.strip()]
         return jsonify(
             get_ranked_teams(
                 format_id,
@@ -453,6 +506,17 @@ def generator_ranked(format_id):
             )
         )
     except ValueError as error:
+        if has_stats_for(format_id):
+            return jsonify(generate_multiformat_teams(
+                format_id=format_id,
+                seed_species=seeds,
+                exclude_species=excludes,
+                playstyle=playstyle,
+                needs=needs,
+                count=min(4, max(1, limit)),
+                attempts=12,
+                validate=False,
+            ))
         return jsonify({"error": str(error)}), 400
     except Exception as error:
         app.logger.exception("Failed to load ranked teams")
@@ -464,6 +528,7 @@ def generator_ranked(format_id):
 
 @app.route("/api/generator/generate", methods=["POST"])
 def generator_generate():
+    from engine.multiformat_generator import generate_multiformat_teams, has_stats_for
     payload = request.get_json(silent=True) or {}
     format_id = payload.get("format", "gen9ou")
     playstyle = payload.get("playstyle", "any")
@@ -482,6 +547,17 @@ def generator_generate():
         return jsonify({"error": "'needs' must be a list of team requirement IDs."}), 400
 
     try:
+        if reg_norm_fmt(format_id) not in SUPPORTED_FORMATS and has_stats_for(format_id):
+            return jsonify(generate_multiformat_teams(
+                format_id=format_id,
+                seed_species=seeds,
+                exclude_species=excludes,
+                playstyle=playstyle,
+                needs=needs,
+                count=count,
+                attempts=min(30, max(9, int(attempts or 18))),
+                validate=validate,
+            ))
         result = generate_live_teams(
             format_id=format_id,
             seed_species=seeds,
@@ -573,13 +649,181 @@ def generator_pokepaste():
         return jsonify({"error": str(error)}), 502
 
 
+@app.route("/api/formats", methods=["GET"])
+def api_formats_list():
+    return jsonify(
+        reg_get_payload(
+            category=request.args.get("category"),
+            q=request.args.get("q"),
+            game_type=request.args.get("game_type"),
+            gen=request.args.get("gen"),
+            constructed_only=request.args.get("constructed_only", "").lower() in ("1", "true", "yes"),
+        )
+    )
+
+
+@app.route("/api/formats/<format_id>", methods=["GET"])
+def api_format_detail(format_id):
+    fmt = reg_get_format(format_id)
+    if not fmt:
+        return jsonify({"error": f"Format '{format_id}' is not in the verified Showdown registry."}), 404
+    return jsonify(fmt)
+
+
+@app.route("/api/formats/<format_id>/rules", methods=["GET"])
+def api_format_rules(format_id):
+    from engine.format_registry import get_format_rules
+    rules = get_format_rules(format_id)
+    if not rules:
+        return jsonify({"error": f"Format '{format_id}' is not in the verified Showdown registry."}), 404
+    return jsonify(rules)
+
+
+def _summarize_raw_stats(fmt_id, limit=40):
+    import json
+    from pathlib import Path
+    from engine.analytics_engine import _get_natures
+    from engine.generator_service import _get_dex_index, _normalize_key
+    from engine.speed_evaluator import calculate_speed, get_item_speed
+
+    stats_path = Path(app.root_path) / "data" / "competitive" / "stats" / f"{fmt_id}.json"
+    if not stats_path.exists():
+        return None
+    with stats_path.open("r", encoding="utf-8") as f:
+        raw = json.load(f)
+    pokes = raw.get("pokemon") or {}
+    battles = int(raw.get("battles") or 0)
+    sp_map = _get_sprite_map()
+    dex_index = _get_dex_index()
+    natures = _get_natures()
+    fmt_info = reg_get_format(fmt_id) or {}
+    allow_tera = bool(fmt_info.get("allowTera", False))
+
+    def _top_key(d):
+        if not isinstance(d, dict) or not d:
+            return "—"
+        return max(d.items(), key=lambda kv: kv[1])[0]
+
+    rows = []
+    speed_tiers = []
+    for name, info in pokes.items():
+        if not isinstance(info, dict):
+            continue
+        usage_val = info.get("usage", {})
+        weighted = float(usage_val.get("weighted", 0) if isinstance(usage_val, dict) else usage_val) * 100.0
+        real = float(usage_val.get("real", 0) if isinstance(usage_val, dict) else usage_val) * 100.0
+        low = name.lower().strip()
+        slug = sp_map.get(low) or sp_map.get("".join(ch for ch in low if ch.isalnum())) or "".join(ch for ch in low if ch.isalnum())
+        top_item = _top_key(info.get("items"))
+        top_tera = _top_key(info.get("teraTypes")) if allow_tera else ""
+        if top_tera == "Nothing":
+            top_tera = ""
+        rows.append({
+            "name": name,
+            "sprite": slug,
+            "usage_weighted": round(weighted, 2),
+            "usage_real": round(real, 2),
+            "top_item": top_item,
+            "top_ability": _top_key(info.get("abilities")),
+            "top_move": _top_key(info.get("moves")),
+            "top_tera": top_tera,
+        })
+
+    rows.sort(key=lambda x: -x["usage_weighted"])
+    for idx, r in enumerate(rows[:limit], 1):
+        r["rank"] = idx
+        rec = pokes.get(r["name"], {})
+        d_info = dex_index.get(_normalize_key(r["name"]), {})
+        base_spe = d_info.get("baseStats", {}).get("spe")
+        if base_spe and rec.get("spreads"):
+            best_spread = max(rec["spreads"].items(), key=lambda kv: kv[1])[0]
+            try:
+                nat, ev_s = best_spread.split(":", 1)
+                vals = [int(v) for v in ev_s.split("/")]
+                if len(vals) == 6:
+                    evs = dict(zip(["hp", "atk", "def", "spa", "spd", "spe"], vals))
+                    raw_spe = calculate_speed(base_spe, evs=evs, nature=nat, level=100, nature_data=natures)
+                    item_name = r["top_item"] if r["top_item"] != "—" else ""
+                    eff_spe = get_item_speed(item_name, raw_spe)
+                    speed_tiers.append({
+                        "name": r["name"],
+                        "sprite": r["sprite"],
+                        "base_spe": base_spe,
+                        "nature": nat,
+                        "spe_ev": evs["spe"],
+                        "item": item_name,
+                        "raw_speed": raw_spe,
+                        "effective_speed": eff_spe,
+                        "scarf": item_name.lower() == "choice scarf",
+                    })
+            except Exception:
+                pass
+
+    speed_tiers.sort(key=lambda s: (-s["effective_speed"], -s["base_spe"], s["name"]))
+    metagame_tags = (raw.get("metagame") or {}).get("tags") or {}
+    trends = [
+        {"tag": k, "pct": round(float(v) * 100.0, 1)}
+        for k, v in sorted(metagame_tags.items(), key=lambda kv: -kv[1])[:14]
+    ]
+    return {
+        "format": fmt_id,
+        "label": fmt_info.get("name", fmt_id),
+        "source": "Smogon usage stats (data.pkmn.cc)",
+        "battles": battles,
+        "allow_tera": allow_tera,
+        "freshness": {"label": "Local snapshot", "stale": False},
+        "usage_rankings": rows[:limit],
+        "speed_tiers": speed_tiers[:35],
+        "metagame_trends": trends,
+    }
+
+
+@app.route("/api/stats/<format_id>", methods=["GET"])
+def api_stats_format(format_id):
+    fmt = reg_norm_fmt(format_id)
+    if not reg_format_exists(fmt):
+        return jsonify({"error": f"Unknown format '{format_id}'."}), 404
+    summary = _summarize_raw_stats(fmt, limit=request.args.get("limit", default=40, type=int))
+    if not summary:
+        return jsonify({
+            "format": fmt,
+            "available": False,
+            "error": f"No local stats snapshot downloaded yet for '{fmt}'. POST /api/stats/{fmt}/fetch to download from data.pkmn.cc.",
+        }), 404
+    return jsonify(summary)
+
+
+@app.route("/api/stats/<format_id>/fetch", methods=["POST"])
+def api_stats_fetch(format_id):
+    from pathlib import Path
+    from engine.data_updater import atomic_write_json, download_json, BASE_URL
+    fmt = reg_norm_fmt(format_id)
+    if not reg_format_exists(fmt):
+        return jsonify({"error": f"Unknown format '{format_id}'."}), 404
+    try:
+        data = download_json(f"{BASE_URL}/stats/{fmt}.json")
+        out_path = Path(app.root_path) / "data" / "competitive" / "stats" / f"{fmt}.json"
+        atomic_write_json(out_path, data)
+        return jsonify({"ok": True, "format": fmt, "battles": int(data.get("battles") or 0)})
+    except Exception as error:
+        return jsonify({"error": f"Could not fetch stats for {fmt}: {error}"}), 404
+
+
 @app.route("/api/team/validate", methods=["POST"])
 def team_validate():
     payload = request.get_json(silent=True) or {}
-    format_id = payload.get("format", "gen9ou")
+    format_id = reg_norm_fmt(payload.get("format", "gen9ou"))
     team = payload.get("team", [])
     try:
-        return jsonify(validate_custom_team(format_id, team))
+        if format_id in SUPPORTED_FORMATS:
+            res = validate_custom_team(format_id, team)
+            res["format_info"] = reg_get_format(format_id)
+            return jsonify(res)
+        if reg_format_exists(format_id):
+            res = ps_validate_team(team, format_id)
+            res["format_info"] = reg_get_format(format_id)
+            return jsonify(res)
+        return jsonify({"error": f"Unsupported or unverified format '{format_id}'."}), 400
     except ValueError as error:
         return jsonify({"error": str(error)}), 400
     except Exception as error:
@@ -624,12 +868,34 @@ def calc_damage():
             generation=payload.get("generation", 9),
             field=payload.get("field", {}),
             options=payload.get("options", {}),
+            defender_moves=payload.get("defender_moves"),
+            include_reverse=bool(payload.get("include_reverse", False)),
         )
         return jsonify(result)
     except ValueError as error:
         return jsonify({"error": str(error)}), 400
     except Exception as error:
         app.logger.exception("Damage calculation failed")
+        return jsonify({"error": str(error)}), 500
+
+
+@app.route("/api/calc/vs-team", methods=["POST"])
+def calc_vs_team():
+    from engine.damage_engine import calculate_vs_team
+    payload = request.get_json(silent=True) or {}
+    try:
+        return jsonify(calculate_vs_team(
+            attacker=payload.get("attacker"),
+            defender_team=payload.get("defender_team") or [],
+            moves=payload.get("moves") or [],
+            generation=payload.get("generation", 9),
+            field=payload.get("field", {}),
+            options=payload.get("options", {}),
+        ))
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+    except Exception as error:
+        app.logger.exception("vs-Team calculation failed")
         return jsonify({"error": str(error)}), 500
 
 
@@ -703,11 +969,23 @@ def arena_action():
 @app.route("/api/history/battles", methods=["GET"])
 def history_battles():
     limit = request.args.get("limit", default=50, type=int)
-    return jsonify({"battles": list_battles(limit=limit), "stats": get_training_stats()})
+    q = request.args.get("q", default="", type=str)
+    fmt = request.args.get("format", default="", type=str)
+    result = request.args.get("result", default="", type=str)
+    sort = request.args.get("sort", default="newest", type=str)
+    return jsonify({
+        "battles": list_battles(limit=limit, q=q, format_id=fmt, result=result, sort=sort),
+        "stats": get_training_stats(),
+    })
 
 
-@app.route("/api/history/battle/<int:battle_id>", methods=["GET"])
+@app.route("/api/history/battle/<int:battle_id>", methods=["GET", "DELETE"])
 def history_battle_detail(battle_id):
+    if request.method == "DELETE":
+        from engine.history_store import delete_battle
+        if not delete_battle(battle_id):
+            return jsonify({"error": "Battle not found."}), 404
+        return jsonify({"ok": True, "deleted_id": battle_id})
     detail = get_battle_detail(battle_id)
     if not detail:
         return jsonify({"error": "Battle not found."}), 404
@@ -800,10 +1078,14 @@ def battle_auto_status(run_id):
 
 @app.route("/api/analytics/<format_id>", methods=["GET"])
 def api_analytics(format_id):
+    limit = request.args.get("limit", default=40, type=int)
+    fmt = reg_norm_fmt(format_id)
     try:
-        limit = request.args.get("limit", default=40, type=int)
-        return jsonify(get_format_analytics(format_id, limit=limit))
+        return jsonify(get_format_analytics(fmt, limit=limit))
     except ValueError as error:
+        summary = _summarize_raw_stats(fmt, limit=limit)
+        if summary:
+            return jsonify(summary)
         return jsonify({"error": str(error)}), 400
     except Exception as error:
         app.logger.exception("Analytics load failed")
@@ -850,6 +1132,180 @@ def api_replay_analyze():
         return jsonify({"error": f"Could not fetch replay URL: {error}. Please paste the raw replay log instead."}), 502
     except Exception as error:
         app.logger.exception("Replay analysis failed")
+        return jsonify({"error": str(error)}), 500
+
+
+@app.route("/api/replay/intelligence", methods=["POST"])
+def api_replay_intelligence():
+    from engine.replay_intelligence import analyze_replay_intelligence, extract_replay_id, fetch_replay_input
+    try:
+        save_to_history = False
+        if request.content_type and "multipart/form-data" in request.content_type.lower():
+            uploaded = request.files.get("file")
+            if not uploaded:
+                return jsonify({"error": "No battle log file uploaded."}), 400
+            raw_bytes = uploaded.read(2 * 1024 * 1024 + 1)
+            if len(raw_bytes) > 2 * 1024 * 1024:
+                return jsonify({"error": "Uploaded file exceeds 2 MB limit."}), 400
+            log_text = raw_bytes.decode("utf-8", errors="replace")
+            player_side = request.form.get("player_side", "p1")
+            player_name = request.form.get("player_name", "")
+            replay_id, replay_url = "", ""
+            run_calc = request.form.get("run_calc", "1") not in ("0", "false", "no")
+            save_to_history = request.form.get("save_to_history", "0") in ("1", "true", "yes", "on")
+        else:
+            payload = request.get_json(silent=True) or {}
+            log_text = str(payload.get("log") or "")
+            url_or_id = str(payload.get("url") or payload.get("replay_id") or "").strip()
+            battle_id = payload.get("battle_id")
+            player_side = payload.get("player_side", "p1")
+            player_name = payload.get("player_name", "")
+            replay_id, replay_url = "", ""
+            run_calc = bool(payload.get("run_calc", True))
+            save_to_history = bool(payload.get("save_to_history", False))
+
+            if not log_text.strip() and battle_id:
+                rec = get_battle_detail(int(battle_id))
+                if not rec:
+                    return jsonify({"error": f"Saved battle #{battle_id} not found."}), 404
+                if rec.get("analysis") and rec["analysis"].get("overview"):
+                    out = dict(rec["analysis"])
+                    out["battle_id"] = rec["id"]
+                    return jsonify(out)
+                if rec.get("raw_log"):
+                    log_text = rec["raw_log"]
+                    replay_id = rec.get("replay_id", "")
+                    replay_url = rec.get("replay_url", "")
+                else:
+                    return jsonify({"error": "Saved battle does not have a raw Showdown log stored yet.", "battle": rec}), 400
+
+            if not log_text.strip() and url_or_id:
+                replay_id = extract_replay_id(url_or_id)
+                log_text, replay_id, replay_url = fetch_replay_input(replay_id)
+
+        result = analyze_replay_intelligence(
+            log_text,
+            player_side=player_side,
+            player_name=player_name,
+            replay_id=replay_id,
+            replay_url=replay_url,
+            run_calc=run_calc,
+        )
+        if save_to_history:
+            from engine.history_store import save_battle_record
+            ov = result["overview"]
+            result["battle_id"] = save_battle_record(
+                source="replay",
+                format_id=ov["format"],
+                result=ov["result"],
+                turns=ov["turns_count"],
+                performance_score=ov["performance_score"],
+                bot_level="replay",
+                opponent_label=ov["opponent_name"],
+                player_team=[{"species": sp} for sp in ov["player_team_species"]],
+                opponent_team=result["opponent_reconstruction"]["pokemon"],
+                coaching=result["coaching"],
+                replay_id=ov["replay_id"],
+                replay_url=ov["replay_url"],
+                raw_log=log_text[:180000],
+                analysis=result,
+            )
+        return jsonify(result)
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+    except requests.RequestException as error:
+        return jsonify({"error": f"Could not fetch replay URL: {error}. Please paste the raw replay log instead."}), 502
+    except Exception as error:
+        app.logger.exception("Replay intelligence failed")
+        return jsonify({"error": str(error)}), 500
+
+
+@app.route("/api/replay/reconstruct/export", methods=["POST"])
+def api_replay_reconstruct_export():
+    from engine.team_reconstructor import reconstructed_to_showdown_paste
+    payload = request.get_json(silent=True) or {}
+    fmt_id = reg_norm_fmt(payload.get("format", "gen9ou"))
+    team = payload.get("team") or []
+    fmt_info = reg_get_format(fmt_id) or {}
+    allow_tera = bool(fmt_info.get("allowTera", False))
+    try:
+        paste = reconstructed_to_showdown_paste(team, allow_tera=allow_tera)
+        validation = None
+        if team and reg_format_exists(fmt_id):
+            validation = ps_validate_team(team, fmt_id)
+        return jsonify({
+            "format": fmt_id,
+            "allow_tera": allow_tera,
+            "showdown_paste": paste,
+            "validation": validation,
+        })
+    except Exception as error:
+        return jsonify({"error": str(error)}), 400
+
+
+@app.route("/api/replay/my-team/analyze", methods=["POST"])
+def api_replay_my_team_analyze():
+    from engine.replay_team_improver import analyze_my_team
+    payload = request.get_json(silent=True) or {}
+    try:
+        return jsonify(analyze_my_team(payload.get("team") or payload.get("paste") or [], payload.get("format", "gen9ou")))
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+    except Exception as error:
+        app.logger.exception("My team analysis failed")
+        return jsonify({"error": str(error)}), 500
+
+
+@app.route("/api/replay/team/improve", methods=["POST"])
+def api_replay_team_improve():
+    from engine.replay_team_improver import improve_my_team
+    payload = request.get_json(silent=True) or {}
+    try:
+        return jsonify(improve_my_team(
+            payload.get("team") or payload.get("paste") or [],
+            format_id=payload.get("format", "gen9ou"),
+            mode=payload.get("mode", "minimal"),
+            threats=payload.get("threats") or [],
+            preferred_species=payload.get("preferred_species") or [],
+        ))
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+    except Exception as error:
+        app.logger.exception("Team improvement failed")
+        return jsonify({"error": str(error)}), 500
+
+
+@app.route("/api/replay/threats", methods=["POST"])
+def api_replay_threats():
+    from engine.replay_team_improver import analyze_threats
+    payload = request.get_json(silent=True) or {}
+    try:
+        return jsonify(analyze_threats(
+            payload.get("team") or payload.get("paste") or [],
+            opp_roster=payload.get("opp_roster") or {},
+            format_id=payload.get("format", "gen9ou"),
+        ))
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+    except Exception as error:
+        app.logger.exception("Threat analysis failed")
+        return jsonify({"error": str(error)}), 500
+
+
+@app.route("/api/replay/counter-teams", methods=["POST"])
+def api_replay_counter_teams():
+    from engine.replay_team_improver import generate_counter_teams
+    payload = request.get_json(silent=True) or {}
+    try:
+        return jsonify(generate_counter_teams(
+            payload.get("opponent_team") or payload.get("targets") or [],
+            format_id=payload.get("format", "gen9ou"),
+            preferred_species=payload.get("preferred_species") or [],
+        ))
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+    except Exception as error:
+        app.logger.exception("Counter team generation failed")
         return jsonify({"error": str(error)}), 500
 
 

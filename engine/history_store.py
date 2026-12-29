@@ -27,9 +27,23 @@ def _connect():
             performance_score INTEGER NOT NULL DEFAULT 0,
             player_team_json TEXT,
             opponent_team_json TEXT,
-            coaching_json TEXT
+            coaching_json TEXT,
+            replay_id TEXT DEFAULT '',
+            replay_url TEXT DEFAULT '',
+            raw_log TEXT DEFAULT '',
+            analysis_json TEXT DEFAULT '{}'
         )
     """)
+    # Non-destructive migration for existing databases
+    existing = {r["name"] for r in conn.execute("PRAGMA table_info(battles)").fetchall()}
+    for col, ddl in [
+        ("replay_id", "TEXT DEFAULT ''"),
+        ("replay_url", "TEXT DEFAULT ''"),
+        ("raw_log", "TEXT DEFAULT ''"),
+        ("analysis_json", "TEXT DEFAULT '{}'"),
+    ]:
+        if col not in existing:
+            conn.execute(f"ALTER TABLE battles ADD COLUMN {col} {ddl}")
     conn.commit()
     return conn
 
@@ -45,6 +59,10 @@ def save_battle_record(
     player_team=None,
     opponent_team=None,
     coaching=None,
+    replay_id="",
+    replay_url="",
+    raw_log="",
+    analysis=None,
 ):
     with _DB_LOCK:
         conn = _connect()
@@ -54,8 +72,9 @@ def save_battle_record(
                 INSERT INTO battles (
                     created_at, source, format, bot_level, opponent_label,
                     result, turns, performance_score, player_team_json,
-                    opponent_team_json, coaching_json
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    opponent_team_json, coaching_json,
+                    replay_id, replay_url, raw_log, analysis_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     datetime.now(timezone.utc).isoformat(),
@@ -69,6 +88,10 @@ def save_battle_record(
                     json.dumps(player_team or []),
                     json.dumps(opponent_team or []),
                     json.dumps(coaching or {}),
+                    str(replay_id or ""),
+                    str(replay_url or ""),
+                    str(raw_log or ""),
+                    json.dumps(analysis or {}),
                 ),
             )
             conn.commit()
@@ -77,20 +100,45 @@ def save_battle_record(
             conn.close()
 
 
-def list_battles(limit=50):
+def list_battles(limit=50, q="", format_id="", result="", sort="newest"):
     limit = max(1, min(200, int(limit or 50)))
+    where = []
+    params = []
+    if format_id:
+        where.append("LOWER(format) = ?")
+        params.append(str(format_id).strip().lower())
+    if result:
+        where.append("LOWER(result) = ?")
+        params.append(str(result).strip().lower())
+    if q:
+        like = f"%{str(q).strip().lower()}%"
+        where.append("(LOWER(COALESCE(opponent_label,'')) LIKE ? OR LOWER(COALESCE(replay_id,'')) LIKE ? OR LOWER(format) LIKE ?)")
+        params.extend([like, like, like])
+    where_sql = ("WHERE " + " AND ".join(where)) if where else ""
+    order_map = {
+        "newest": "id DESC",
+        "oldest": "id ASC",
+        "score_desc": "performance_score DESC, id DESC",
+        "score_asc": "performance_score ASC, id DESC",
+    }
+    order_sql = order_map.get(str(sort or "newest").lower(), "id DESC")
+
     with _DB_LOCK:
         conn = _connect()
         try:
             rows = conn.execute(
-                """
+                f"""
                 SELECT id, created_at, source, format, bot_level, opponent_label,
-                       result, turns, performance_score, coaching_json
+                       result, turns, performance_score, coaching_json,
+                       replay_id, replay_url,
+                       CASE WHEN LENGTH(COALESCE(raw_log,'')) > 0 THEN 1 ELSE 0 END AS has_raw_log,
+                       CASE WHEN LENGTH(COALESCE(analysis_json,'')) > 2 THEN 1 ELSE 0 END AS has_analysis
                 FROM battles
-                ORDER BY id DESC
+                {where_sql}
+                ORDER BY {order_sql}
                 LIMIT ?
                 """,
-                (limit,),
+                (*params, limit),
             ).fetchall()
             out = []
             for r in rows:
@@ -109,6 +157,10 @@ def list_battles(limit=50):
                     "result": r["result"],
                     "turns": r["turns"],
                     "performance_score": r["performance_score"],
+                    "replay_id": r["replay_id"] or "",
+                    "replay_url": r["replay_url"] or "",
+                    "has_raw_log": bool(r["has_raw_log"]),
+                    "has_analysis": bool(r["has_analysis"]),
                     "mistakes": coaching.get("counts", {}).get("mistake", 0),
                     "suboptimal": coaching.get("counts", {}).get("suboptimal", 0),
                     "excellent": coaching.get("counts", {}).get("excellent", 0),
@@ -135,10 +187,25 @@ def get_battle_detail(battle_id):
                 "result": row["result"],
                 "turns": row["turns"],
                 "performance_score": row["performance_score"],
+                "replay_id": row["replay_id"] or "",
+                "replay_url": row["replay_url"] or "",
+                "raw_log": row["raw_log"] or "",
                 "player_team": json.loads(row["player_team_json"] or "[]"),
                 "opponent_team": json.loads(row["opponent_team_json"] or "[]"),
                 "coaching": json.loads(row["coaching_json"] or "{}"),
+                "analysis": json.loads(row["analysis_json"] or "{}"),
             }
+        finally:
+            conn.close()
+
+
+def delete_battle(battle_id):
+    with _DB_LOCK:
+        conn = _connect()
+        try:
+            cur = conn.execute("DELETE FROM battles WHERE id = ?", (int(battle_id),))
+            conn.commit()
+            return cur.rowcount > 0
         finally:
             conn.close()
 

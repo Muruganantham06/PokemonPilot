@@ -33,20 +33,27 @@ class TestBattleFXAndAnimations(unittest.TestCase):
             "bfxProjectileFly",
             "bfxSlashBurst",
             "bfxTeraFlash",
+            "@keyframes shake",
+            "bfxScreenShake",
+            "bfxSparkFly",
+            "bfxBallPop",
+            "bfxDmgRise",
+            ".moves-deck",
+            ".party-strip",
         ):
             self.assertIn(tok, css, f"Missing CSS FX token {tok}")
 
         js_res = self.client.get("/static/battle-fx.js")
         self.assertEqual(js_res.status_code, 200)
         js = js_res.get_data(as_text=True)
-        for tok in ("window.PokemonPilotFX", "playMoveEffect", "playEvents", "buildScreensHTML", "buildHazardsHTML"):
+        for tok in ("window.PokemonPilotFX", "playMoveEffect", "playEvents", "playEventQueue", "clearPendingFX", "buildScreensHTML", "buildHazardsHTML", "buildPartyBallsHTML"):
             self.assertIn(tok, js, f"Missing JS FX token {tok}")
 
     def test_arena_template_wires_battle_fx(self):
         res = self.client.get("/arena")
         self.assertEqual(res.status_code, 200)
         html = res.get_data(as_text=True)
-        for tok in ("/static/battle-fx.css", "/static/battle-fx.js", "bfx-stage", "fxToggleBtn", "previewWeather", "previewTerrain", "previewScreens", "previewHazards"):
+        for tok in ("/static/battle-fx.css", "/static/battle-fx.js", "bfx-stage", "fxDrawer", "queueBanner", "moves-deck", "party-strip", "toggleFXDrawer", "cancelPendingAction", "previewWeather", "previewTerrain", "previewScreens", "previewHazards"):
             self.assertIn(tok, html, f"/arena missing {tok}")
 
     def test_arena_engine_emits_structured_fx_state(self):

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PokémonPilot — Damage Calculator</title>
-<link rel="icon" type="image/jpeg" href="/static/sirfetchd-logo-3d.jpg">
+<link rel="icon" type="image/png" href="/static/art/captain-pikachu-art.png">
 <link rel="stylesheet" href="/static/theme.css">
 <script src="/static/theme.js"></script>
 <script src="/static/library.js"></script>
@@ -40,6 +40,40 @@ button:hover{background:#445064;border-color:#7d92b5}
 .primary:hover{background:linear-gradient(180deg,#6892cf,#4d74ad)}
 .small{font-size:11px;padding:4px 8px}
 
+select option{background:#181c22;color:#f1f5f9}
+/* Live Recommendation Summary Strip */
+.rec-strip{
+  display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+  padding:7px 11px;margin-bottom:8px;border-radius:6px;
+  background:#111c2d;border:1px solid #355a8a;font-size:11.5px;color:#e2e8f0;
+}
+.rec-strip b.best{color:#4ade80}
+.rec-strip b.threat{color:#fca5a5}
+/* Live WHO vs WHO Matchup Banner */
+.vs-banner{
+  display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;
+  padding:10px 14px;margin-bottom:10px;border-radius:7px;
+  background:linear-gradient(90deg, rgba(37,99,235,.22), rgba(15,23,42,.92) 50%, rgba(220,38,38,.22));
+  border:1px solid #4e6d9c;
+}
+.vs-side{display:flex;align-items:center;gap:10px;min-width:0}
+.vs-side.right{flex-direction:row-reverse;text-align:right}
+.vs-side img{width:64px;height:58px;object-fit:contain;image-rendering:pixelated;flex-shrink:0;filter:drop-shadow(0 3px 6px #0009)}
+.vs-name{font-size:17px;font-weight:900;color:#fff;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vs-role{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;margin-bottom:2px}
+.vs-role.atk{color:#60a5fa}.vs-role.def{color:#f87171}
+.vs-meta{font-size:10.5px;color:#cbd5e1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vs-mid{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.vs-pill{
+  font-size:15px;font-weight:900;letter-spacing:1.2px;color:#fff;
+  padding:5px 12px;border-radius:999px;
+  background:linear-gradient(180deg,#f59e0b,#b45309);border:1px solid #fde68a;
+  box-shadow:0 2px 10px rgba(245,158,11,.35);
+}
+@media(max-width:680px){
+  .vs-banner{grid-template-columns:1fr;text-align:center;gap:8px}
+  .vs-side,.vs-side.right{flex-direction:column;text-align:center}
+}
 /* Top Result Box */
 .result-hero{
   background:var(--ps-surface);border:1px solid #5d7da8;border-radius:6px;padding:12px 14px;
@@ -74,11 +108,34 @@ button:hover{background:#445064;border-color:#7d92b5}
 .side-checks{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:#d6e0f0}
 .side-checks label{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
 
-/* Main Attacker / Defender Grid */
-.calc-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:start}
-.swap-col{padding-top:42px}
-.mon-panel{background:var(--ps-surface);border:1px solid var(--ps-border);border-radius:6px;padding:12px}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--ps-border)}
+/* Main Attacker / Center Field / Defender 3-Column Tactical Layout */
+.calc-grid{display:grid;grid-template-columns:minmax(0,1fr) 292px minmax(0,1fr);gap:10px;align-items:start}
+.swap-col{display:none}
+.mon-panel{background:#181c22;border:1px solid #4d586b;border-radius:6px;padding:10px 11px}
+.center-col{display:flex;flex-direction:column;gap:8px}
+.field-card{background:#181c22;border:1px solid #4d586b;border-radius:6px;padding:9px 8px}
+.pill-pair{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:4px}
+.t-pill{
+  padding:4px 6px;border-radius:999px;font-size:10.5px;font-weight:bold;text-align:center;
+  background:#2a303a;border:1px solid #596578;color:#dce5f2;cursor:pointer;user-select:none;
+  display:block;transition:background .12s,border-color .12s,color .12s;
+}
+.t-pill:hover{background:#353d4b}
+.t-pill.on{background:#2d5ca8;border-color:#78a8f0;color:#fff;box-shadow:0 0 0 1px #78a8f055}
+.t-pill input{display:none}
+.spikes-row{display:flex;align-items:center;justify-content:center;gap:2px;font-size:10px}
+.spikes-row button{padding:2px 6px;font-size:10px;border-radius:4px;background:#262c35;border:1px solid #505b6d;color:#cbd5e1}
+.spikes-row button.on{background:#2d5ca8;border-color:#78a8f0;color:#fff}
+.import-box{background:#181c22;border:1px solid #4d586b;border-radius:6px;padding:8px 9px}
+.import-box h4{margin:-16px auto 6px;width:fit-content;padding:0 7px;background:#181c22;font-size:11.5px;color:#e2e8f0}
+.import-box textarea{width:100%;min-height:112px;font-family:Consolas,monospace;font-size:10.5px;background:#12151a;color:#e9eef5;border:1px solid #4a5568;border-radius:4px;padding:6px;resize:vertical}
+.hp-bar-wrap{height:7px;background:#0e1116;border:1px solid #3c4657;border-radius:4px;overflow:hidden;margin:4px 0 8px}
+.hp-bar-fill{height:100%;background:#22c55e;transition:width .25s ease,background .25s ease}
+.mv-row{display:grid;grid-template-columns:minmax(0,1fr) 40px 58px 58px auto;gap:3px;align-items:center;margin-bottom:4px}
+.mv-row input,.mv-row select{padding:3px 4px;font-size:10.5px}
+.mv-mini-btn{padding:3px 5px;font-size:9.5px;border-radius:999px;border:1px solid #556275;background:#282e38;color:#cbd5e1;cursor:pointer}
+.mv-mini-btn.on{background:#2d5ca8;border-color:#78a8f0;color:#fff}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #3c4658}
 .panel-head b{font-size:13px;color:#9cc0f2;text-transform:uppercase;letter-spacing:.4px}
 .mon-top{display:flex;gap:10px;align-items:center;margin-bottom:10px}
 .sprite-box{width:64px;height:60px;background:var(--ps-input);border:1px solid var(--ps-border);border-radius:5px;display:grid;place-items:center;flex-shrink:0}
@@ -123,7 +180,7 @@ summary{cursor:pointer;font-weight:bold;font-size:11.5px;color:#a9c5ed;user-sele
 <body>
 <header>
   <div class="brand">
-    <div class="logo"><img src="/static/sirfetchd-logo-3d.jpg" alt="PokémonPilot 3D Sirfetch'd"></div>
+    <div class="logo"><img src="/static/art/captain-pikachu-art.png" alt="PokémonPilot 3D Sirfetch'd"></div>
     <div>
       <h1>PokémonPilot</h1>
       <small>Showdown Damage Calculator (@smogon/calc)</small>
@@ -134,11 +191,10 @@ summary{cursor:pointer;font-weight:bold;font-size:11.5px;color:#a9c5ed;user-sele
     <a href="/generator">Generator</a>
     <a href="/team">Team</a>
     <a href="/calculator" class="active">Calc</a>
-    <a href="/evolution">Evolve</a>
     <a href="/arena">Arena</a>
-    <a href="/history">History</a>
+    <a href="/battle-assistant">Battle Assistant</a>
+    <a href="/replay-analyzer">Replay Analyzer</a>
     <a href="/analytics">Stats</a>
-    <a href="/battle">Live</a>
     <a href="/settings">⚙</a>
   </nav>
 </header>
@@ -146,9 +202,24 @@ summary{cursor:pointer;font-weight:bold;font-size:11.5px;color:#a9c5ed;user-sele
 <main class="wrap">
   <div id="errBox" class="error-banner"></div>
 
-  <!-- Live Result Panel -->
+  <!-- Live Result Panel (Bidirectional + Speed + All-Moves Table) -->
   <section class="result-hero">
+    <div id="vsBanner" class="vs-banner"></div>
+    <div id="recStrip" class="rec-strip" hidden></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+      <div style="font-size:10.5px;color:#9cc0f2;font-weight:bold;text-transform:uppercase">Attacker → Defender Moves</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <span id="speedBadge" class="badge"></span>
+        <button type="button" class="small" onclick="copyCalcResult()">📋 Copy Result</button>
+        <button type="button" class="small" onclick="runVsTeam()" id="vsTeamBtn">⚔ Calc vs Loaded Team</button>
+        <button type="button" class="small" onclick="resetCalcPanels()">↻ Reset</button>
+      </div>
+    </div>
     <div class="move-pills" id="movePills"></div>
+    <div id="revWrap" hidden style="margin-bottom:8px">
+      <div style="font-size:10px;color:#ffd08a;font-weight:bold;text-transform:uppercase;margin-bottom:4px">Defender → Attacker Moves</div>
+      <div class="move-pills" id="revMovePills"></div>
+    </div>
     <div class="desc-line" id="resultDesc">Click Calculate to run exact @smogon/calc damage rolls.</div>
     <div class="meta-badges" id="resultBadges"></div>
     <div class="dmg-bar-wrap">
@@ -156,67 +227,104 @@ summary{cursor:pointer;font-weight:bold;font-size:11.5px;color:#a9c5ed;user-sele
       <div class="dmg-bar-min" id="barMin" style="width:0%"></div>
     </div>
     <div class="rolls-row" id="rollsRow"></div>
-  </section>
-
-  <!-- Compact Battle Conditions Bar -->
-  <section class="cond-box">
-    <div class="cond-top">
-      <label>Gen
-        <select id="genSelect">
-          <option value="9" selected>Gen 9</option><option value="8">Gen 8</option><option value="7">Gen 7</option>
-          <option value="6">Gen 6</option><option value="5">Gen 5</option><option value="4">Gen 4</option>
-          <option value="3">Gen 3</option><option value="2">Gen 2</option><option value="1">Gen 1</option>
-        </select>
-      </label>
-      <label>Mode
-        <select id="gameType"><option>Singles</option><option>Doubles</option></select>
-      </label>
-      <label>Weather
-        <select id="weather">
-          <option>None</option><option>Sun</option><option>Rain</option><option>Sand</option><option>Snow</option>
-          <option>Harsh Sunshine</option><option>Heavy Rain</option>
-        </select>
-      </label>
-      <label>Terrain
-        <select id="terrain"><option>None</option><option>Electric</option><option>Grassy</option><option>Psychic</option><option>Misty</option></select>
-      </label>
-      <label><input type="checkbox" id="forceCrit"> Force Crit</label>
-      <label>Hits <input id="multiHits" type="number" min="0" max="10" placeholder="Auto" style="width:58px"></label>
-      <select id="calcLibSelect" onchange="loadLibraryForCalc(this.value)" style="max-width:190px;padding:6px 7px"><option value="">Load Library Team…</option></select>
-      <button class="primary" id="calcBtn" style="margin-left:auto;padding:7px 16px">Calculate Damage</button>
-    </div>
-
-    <details style="margin-top:8px">
-      <summary>Advanced Field & Side Conditions (Screens, Hazards, Doubles Modifiers)</summary>
-      <div class="adv-grid">
-        <div>
-          <div style="font-size:10.5px;color:#9cc0f2;font-weight:bold;margin-bottom:4px">ATTACKER SIDE</div>
-          <div class="side-checks">
-            <label><input type="checkbox" id="atk_isHelpingHand"> Helping Hand</label>
-            <label><input type="checkbox" id="atk_isTailwind"> Tailwind</label>
-            <label><input type="checkbox" id="atk_isBattery"> Battery</label>
-            <label><input type="checkbox" id="atk_isPowerSpot"> Power Spot</label>
-          </div>
-        </div>
-        <div>
-          <div style="font-size:10.5px;color:#9cc0f2;font-weight:bold;margin-bottom:4px">DEFENDER SIDE</div>
-          <div class="side-checks">
-            <label><input type="checkbox" id="def_isReflect"> Reflect</label>
-            <label><input type="checkbox" id="def_isLightScreen"> Light Screen</label>
-            <label><input type="checkbox" id="def_isAuroraVeil"> Aurora Veil</label>
-            <label><input type="checkbox" id="def_isSR"> Stealth Rock</label>
-            <label><input type="checkbox" id="def_isFriendGuard"> Friend Guard</label>
-            <label>Spikes <select id="def_spikes" style="padding:2px 4px"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
-          </div>
-        </div>
-      </div>
+    <details style="margin-top:8px" id="allMovesTableWrap" hidden>
+      <summary>All Moves Breakdown Table (Type · Cat · BP · Acc · Dmg · % · KO · Eff.)</summary>
+      <div style="overflow-x:auto;margin-top:6px"><table style="width:100%;border-collapse:collapse;font-size:11px" id="allMovesTable"></table></div>
     </details>
   </section>
+  <section id="vsTeamPanel" class="cond-box" hidden></section>
 
-  <!-- Attacker vs Defender Panels -->
+  <!-- Classic 3-Column Tactical Layout: Attacker | Field & Import/Export | Defender -->
   <div class="calc-grid">
     <section class="mon-panel" id="atkPanel"></section>
-    <div class="swap-col"><button id="swapBtn" title="Swap Attacker & Defender" style="padding:10px 12px;font-size:16px">⇄</button></div>
+
+    <div class="center-col">
+      <div class="field-card">
+        <div style="display:flex;gap:4px;justify-content:center;margin-bottom:6px;flex-wrap:wrap">
+          <button type="button" class="small" id="swapBtn" title="Swap Attacker & Defender">⇄ Swap</button>
+          <span class="t-pill" style="padding:3px 8px;display:inline-flex;align-items:center;gap:4px">
+            <select id="genSelect" style="background:transparent;border:none;color:#fff;padding:0;font-size:10.5px;font-weight:bold">
+              <option value="9" selected>Gen 9</option><option value="8">Gen 8</option><option value="7">Gen 7</option>
+              <option value="6">Gen 6</option><option value="5">Gen 5</option><option value="4">Gen 4</option>
+              <option value="3">Gen 3</option><option value="2">Gen 2</option><option value="1">Gen 1</option>
+            </select>
+          </span>
+          <span class="t-pill" style="padding:3px 8px;display:inline-flex;align-items:center">
+            <select id="gameType" style="background:transparent;border:none;color:#fff;padding:0;font-size:10.5px;font-weight:bold"><option>Singles</option><option>Doubles</option></select>
+          </span>
+        </div>
+
+        <div class="pill-pair" style="margin-bottom:5px">
+          <select id="weather" style="padding:3px 5px;font-size:10.5px"><option>None</option><option>Sun</option><option>Rain</option><option>Sand</option><option>Snow</option><option>Harsh Sunshine</option><option>Heavy Rain</option></select>
+          <select id="terrain" style="padding:3px 5px;font-size:10.5px"><option>None</option><option>Electric</option><option>Grassy</option><option>Psychic</option><option>Misty</option></select>
+        </div>
+
+        <div class="pill-pair">
+          <label class="t-pill"><input type="checkbox" id="isTrickRoom">Trick Room</label>
+          <label class="t-pill"><input type="checkbox" id="fld_isGravity">Gravity</label>
+          <label class="t-pill"><input type="checkbox" id="fld_isMagicRoom">Magic Room</label>
+          <label class="t-pill"><input type="checkbox" id="fld_isWonderRoom">Wonder Room</label>
+          <label class="t-pill"><input type="checkbox" id="fld_isBeadsOfRuin">Beads Ruin</label>
+          <label class="t-pill"><input type="checkbox" id="fld_isSwordOfRuin">Sword Ruin</label>
+          <label class="t-pill"><input type="checkbox" id="fld_isTabletsOfRuin">Tablets Ruin</label>
+          <label class="t-pill"><input type="checkbox" id="fld_isVesselOfRuin">Vessel Ruin</label>
+        </div>
+
+        <div style="border-top:1px solid #384150;margin:6px 0;padding-top:6px">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;text-align:center;font-size:9.5px;color:#93c5fd;font-weight:bold;margin-bottom:4px">
+            <span>ATTACKER SIDE</span><span>DEFENDER SIDE</span>
+          </div>
+          <div class="pill-pair" style="align-items:center">
+            <label class="t-pill"><input type="checkbox" id="atk_isSR">Stealth Rock</label>
+            <label class="t-pill"><input type="checkbox" id="def_isSR">Stealth Rock</label>
+          </div>
+          <div style="display:flex;justify-content:flex-end;align-items:center;gap:4px;margin-bottom:4px;font-size:10px;color:#cbd5e1">
+            <span>Def Spikes:</span>
+            <select id="def_spikes" style="padding:2px 4px;font-size:10px"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+          </div>
+          <div class="pill-pair">
+            <label class="t-pill"><input type="checkbox" id="atk_isHelpingHand">Helping Hand</label>
+            <label class="t-pill"><input type="checkbox" id="def_isReflect">Reflect</label>
+            <label class="t-pill"><input type="checkbox" id="atk_isTailwind">Tailwind</label>
+            <label class="t-pill"><input type="checkbox" id="def_isLightScreen">Light Screen</label>
+            <label class="t-pill"><input type="checkbox" id="atk_isFlowerGift">Flower Gift</label>
+            <label class="t-pill"><input type="checkbox" id="def_isAuroraVeil">Aurora Veil</label>
+            <label class="t-pill"><input type="checkbox" id="atk_isSteelySpirit">Steely Spirit</label>
+            <label class="t-pill"><input type="checkbox" id="def_isProtected">Protect</label>
+            <label class="t-pill"><input type="checkbox" id="atk_isBattery">Battery</label>
+            <label class="t-pill"><input type="checkbox" id="def_isSeeded">Leech Seed</label>
+            <label class="t-pill"><input type="checkbox" id="atk_isPowerSpot">Power Spot</label>
+            <label class="t-pill"><input type="checkbox" id="def_isFriendGuard">Friend Guard</label>
+            <label class="t-pill"><input type="checkbox" id="forceCrit">Force Crit</label>
+            <label class="t-pill"><input type="checkbox" id="def_isForesight">Foresight</label>
+          </div>
+          <div class="pill-pair" style="margin-top:4px;align-items:center">
+            <label class="t-pill" id="zMoveWrap"><input type="checkbox" id="useZ">Z-Move</label>
+            <input id="multiHits" type="number" min="0" max="10" placeholder="Hits (Auto)" style="padding:3px 5px;font-size:10px;text-align:center">
+          </div>
+          <div class="pill-pair" style="margin-top:6px">
+            <button type="button" class="small" onclick="exportSideToBox('atk')">Export</button>
+            <button type="button" class="small" onclick="exportSideToBox('def')">Export</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:4px;margin-top:6px">
+          <select id="calcLibSelect" onchange="loadLibraryForCalc(this.value)" style="flex:1;min-width:0;padding:4px 6px;font-size:10.5px"><option value="">Load Team…</option></select>
+          <button class="primary" id="calcBtn" style="padding:5px 10px;font-size:11px">Calculate</button>
+        </div>
+      </div>
+
+      <div class="import-box">
+        <h4>Import / Export</h4>
+        <input id="importSetName" placeholder="Custom Set" style="width:100%;padding:4px 6px;font-size:11px;margin-bottom:5px">
+        <textarea id="importExportText" placeholder="Paste any Pokémon Showdown set here to import into Attacker or Defender..."></textarea>
+        <div style="display:flex;gap:5px;justify-content:center;margin-top:6px">
+          <button type="button" class="small" onclick="importBoxToSide('atk')">Import → Atk</button>
+          <button type="button" class="small" onclick="importBoxToSide('def')">Import → Def</button>
+        </div>
+      </div>
+    </div>
+
     <section class="mon-panel" id="defPanel"></section>
   </div>
 
@@ -277,9 +385,42 @@ function itemIconHTML(name, size=20){
 }
 function typeBadges(list){return (list||[]).map(t=>`<span class="type-badge" style="background:${TYPE_COLORS[t]||"#556"}">${esc(t)}</span>`).join("")}
 
+function renderVsBanner() {
+  const el = document.getElementById("vsBanner");
+  if (!el) return;
+  const a = state.atk, d = state.def;
+  const aInfo = (db.species || []).find(s => s.name.toLowerCase() === (a.species || "").toLowerCase()) || {};
+  const dInfo = (db.species || []).find(s => s.name.toLowerCase() === (d.species || "").toLowerCase()) || {};
+  el.innerHTML = `
+    <div class="vs-side">
+      <img src="https://play.pokemonshowdown.com/sprites/gen5/${encodeURIComponent(spriteSlug(a.species))}.png" alt="" onerror="this.style.visibility='hidden'">
+      <div style="min-width:0">
+        <div class="vs-role atk">⚔ Attacker (Lv ${a.level || 100})</div>
+        <div class="vs-name">${esc(a.species || "Choose Pokémon")}</div>
+        <div>${typeBadges(a.teraType ? [a.teraType] : (aInfo.types || []))}</div>
+        <div class="vs-meta">${esc(a.item || "No item")} · ${esc(a.ability || "—")} · ${a.hpPercent ?? 100}% HP</div>
+      </div>
+    </div>
+    <div class="vs-mid">
+      <span class="vs-pill">VS</span>
+      <button type="button" class="small" onclick="document.getElementById('swapBtn').click()" style="font-size:10px;padding:2px 8px">⇄ Swap Sides</button>
+    </div>
+    <div class="vs-side right">
+      <img src="https://play.pokemonshowdown.com/sprites/gen5/${encodeURIComponent(spriteSlug(d.species))}.png" alt="" onerror="this.style.visibility='hidden'">
+      <div style="min-width:0">
+        <div class="vs-role def">🛡 Defender (Lv ${d.level || 100})</div>
+        <div class="vs-name">${esc(d.species || "Choose Pokémon")}</div>
+        <div>${typeBadges(d.teraType ? [d.teraType] : (dInfo.types || []))}</div>
+        <div class="vs-meta">${esc(d.item || "No item")} · ${esc(d.ability || "—")} · ${d.hpPercent ?? 100}% HP</div>
+      </div>
+    </div>
+  `;
+}
+
 function renderPanel(side) {
   const m = state[side];
-  const label = side === "atk" ? "Attacker" : "Defender";
+  const label = side === "atk" ? `⚔ ATTACKER — ${m.species || ""}` : `🛡 DEFENDER — ${m.species || ""}`;
+  const headColor = side === "atk" ? "#60a5fa" : "#f87171";
   const spInfo = db.species.find(s => s.name.toLowerCase() === (m.species||"").toLowerCase()) || {};
   const natOpts = db.natures.map(n => {
     const name = typeof n === "string" ? n : n.name;
@@ -289,9 +430,10 @@ function renderPanel(side) {
     ? `<select class="small" onchange="loadFromTeam('${side}', this.value); this.value=''"><option value="">Load My Team…</option>${savedTeam.map((t,i)=>`<option value="${i}">${esc(t.name||t.species)}</option>`).join("")}</select>`
     : "";
 
+  document.getElementById(side + "Panel").style.borderColor = side === "atk" ? "#3b82f688" : "#ef444488";
   document.getElementById(side + "Panel").innerHTML = `
     <div class="panel-head">
-      <b>${label}</b>
+      <b style="color:${headColor}">${esc(label)}</b>
       <div style="display:flex;gap:5px;flex-wrap:wrap">
         ${teamOpts}
         <button class="small" onclick="autoFillSet('${side}')">Auto-fill OU Set</button>
@@ -336,12 +478,23 @@ function renderPanel(side) {
       </div>
     </div>
 
-    ${side === "atk" ? `
-      <div style="font-size:10.5px;color:#a9bad4;font-weight:bold;margin-top:6px">Moves (All 4 Calculated)</div>
-      <div class="moves-grid">
-        ${[0,1,2,3].map(i=>`<input list="moveList" value="${esc(m.moves[i]||"")}" placeholder="Move ${i+1}" onchange="state.atk.moves[${i}]=this.value.trim()">`).join("")}
-      </div>
-    ` : ""}
+    <div style="font-size:10.5px;color:#86efac;font-weight:bold;margin-top:6px">Health (${m.hpPercent}%)</div>
+    <div class="hp-bar-wrap"><div class="hp-bar-fill" style="width:${Math.max(0,Math.min(100,m.hpPercent||100))}%;background:${(m.hpPercent||100)>50?'#22c55e':(m.hpPercent||100)>20?'#eab308':'#ef4444'}"></div></div>
+
+    <div style="font-size:10.5px;color:#a9bad4;font-weight:bold;margin-top:6px">Moves (All 4 Shown)</div>
+    <div style="margin-top:4px">
+      ${[0,1,2,3].map(i=>{
+        const mvName = m.moves[i] || "";
+        const mvObj = (db.moves || []).find(x => String(x.name || "").toLowerCase() === mvName.toLowerCase()) || {};
+        return `<div class="mv-row">
+          <input list="moveList" value="${esc(mvName)}" placeholder="Move ${i+1}" onchange="state.${side}.moves[${i}]=this.value.trim();renderPanel('${side}');runCalc()">
+          <input type="text" value="${mvObj.basePower || 0}" readonly title="Base Power" style="text-align:center;color:#e2e8f0">
+          <input type="text" value="${esc(mvObj.type || '—')}" readonly title="Type" style="text-align:center;color:#93c5fd">
+          <input type="text" value="${esc(mvObj.category || '—')}" readonly title="Category" style="text-align:center;color:#cbd5e1">
+          <button type="button" class="mv-mini-btn" onclick="document.getElementById('forceCrit').click();" title="Toggle Crit">Crit</button>
+        </div>`;
+      }).join("")}
+    </div>
 
     <details>
       <summary>EVs, IVs & Stat Stages (${STATS.filter(s=>(m.evs[s]||0)>0).map(s=>`${m.evs[s]} ${STAT_LABELS[s]}`).join(" / ") || "0 EVs"})</summary>
@@ -357,6 +510,7 @@ function renderPanel(side) {
       `).join("")}
     </details>
   `;
+  renderVsBanner();
 }
 
 function loadFromTeam(side, idx) {
@@ -415,11 +569,110 @@ async function autoFillSet(side) {
   } catch {}
 }
 
-function showResultDetail(idx) {
-  activeResultIdx = idx;
-  const pills = document.querySelectorAll(".move-pill-btn");
-  pills.forEach((b, i) => b.classList.toggle("active", i === idx));
-  const r = lastResults[idx];
+function exportSideToBox(side) {
+  const m = state[side];
+  const lbls = [["hp","HP"],["atk","Atk"],["def","Def"],["spa","SpA"],["spd","SpD"],["spe","Spe"]];
+  const evParts = lbls.filter(([k])=>(m.evs?.[k]||0)>0).map(([k,l])=>`${m.evs[k]} ${l}`);
+  const lines = [`${m.species}${m.item ? " @ " + m.item : ""}`];
+  if (m.ability) lines.push(`Ability: ${m.ability}`);
+  if (m.level && m.level !== 100) lines.push(`Level: ${m.level}`);
+  if (m.teraType) lines.push(`Tera Type: ${m.teraType}`);
+  if (evParts.length) lines.push(`EVs: ${evParts.join(" / ")}`);
+  if (m.nature) lines.push(`${m.nature} Nature`);
+  (m.moves||[]).filter(Boolean).slice(0,4).forEach(mv=>lines.push(`- ${mv}`));
+  document.getElementById("importSetName").value = `${side==="atk"?"Attacker":"Defender"} — ${m.species}`;
+  document.getElementById("importExportText").value = lines.join("\n");
+}
+async function importBoxToSide(side) {
+  const text = (document.getElementById("importExportText").value || "").trim();
+  if (!text) return;
+  try {
+    const res = await fetch("/api/team/import", {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ paste: text, format: window.PPFormats?.getActiveFormatId?.() || "gen9ou" })
+    });
+    const d = await res.json();
+    const p = (d.team || [])[0];
+    if (!res.ok || !p) throw new Error(d.error || "Could not parse set paste.");
+    state[side] = {
+      species: p.name || p.species, level: p.level || 100, ability: p.ability || "",
+      item: p.item || "", nature: p.nature || "Serious", teraType: p.tera || p.teraType || "",
+      status: "", hpPercent: 100,
+      evs: {hp:0,atk:0,def:0,spa:0,spd:0,spe:0, ...(p.evs||{})},
+      ivs: {hp:31,atk:31,def:31,spa:31,spd:31,spe:31, ...(p.ivs||{})},
+      boosts: {atk:0,def:0,spa:0,spd:0,spe:0},
+      moves: [...(p.moves||[]),"","","",""].slice(0,4)
+    };
+    renderPanel(side); runCalc();
+  } catch (e) {
+    const errBox = document.getElementById("errBox"); errBox.style.display="block"; errBox.textContent=e.message;
+  }
+}
+document.addEventListener("change", e => {
+  if (e.target?.type === "checkbox" && e.target.closest(".t-pill")) {
+    e.target.closest(".t-pill").classList.toggle("on", e.target.checked);
+    runCalc();
+  }
+});
+
+function buildCurrentField() {
+  return {
+    gameType: document.getElementById("gameType").value,
+    weather: document.getElementById("weather").value,
+    terrain: document.getElementById("terrain").value,
+    isTrickRoom: document.getElementById("isTrickRoom")?.checked || false,
+    isGravity: document.getElementById("fld_isGravity")?.checked || false,
+    isMagicRoom: document.getElementById("fld_isMagicRoom")?.checked || false,
+    isWonderRoom: document.getElementById("fld_isWonderRoom")?.checked || false,
+    isBeadsOfRuin: document.getElementById("fld_isBeadsOfRuin")?.checked || false,
+    isSwordOfRuin: document.getElementById("fld_isSwordOfRuin")?.checked || false,
+    isTabletsOfRuin: document.getElementById("fld_isTabletsOfRuin")?.checked || false,
+    isVesselOfRuin: document.getElementById("fld_isVesselOfRuin")?.checked || false,
+    attackerSide: {
+      isHelpingHand: document.getElementById("atk_isHelpingHand").checked,
+      isTailwind: document.getElementById("atk_isTailwind").checked,
+      isBattery: document.getElementById("atk_isBattery").checked,
+      isPowerSpot: document.getElementById("atk_isPowerSpot").checked,
+      isSteelySpirit: document.getElementById("atk_isSteelySpirit")?.checked || false,
+      isFlowerGift: document.getElementById("atk_isFlowerGift")?.checked || false,
+      isSR: document.getElementById("atk_isSR")?.checked || false,
+    },
+    defenderSide: {
+      isReflect: document.getElementById("def_isReflect").checked,
+      isLightScreen: document.getElementById("def_isLightScreen").checked,
+      isAuroraVeil: document.getElementById("def_isAuroraVeil").checked,
+      isProtected: document.getElementById("def_isProtected")?.checked || false,
+      isSR: document.getElementById("def_isSR").checked,
+      isSeeded: document.getElementById("def_isSeeded")?.checked || false,
+      isFriendGuard: document.getElementById("def_isFriendGuard").checked,
+      isForesight: document.getElementById("def_isForesight")?.checked || false,
+      spikes: Number(document.getElementById("def_spikes").value) || 0,
+    }
+  };
+}
+
+function copyCalcResult() {
+  const txt = document.getElementById("resultDesc").textContent || "";
+  navigator.clipboard?.writeText(txt).catch(() => {});
+  const btn = event?.target;
+  if (btn) { const old = btn.textContent; btn.textContent = "✓ Copied"; setTimeout(() => btn.textContent = old, 1400); }
+}
+
+function resetCalcPanels() {
+  state.atk.boosts = {atk:0,def:0,spa:0,spd:0,spe:0};
+  state.def.boosts = {atk:0,def:0,spa:0,spd:0,spe:0};
+  state.atk.status = ""; state.def.status = "";
+  state.def.hpPercent = 100;
+  document.querySelectorAll(".field-card input[type=checkbox]").forEach(c => { c.checked = false; c.closest(".t-pill")?.classList.remove("on"); });
+  document.getElementById("weather").value = "None";
+  document.getElementById("terrain").value = "None";
+  document.getElementById("def_spikes").value = "0";
+  document.getElementById("multiHits").value = "";
+  renderPanel("atk"); renderPanel("def"); runCalc();
+}
+
+let lastReverseResults = [];
+function showSingleDetail(r) {
   if (!r) return;
   if (!r.success) {
     document.getElementById("resultDesc").textContent = `${r.move}: ${r.error}`;
@@ -435,15 +688,16 @@ function showResultDetail(idx) {
   const isImmuneCalc = r.category !== "Status" && (r.damageRange?.[1] === 0);
   const effText = r.effectiveness === null ? "Status" : (r.effectiveness === 0 || isImmuneCalc) ? "0× Immune" : `${r.effectiveness}×`;
   const badges = [
-    `<span class="badge ${(r.effectiveness===0||isImmuneCalc)?"immune":""}">${esc(r.moveType)} · ${effText}</span>`,
+    `<span class="badge ${(r.effectiveness===0||isImmuneCalc)?"immune":""}">${esc(r.moveType)} · ${esc(r.category)} · ${effText}</span>`,
     `<span class="badge ${r.guaranteedKO?"ko":r.possibleKO?"roll":""}">${isImmuneCalc?"Immune":r.guaranteedKO?"Guaranteed KO":r.possibleKO?`${r.ohkoChance}% OHKO`:r.koText||`${r.hitsRequired} hits`}</span>`,
   ];
-  if (r.critPercentRange) {
-    badges.push(`<span class="badge">Crit: ${r.critPercentRange[0]}–${r.critPercentRange[1]}%</span>`);
-  }
-  if (r.hits > 1) {
-    badges.push(`<span class="badge">${r.hits} Hits</span>`);
-  }
+  if (r.twoHkoChance !== null && r.twoHkoChance !== undefined && !r.guaranteedKO) badges.push(`<span class="badge">2HKO: ${r.twoHkoChance}%</span>`);
+  if (r.threeHkoChance !== null && r.threeHkoChance !== undefined && !r.guaranteedKO) badges.push(`<span class="badge">3HKO: ${r.threeHkoChance}%</span>`);
+  if (r.critPercentRange) badges.push(`<span class="badge">Crit: ${r.critPercentRange[0]}–${r.critPercentRange[1]}%</span>`);
+  if (r.priority) badges.push(`<span class="badge">Priority ${r.priority > 0 ? "+" : ""}${r.priority}</span>`);
+  if (r.isSpread) badges.push(`<span class="badge">Spread (0.75×)</span>`);
+  if (r.hits > 1) badges.push(`<span class="badge">${r.hits} Hits</span>`);
+  if (r.accuracy) badges.push(`<span class="badge">Acc ${r.accuracy}%</span>`);
   document.getElementById("resultBadges").innerHTML = badges.join("");
 
   const curHP = r.defenderCurHP || r.defenderMaxHP;
@@ -452,33 +706,59 @@ function showResultDetail(idx) {
     : "";
 }
 
+function showResultDetail(idx, isRev = false) {
+  activeResultIdx = idx;
+  document.querySelectorAll("#movePills .move-pill-btn").forEach((b, i) => b.classList.toggle("active", !isRev && i === idx));
+  document.querySelectorAll("#revMovePills .move-pill-btn").forEach((b, i) => b.classList.toggle("active", isRev && i === idx));
+  showSingleDetail(isRev ? lastReverseResults[idx] : lastResults[idx]);
+}
+
+async function runVsTeam() {
+  const panel = document.getElementById("vsTeamPanel");
+  if (!savedTeam.length) {
+    panel.hidden = false;
+    panel.innerHTML = `<div style="color:#ffd08a">Load a 6-Pokémon team from the Library dropdown above first to calculate matchups against every team member!</div>`;
+    return;
+  }
+  const moves = (state.atk.moves || []).filter(Boolean);
+  if (!moves.length) return;
+  try {
+    const res = await fetch("/api/calc/vs-team", {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({
+        generation: Number(document.getElementById("genSelect").value) || 9,
+        attacker: state.atk,
+        defender_team: savedTeam,
+        moves,
+        field: buildCurrentField(),
+        options: { isCrit: document.getElementById("forceCrit").checked, useZ: document.getElementById("useZ")?.checked || false }
+      })
+    });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || "vs-Team calc failed");
+    panel.hidden = false;
+    panel.innerHTML = `<div style="font-size:11px;font-weight:bold;color:#9cc0f2;margin-bottom:6px;text-transform:uppercase">${esc(state.atk.species)} vs Loaded Team (${d.matchups.length} Pokémon)</div>
+      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:11.5px">
+        <thead><tr><th style="text-align:left;padding:5px">Defender</th><th style="text-align:left;padding:5px">Best Move</th><th style="text-align:left;padding:5px">Damage %</th><th style="text-align:left;padding:5px">KO</th><th style="text-align:left;padding:5px">Speed</th></tr></thead>
+        <tbody>${(d.matchups||[]).map(m => `<tr style="border-top:1px solid #3c4658"><td style="padding:5px"><b>${esc(m.defender)}</b></td><td style="padding:5px">${esc(m.bestMove)}</td><td style="padding:5px">${m.bestPercentRange[0]}–${m.bestPercentRange[1]}%</td><td style="padding:5px">${esc(m.bestKoText||"—")}</td><td style="padding:5px">${m.speed.faster==="attacker"?"Faster ✓":m.speed.faster==="defender"?"Slower":"Tie"} (${m.speed.attackerSpeed} vs ${m.speed.defenderSpeed})</td></tr>`).join("")}</tbody>
+      </table></div>`;
+  } catch (e) {
+    panel.hidden = false; panel.innerHTML = `<div style="color:#ffadb9">${esc(e.message)}</div>`;
+  }
+}
+
 async function runCalc() {
   const errBox = document.getElementById("errBox");
   errBox.style.display = "none";
   const moves = (state.atk.moves || []).filter(Boolean);
   if (!moves.length) { errBox.style.display="block"; errBox.textContent="Add at least one move for the attacker."; return; }
-
-  const field = {
-    gameType: document.getElementById("gameType").value,
-    weather: document.getElementById("weather").value,
-    terrain: document.getElementById("terrain").value,
-    attackerSide: {
-      isHelpingHand: document.getElementById("atk_isHelpingHand").checked,
-      isTailwind: document.getElementById("atk_isTailwind").checked,
-      isBattery: document.getElementById("atk_isBattery").checked,
-      isPowerSpot: document.getElementById("atk_isPowerSpot").checked,
-    },
-    defenderSide: {
-      isReflect: document.getElementById("def_isReflect").checked,
-      isLightScreen: document.getElementById("def_isLightScreen").checked,
-      isAuroraVeil: document.getElementById("def_isAuroraVeil").checked,
-      isSR: document.getElementById("def_isSR").checked,
-      isFriendGuard: document.getElementById("def_isFriendGuard").checked,
-      spikes: Number(document.getElementById("def_spikes").value) || 0,
-    }
-  };
+  const defMoves = (state.def.moves || []).filter(Boolean);
+  const field = buildCurrentField();
   const hitsVal = Number(document.getElementById("multiHits").value);
-  const options = { isCrit: document.getElementById("forceCrit").checked };
+  const options = {
+    isCrit: document.getElementById("forceCrit").checked,
+    useZ: document.getElementById("useZ")?.checked || false,
+  };
   if (hitsVal >= 1) options.hits = hitsVal;
 
   try {
@@ -489,6 +769,8 @@ async function runCalc() {
         attacker: state.atk,
         defender: state.def,
         moves,
+        defender_moves: defMoves,
+        include_reverse: defMoves.length > 0,
         field,
         options
       })
@@ -496,13 +778,65 @@ async function runCalc() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Calculation failed");
     lastResults = data.results || [];
+    lastReverseResults = data.reverseResults || [];
+
+    const sc = data.speedComparison;
+    const sb = document.getElementById("speedBadge");
+    if (sb && sc) {
+      sb.textContent = sc.faster === "attacker"
+        ? `Spe: ${sc.attackerSpeed} > ${sc.defenderSpeed} (Faster${sc.trickRoom?" TR":""})`
+        : sc.faster === "defender"
+          ? `Spe: ${sc.attackerSpeed} < ${sc.defenderSpeed} (Slower${sc.trickRoom?" TR":""})`
+          : `Spe Tie: ${sc.attackerSpeed}`;
+    }
+
     document.getElementById("movePills").innerHTML = lastResults.map((r, i) => `
-      <button type="button" class="move-pill-btn ${i===activeResultIdx?"active":""}" onclick="showResultDetail(${i})">
+      <button type="button" class="move-pill-btn ${i===activeResultIdx?"active":""}" onclick="showResultDetail(${i}, false)">
         <span class="m-name">${esc(r.move)}</span>
         <span class="m-pct">${r.success ? `${r.damagePercentRange[0]}–${r.damagePercentRange[1]}%` : "ERR"}</span>
       </button>
     `).join("");
-    showResultDetail(Math.min(activeResultIdx, Math.max(0, lastResults.length - 1)));
+
+    const revWrap = document.getElementById("revWrap");
+    if (lastReverseResults.length) {
+      revWrap.hidden = false;
+      document.getElementById("revMovePills").innerHTML = lastReverseResults.map((r, i) => `
+        <button type="button" class="move-pill-btn" onclick="showResultDetail(${i}, true)">
+          <span class="m-name">${esc(r.move)}</span>
+          <span class="m-pct">${r.success ? `${r.damagePercentRange[0]}–${r.damagePercentRange[1]}%` : "ERR"}</span>
+        </button>
+      `).join("");
+    } else {
+      revWrap.hidden = true;
+    }
+
+    const tblWrap = document.getElementById("allMovesTableWrap");
+    if (lastResults.length) {
+      tblWrap.hidden = false;
+      document.getElementById("allMovesTable").innerHTML =
+        `<thead><tr><th>Move</th><th>Type</th><th>Cat</th><th>BP</th><th>Acc</th><th>Range</th><th>%</th><th>KO</th><th>Eff.</th></tr></thead><tbody>` +
+        lastResults.map(r => r.success
+          ? `<tr style="border-top:1px solid #3c4658"><td><b>${esc(r.move)}</b></td><td>${esc(r.moveType)}</td><td>${esc(r.category)}</td><td>${r.basePower||"—"}</td><td>${r.accuracy?r.accuracy+"%":"—"}</td><td>${r.damageRange[0]}–${r.damageRange[1]}</td><td>${r.damagePercentRange[0]}–${r.damagePercentRange[1]}%</td><td>${esc(r.koText||"—")}</td><td>${r.effectiveness===null?"—":r.effectiveness+"×"}</td></tr>`
+          : `<tr><td colspan="9">${esc(r.move)}: ${esc(r.error)}</td></tr>`
+        ).join("") + `</tbody>`;
+    }
+
+    // Live Recommendation Summary Strip
+    const recStrip = document.getElementById("recStrip");
+    if (recStrip) {
+      const bestAtk = [...lastResults].filter(x => x.success && x.category !== "Status").sort((a,b) => b.damagePercentRange[1] - a.damagePercentRange[1])[0];
+      const bestDef = [...lastReverseResults].filter(x => x.success && x.category !== "Status").sort((a,b) => b.damagePercentRange[1] - a.damagePercentRange[1])[0];
+      if (bestAtk || bestDef) {
+        recStrip.hidden = false;
+        recStrip.innerHTML =
+          (bestAtk ? `<span>⚡ Recommended Move: <b class="best">${esc(bestAtk.move)}</b> (${bestAtk.damagePercentRange[0]}–${bestAtk.damagePercentRange[1]}%${bestAtk.guaranteedKO ? " · Guaranteed KO" : bestAtk.koText ? " · " + esc(bestAtk.koText) : ""})</span>` : "") +
+          (bestDef ? `<span style="margin-left:auto">⚠ Biggest Threat Back: <b class="threat">${esc(bestDef.move)}</b> (${bestDef.damagePercentRange[0]}–${bestDef.damagePercentRange[1]}%)</span>` : "");
+      } else {
+        recStrip.hidden = true;
+      }
+    }
+
+    showResultDetail(Math.min(activeResultIdx, Math.max(0, lastResults.length - 1)), false);
   } catch (err) {
     errBox.style.display = "block";
     errBox.textContent = err.message;
@@ -510,6 +844,10 @@ async function runCalc() {
 }
 
 document.getElementById("calcBtn").addEventListener("click", runCalc);
+["genSelect","gameType","weather","terrain","def_spikes","multiHits"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("change", runCalc);
+});
 document.getElementById("swapBtn").addEventListener("click", () => {
   const tmp = state.atk; state.atk = state.def; state.def = tmp;
   activeResultIdx = 0;
@@ -528,9 +866,10 @@ document.getElementById("swapBtn").addEventListener("click", () => {
     document.getElementById("itemList").innerHTML = db.items.map(i=>`<option value="${esc(i.name||i)}"></option>`).join("");
     document.getElementById("moveList").innerHTML = db.moves.map(m=>`<option value="${esc(m.name||m)}"></option>`).join("");
     document.getElementById("abilityList").innerHTML = db.abilities.map(a=>`<option value="${esc(a.name||a)}"></option>`).join("");
-    const spPool = await (await fetch("/api/species?limit=100")).json();
+    const spPool = await (await fetch("/api/species?all=1&limit=1200")).json();
     db.species = spPool;
     document.getElementById("speciesList").innerHTML = spPool.map(s=>`<option value="${esc(s.name)}"></option>`).join("");
+    renderVsBanner();
   } catch {}
 
   try {
@@ -562,6 +901,26 @@ document.getElementById("swapBtn").addEventListener("click", () => {
   }
   runCalc();
 })();
+
+function applyCalcFormat(fmt) {
+  if (!fmt) return;
+  const genEl = document.getElementById("genSelect");
+  const modeEl = document.getElementById("gameType");
+  if (genEl && fmt.gen) genEl.value = String(fmt.gen);
+  if (modeEl) modeEl.value = fmt.gameType === "doubles" ? "Doubles" : "Singles";
+  const defLv = fmt.rules?.adjustLevel || fmt.rules?.defaultLevel || 100;
+  if (state?.atk && state?.def && !localStorage.getItem("pokemonpilot-calc-preload")) {
+    state.atk.level = defLv;
+    state.def.level = defLv;
+    if (!fmt.allowTera) { state.atk.teraType = ""; state.def.teraType = ""; }
+    if (typeof renderPanel === "function") { renderPanel("atk"); renderPanel("def"); }
+  }
+  if (typeof runCalc === "function") runCalc();
+}
+window.addEventListener("pp:formats-ready", () => {
+  if (window.PPFormats) applyCalcFormat(window.PPFormats.getFormat(window.PPFormats.getActiveFormatId()));
+});
+window.addEventListener("pp:format-change", e => applyCalcFormat(e.detail));
 </script>
 </body>
 </html>

@@ -3,343 +3,427 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PokémonPilot — Competitive Showdown Assistant</title>
-<link rel="icon" type="image/jpeg" href="/static/sirfetchd-logo-3d.jpg">
+<title>PokémonPilot — Competitive Showdown Lobby</title>
+<link rel="icon" type="image/png" href="/static/art/captain-pikachu-art.png">
 <link rel="stylesheet" href="/static/theme.css">
 <script src="/static/theme.js"></script>
+<script src="/static/library.js"></script>
 <style>
-:root{
-  --ps-bg:#22262e;
-  --ps-panel:#2c313c;
-  --ps-panel-dark:#242933;
-  --ps-border:#454f61;
-  --ps-border-hi:#6f95cc;
-  --ps-header:#344358;
-  --ps-text:#e9eef5;
-  --ps-muted:#9eacc2;
-  --ps-blue:#4e78b5;
-  --ps-blue-hi:#628fd1;
-}
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;min-height:100vh;color:var(--ps-text);font-family:Verdana,Arial,sans-serif;display:flex;flex-direction:column}
+html,body{margin:0;padding:0;min-height:100vh;font-family:Verdana,Arial,sans-serif;color:#f1f5f9;background:#0b132b;overflow-x:hidden}
 
-/* Subtle Poké Ball Showdown Lobby Pattern */
-body{
-  background-color:var(--ps-bg);
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%235f82b0' stroke-opacity='0.09' stroke-width='3'%3E%3Ccircle cx='60' cy='60' r='34'/%3E%3Cline x1='26' y1='60' x2='49' y2='60'/%3E%3Cline x1='71' y1='60' x2='94' y2='60'/%3E%3Ccircle cx='60' cy='60' r='11'/%3E%3Ccircle cx='60' cy='60' r='5' fill='%235f82b0' fill-opacity='0.08'/%3E%3C/g%3E%3C/svg%3E");
-}
-
-/* Authentic Showdown Header */
-header{
-  position:sticky;top:0;z-index:40;
+/* Classic Showdown Light Top Bar */
+header.ps-topbar{
+  position:sticky;top:0;z-index:60;
   display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-  padding:8px 18px;background:linear-gradient(180deg,#3d4f69,#2e3b4f);
-  border-bottom:2px solid #5f82b0;box-shadow:0 2px 6px #0006;
+  padding:6px 16px;
+  background:linear-gradient(180deg,#e7f1fa 0%,#cfe0f0 100%);
+  border-bottom:2px solid #8ca9c9;
+  box-shadow:0 2px 10px rgba(0,0,0,.35);
 }
-.brand{display:flex;align-items:center;gap:10px}
-.logo{width:52px;height:52px;border-radius:10px;background:#222b3a;border:none;display:grid;place-items:center;overflow:hidden;flex-shrink:0}
-.logo img{width:100%;height:100%;object-fit:cover;display:block}
-.brand h2{margin:0;font-size:17px;color:#fff;letter-spacing:.2px}
-.brand small{display:block;font-size:11px;color:#c9d7eb;margin-top:1px}
-nav{display:flex;gap:5px;flex-wrap:wrap}
-nav a{
-  color:#e0e8f5;text-decoration:none;background:#263242;border:1px solid #4c6485;
-  border-radius:4px;padding:6px 12px;font-size:12.5px;font-weight:bold;
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none}
+.logo{width:50px;height:50px;flex-shrink:0;display:grid;place-items:center;overflow:visible}
+.logo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(15,30,70,.45))}
+.brand-title{display:flex;flex-direction:column;line-height:1.1}
+.brand-title b{font-size:19px;font-weight:900;color:#1b4f8c;letter-spacing:-.4px;text-shadow:0 1px 0 #fff}
+.brand-title small{font-size:10px;font-weight:bold;color:#3d5d82;letter-spacing:.4px;text-transform:uppercase}
+.ps-tabs{display:flex;gap:4px;flex-wrap:wrap;align-items:flex-end}
+.ps-tabs a{
+  color:#1e3a5f;text-decoration:none;font-size:12px;font-weight:bold;
+  padding:7px 12px;border-radius:6px 6px 0 0;border:1px solid #9ab4d1;
+  background:linear-gradient(180deg,#f5f9fd,#d9e6f3);
+  transition:filter .12s, background .12s;
 }
-nav a:hover{background:#344459}
-nav a.active{background:#5f82b0;border-color:#91b3e0;color:#fff}
-
-/* Classic Showdown Two-Column Lobby */
-main{max-width:1120px;width:100%;margin:0 auto;padding:24px 18px 40px;flex:1}
-.lobby-grid{display:grid;grid-template-columns:390px minmax(0,1fr);gap:18px;align-items:start}
-
-/* Showdown Panel Box */
-.ps-box{
-  background:var(--ps-panel);border:1px solid var(--ps-border);border-radius:6px;
-  box-shadow:0 6px 20px #0005;overflow:hidden;
-}
-.ps-box-head{
-  background:linear-gradient(180deg,#3d4f69,#2f3c50);border-bottom:1px solid #5878a3;
-  padding:9px 14px;font-size:12.5px;font-weight:bold;color:#fff;
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-}
-.ps-box-body{padding:16px}
-
-/* Poké Ball Sprites from Showdown Sheet */
-.ps-item{
-  display:inline-block;width:24px;height:24px;flex-shrink:0;vertical-align:middle;
-  background:transparent url(https://play.pokemonshowdown.com/sprites/itemicons-sheet.png) no-repeat;
-  image-rendering:pixelated;
-}
-.ball-poke{background-position:-216px -504px}
-.ball-great{background-position:-336px -240px}
-.ball-ultra{background-position:-216px -768px}
-.ball-master{background-position:-96px -408px}
-.ball-premier{background-position:-264px -528px}
-.ball-luxury{background-position:-240px -384px}
-.ball-beast{background-position:-120px -984px}
-
-/* Left Hero + Action Box */
-.hero-top{text-align:center;margin-bottom:14px}
-.hero-logo{width:130px;height:130px;margin:0 auto 10px;border-radius:18px;background:#222b3a;border:none;overflow:hidden}
-.hero-logo img{width:100%;height:100%;object-fit:cover;display:block}
-.hero-top h1{margin:0;font-size:24px;color:#fff;letter-spacing:-.2px}
-.hero-top p{margin:4px 0 0;font-size:12px;color:#b2c2d9}
-
-.ball-divider{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 14px;opacity:.92}
-.ball-divider::before,.ball-divider::after{content:"";flex:1;height:1px;background:#455166}
-
-.fmt-field{margin-bottom:12px}
-.fmt-field label{display:block;font-size:11px;font-weight:bold;color:#a9bcd6;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
-.fmt-field select{
-  width:100%;padding:8px 10px;background:#1d2128;color:#fff;
-  border:1px solid #56647d;border-radius:4px;font-size:13px;font-weight:bold;
+.ps-tabs a:hover{filter:brightness(1.04);background:#eef5fc}
+.ps-tabs a.active{
+  background:#ffffff;color:#0f172a;border-color:#7d9fc4;
+  border-bottom-color:#fff;margin-bottom:-2px;padding-bottom:9px;
 }
 
-.ps-action-btn{
-  width:100%;display:flex;align-items:center;justify-content:center;gap:9px;
-  padding:12px 14px;margin-bottom:9px;border-radius:5px;font-size:14px;font-weight:bold;
-  cursor:pointer;text-decoration:none;transition:.14s;border:1px solid #5d7da8;
-  background:linear-gradient(180deg,#3b4759,#2b3544);color:#eef4fc;
-}
-.ps-action-btn:hover{background:linear-gradient(180deg,#48576d,#354154);border-color:#88addb}
-.ps-action-btn.primary{
-  padding:14px 16px;font-size:15px;
-  background:linear-gradient(180deg,#5b85c2,#3f6399);border:1px solid #8eb6ed;color:#fff;
-  box-shadow:0 3px 10px #0004;
-}
-.ps-action-btn.primary:hover{background:linear-gradient(180deg,#6a95d4,#4a71ab)}
-
-.mini-features{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
-.mini-tag{
-  font-size:10.5px;padding:3px 8px;border-radius:3px;
-  background:#202630;border:1px solid #3f4b5e;color:#bfd0e8;
+/* Full-Bleed Epic Arceus & Mewtwo Showdown Lobby Backdrop */
+.lobby-stage{
+  position:relative;min-height:calc(100vh - 64px);width:100%;
+  display:flex;align-items:stretch;overflow:hidden;
+  background:
+    radial-gradient(ellipse 60% 70% at 72% 40%, rgba(168,85,247,.38), transparent 68%),
+    radial-gradient(ellipse 52% 60% at 86% 24%, rgba(250,204,21,.28), transparent 62%),
+    radial-gradient(ellipse 70% 80% at 25% 50%, rgba(15,23,42,.92), rgba(10,16,38,.78)),
+    linear-gradient(135deg,#070d1f 0%,#122047 45%,#1d1140 100%);
 }
 
-/* Right Column: Showdown Meta & Feature Cards */
-.right-stack{display:flex;flex-direction:column;gap:14px}
-.stat-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
-.stat-tile{background:var(--ps-panel-dark);border:1px solid #3d4759;border-radius:4px;padding:9px;text-align:center}
-.stat-tile b{display:block;font-size:17px;color:#8cc0ff}
-.stat-tile span{font-size:10.5px;color:var(--ps-muted)}
-
-.threat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.threat-card{
-  background:var(--ps-panel-dark);border:1px solid #3d4759;border-radius:4px;
-  padding:7px 8px;display:flex;align-items:center;gap:7px;min-width:0;
+/* Diagonal Golden / Electric Speed Rays inspired by Showdown lobby */
+.speed-rays{
+  position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden;
+  background:
+    linear-gradient(128deg, transparent 22%, rgba(250,204,21,.16) 23.2%, transparent 24.5%),
+    linear-gradient(128deg, transparent 48%, rgba(56,189,248,.18) 49%, transparent 51%),
+    linear-gradient(128deg, transparent 62%, rgba(253,224,71,.28) 63.1%, rgba(255,255,255,.45) 63.4%, transparent 64.5%),
+    repeating-radial-gradient(circle at 68% 44%, rgba(255,255,255,.04) 0 2px, transparent 2px 34px);
 }
-.threat-card img{width:40px;height:36px;object-fit:contain;image-rendering:pixelated;flex-shrink:0}
-.threat-name{font-size:12px;font-weight:bold;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.threat-usage{font-size:10.5px;color:#8cc0ff;font-weight:bold}
-
-.tool-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.tool-card{
-  background:var(--ps-panel-dark);border:1px solid #3f4a5c;border-radius:5px;padding:12px;
-  display:flex;flex-direction:column;gap:7px;text-decoration:none;color:inherit;transition:.14s;
-}
-.tool-card:hover{border-color:#7ea5db;background:#2a3240}
-.tool-head{display:flex;align-items:center;gap:7px;font-weight:bold;font-size:13px;color:#fff}
-.tool-card p{margin:0;font-size:11.5px;color:var(--ps-muted);line-height:1.4}
-
-.pokeball-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--ps-muted)}
-
-footer{
-  margin-top:auto;text-align:center;padding:12px 16px;font-size:11.5px;color:#93a4bd;
-  background:#1f242c;border-top:1px solid #364052;
-  display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+.starfield{
+  position:absolute;inset:0;pointer-events:none;z-index:1;
+  background-image:
+    radial-gradient(circle at 12% 24%, rgba(255,255,255,.65) 1px, transparent 2px),
+    radial-gradient(circle at 48% 14%, rgba(253,224,71,.8) 1.5px, transparent 3px),
+    radial-gradient(circle at 64% 68%, rgba(125,211,252,.75) 1.5px, transparent 3px),
+    radial-gradient(circle at 82% 82%, rgba(216,180,254,.85) 1.5px, transparent 3px),
+    radial-gradient(circle at 92% 16%, rgba(255,255,255,.8) 1.5px, transparent 3px),
+    radial-gradient(circle at 32% 88%, rgba(255,255,255,.45) 1px, transparent 2px);
 }
 
-@media(max-width:900px){
-  .lobby-grid{grid-template-columns:1fr}
-  .threat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .tool-grid{grid-template-columns:1fr}
-  .stat-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Creative Epic Pokémon Artwork Layer (Right Side) */
+.hero-art-layer{
+  position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden;
+}
+.art-poke{
+  position:absolute;object-fit:contain;
+  transition:opacity .5s ease, transform .5s ease;
+  user-select:none;
+}
+.art-primary{
+  right:2%;top:4%;width:min(49vw,540px);height:min(82vh,560px);
+  filter:drop-shadow(0 0 42px rgba(250,204,21,.55)) drop-shadow(0 18px 28px rgba(0,0,0,.65));
+  animation:heroFloat 5.2s ease-in-out infinite;
+}
+.art-secondary{
+  right:24%;bottom:-4%;width:min(38vw,420px);height:min(68vh,450px);
+  filter:drop-shadow(0 0 38px rgba(168,85,247,.7)) drop-shadow(0 18px 30px rgba(0,0,0,.72));
+  animation:heroFloat 4.6s ease-in-out infinite;
+  animation-delay:-2.1s;
+}
+.art-accent{
+  left:28%;top:-6%;width:min(28vw,310px);opacity:.26;
+  filter:drop-shadow(0 0 30px rgba(56,189,248,.65));
+  animation:heroFloat 6.4s ease-in-out infinite;
+  animation-delay:-1.2s;
+}
+@keyframes heroFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-10px)}
+}
+
+/* Left Showdown-Style Readability Vignette */
+.left-scrim{
+  position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:linear-gradient(90deg, rgba(7,13,31,.88) 0%, rgba(10,18,40,.72) 32%, rgba(10,18,40,.14) 60%, transparent 100%);
+}
+
+/* Classic Showdown Left Control Column */
+.lobby-content{
+  position:relative;z-index:10;width:100%;max-width:1360px;margin:0 auto;
+  padding:22px 24px 30px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;
+}
+.ps-column{width:340px;max-width:100%;display:flex;flex-direction:column;gap:14px;align-self:flex-start}
+.ps-panel{
+  background:rgba(15,23,42,.56);border:1px solid rgba(148,163,184,.28);
+  border-radius:10px;padding:12px 13px;backdrop-filter:blur(8px);
+  box-shadow:0 8px 26px rgba(0,0,0,.4);
+}
+.ps-label{display:block;font-size:12px;font-weight:bold;color:#f8fafc;text-shadow:0 1px 3px #000;margin-bottom:5px}
+.ps-select{
+  width:100%;padding:8px 10px;font-size:13.5px;font-weight:bold;
+  background:linear-gradient(180deg,#f8fafc,#e2e8f0);color:#0f172a;
+  border:1.5px solid #64748b;border-radius:5px;box-shadow:0 2px 5px rgba(0,0,0,.28);
+}
+
+/* Team Preview Slot Bar (6 Sprites or ? Slots) */
+.team-preview-box{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  background:rgba(241,245,249,.26);border:1px solid rgba(255,255,255,.32);
+  border-radius:6px;padding:7px 8px;margin-top:4px;text-decoration:none;color:#fff;
+  transition:background .15s;
+}
+.team-preview-box:hover{background:rgba(241,245,249,.38)}
+.team-preview-title{font-size:11.5px;font-weight:bold;color:#fff;text-shadow:0 1px 3px #000}
+.team-slots-row{display:flex;gap:5px;justify-content:center;align-items:center;flex-wrap:nowrap}
+.t-slot{
+  width:42px;height:36px;display:grid;place-items:center;border-radius:5px;
+  background:rgba(15,23,42,.38);border:1px solid rgba(255,255,255,.22);
+  font-size:18px;font-weight:900;color:#e2e8f0;text-shadow:0 1px 3px #000;
+}
+.t-slot img{width:40px;height:34px;object-fit:contain;image-rendering:pixelated}
+
+.ps-check{
+  display:flex;align-items:center;gap:7px;font-size:12px;color:#f1f5f9;
+  text-shadow:0 1px 3px #000;margin-top:8px;cursor:pointer;
+}
+.ps-check input{accent-color:#f59e0b;width:15px;height:15px}
+
+/* Iconic Glossy Golden Showdown "Battle!" Button */
+.btn-battle{
+  width:100%;display:block;text-align:center;text-decoration:none;
+  margin-top:10px;padding:12px 16px;border-radius:7px;cursor:pointer;
+  background:linear-gradient(180deg,#fbd38d 0%,#f59e0b 52%,#d97706 100%);
+  border:2px solid #b45309;color:#fff;
+  box-shadow:0 4px 14px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.7);
+  transition:transform .12s, filter .12s;
+}
+.btn-battle:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.btn-battle strong{display:block;font-size:21px;font-weight:900;letter-spacing:.3px;text-shadow:0 2px 3px rgba(120,53,15,.85)}
+.btn-battle span{display:block;font-size:11px;font-weight:bold;color:#fff7ed;text-shadow:0 1px 2px rgba(120,53,15,.85)}
+
+/* Glossy Showdown-Style Colored Navigation Buttons */
+.ps-menu-group{display:flex;flex-direction:column;gap:8px}
+.ps-btn{
+  display:block;width:100%;text-align:center;text-decoration:none;
+  padding:9px 14px;border-radius:6px;font-size:14px;font-weight:800;color:#fff;
+  text-shadow:0 1px 3px rgba(0,0,0,.55);
+  border:1.5px solid rgba(0,0,0,.45);
+  box-shadow:0 3px 8px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.42);
+  transition:transform .12s, filter .12s;
+}
+.ps-btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.ps-btn.coral{background:linear-gradient(180deg,#f87171,#dc2626 55%,#b91c1c)}
+.ps-btn.teal{background:linear-gradient(180deg,#67e8f9,#06b6d4 55%,#0e7490)}
+.ps-btn.bronze{background:linear-gradient(180deg,#d6a87c,#a6754f 55%,#7c5234)}
+.ps-btn.sky{background:linear-gradient(180deg,#7dd3fc,#0ea5e9 55%,#0369a1)}
+.ps-btn.steel{background:linear-gradient(180deg,#94a3b8,#475569 55%,#334155)}
+.ps-btn.indigo{background:linear-gradient(180deg,#a78bfa,#6d28d9 55%,#4c1d95)}
+
+/* Subtle Bottom-Right Meta Threats Pill (Does Not Block Arceus/Mewtwo!) */
+.meta-pill-card{
+  background:rgba(10,16,36,.72);border:1px solid rgba(125,211,252,.35);
+  border-radius:10px;padding:10px 13px;backdrop-filter:blur(8px);
+  max-width:440px;margin-left:auto;box-shadow:0 8px 24px rgba(0,0,0,.48);
+}
+.meta-pill-head{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  font-size:11px;font-weight:bold;color:#bae6fd;margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px;
+}
+.meta-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.meta-mon{
+  display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:bold;color:#fff;
+  padding:2px 7px 2px 3px;border-radius:99px;background:rgba(30,41,59,.85);border:1px solid rgba(148,163,184,.35);
+}
+.meta-mon img{width:22px;height:20px;object-fit:contain;image-rendering:pixelated}
+.bg-switcher{display:flex;gap:4px;align-items:center;margin-top:7px;font-size:10px;color:#94a3b8}
+.bg-switcher button{
+  padding:2px 7px;font-size:10px;border-radius:4px;cursor:pointer;font-weight:bold;
+  background:rgba(30,41,59,.8);border:1px solid rgba(148,163,184,.35);color:#e2e8f0;
+}
+.bg-switcher button.active{background:#0ea5e9;border-color:#7dd3fc;color:#fff}
+
+@media(max-width:860px){
+  .art-primary{right:-8%;top:8%;width:72vw;opacity:.55}
+  .art-secondary{right:18%;bottom:4%;width:60vw;opacity:.48}
+  .art-accent{display:none}
+  .lobby-content{padding:14px 12px 24px;flex-direction:column;align-items:stretch}
+  .ps-column{width:100%}
+  .meta-pill-card{max-width:100%;margin-left:0}
+}
+@media(max-width:600px){
+  header.ps-topbar{padding:6px 10px}
+  .logo{width:40px;height:40px}
+  .brand-title b{font-size:16px}
+  .ps-tabs{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .ps-tabs::-webkit-scrollbar{display:none}
+  .ps-tabs a{flex-shrink:0;padding:6px 9px;font-size:11px;border-radius:5px;margin-bottom:0 !important}
 }
 </style>
 </head>
 <body>
-<header>
-  <div class="brand">
-    <div class="logo"><img src="/static/sirfetchd-logo-3d.jpg" alt="PokémonPilot 3D Sirfetch'd"></div>
-    <div>
-      <h2>PokémonPilot</h2>
-      <small>Build. Test. Pilot. — Showdown PvP Suite</small>
+<header class="ps-topbar">
+  <a class="brand" href="/">
+    <div class="logo"><img src="/static/art/captain-pikachu-art.png" alt="Captain Pikachu PokémonPilot Logo"></div>
+    <div class="brand-title">
+      <b>PokémonPilot</b>
+      <small>Competitive Showdown Suite</small>
     </div>
-  </div>
-  <nav>
-    <a href="/" class="active">Home</a>
-    <a href="/generator">Generator</a>
+  </a>
+  <nav class="ps-tabs">
+    <a href="/" class="active">🏠 Home</a>
     <a href="/team">Team</a>
-    <a href="/calculator">Calc</a>
-    <a href="/evolution">Evolve</a>
+    <a href="/generator">Generator</a>
     <a href="/arena">Arena</a>
-    <a href="/history">History</a>
+    <a href="/calculator">Calc</a>
     <a href="/analytics">Stats</a>
-    <a href="/battle">Live</a>
-    <a href="/live-coach">Coach</a>
     <a href="/settings">⚙</a>
   </nav>
 </header>
 
-<main>
-  <div class="lobby-grid">
-    <!-- Left Column: Classic Showdown Action Box -->
-    <section class="ps-box">
-      <div class="ps-box-head">
-        <span style="display:flex;align-items:center;gap:6px"><span class="ps-item ball-poke"></span> PokémonPilot Lobby</span>
-        <span style="font-size:10.5px;color:#9ec4f5">● Online</span>
-      </div>
-      <div class="ps-box-body">
-        <div class="hero-top">
-          <div class="hero-logo"><img src="/static/sirfetchd-logo-3d.jpg" alt="PokémonPilot 3D Sirfetch'd"></div>
-          <h1>Build. Test. Pilot.</h1>
-          <p>Showdown-legal teams, smart EV/IV builder & adaptive Elo battle assistant.</p>
-        </div>
+<main class="lobby-stage" id="lobbyStage">
+  <div class="speed-rays"></div>
+  <div class="starfield"></div>
+  <div class="hero-art-layer" id="heroArt">
+    <img class="art-poke art-accent" src="/static/art/rayquaza.png" alt="Rayquaza">
+    <img class="art-poke art-primary" src="/static/art/arceus.png" alt="Arceus">
+    <img class="art-poke art-secondary" src="/static/art/mewtwo.png" alt="Mewtwo">
+  </div>
+  <div class="left-scrim"></div>
 
-        <div class="ball-divider">
-          <span class="ps-item ball-great" title="Great Ball"></span>
-          <span class="ps-item ball-ultra" title="Ultra Ball"></span>
-          <span class="ps-item ball-master" title="Master Ball"></span>
-        </div>
+  <div class="lobby-content">
+    <div class="ps-column">
+      <!-- Classic Showdown Battle Box -->
+      <div class="ps-panel">
+        <label class="ps-label" for="homeFormat">Format:</label>
+        <select id="homeFormat" class="ps-select" onchange="onFormatChange()">
+          <option value="gen9ou">[Gen 9] OU</option>
+          <option value="gen9nationaldex">[Gen 9] National Dex OU</option>
+        </select>
 
-        <div class="fmt-field">
-          <label for="homeFormat">Focus Format</label>
-          <select id="homeFormat">
-            <option value="gen9ou">[Gen 9] OU</option>
-            <option value="gen9nationaldex">[Gen 9] National Dex OU</option>
-          </select>
-        </div>
-
-        <a href="/generator" class="ps-action-btn primary">
-          <span class="ps-item ball-master"></span> Generate Best Team
-        </a>
-        <a href="/team" class="ps-action-btn">
-          <span class="ps-item ball-great"></span> Open Teambuilder
-        </a>
-        <a href="/battle" class="ps-action-btn">
-          <span class="ps-item ball-ultra"></span> Open Battle Assistant
+        <label class="ps-label" style="margin-top:9px">Team:</label>
+        <a href="/team" class="team-preview-box" id="teamBox">
+          <div class="team-preview-title" id="teamTitle">Random sample team</div>
+          <div class="team-slots-row" id="teamSlots">
+            <span class="t-slot">?</span><span class="t-slot">?</span><span class="t-slot">?</span>
+            <span class="t-slot">?</span><span class="t-slot">?</span><span class="t-slot">?</span>
+          </div>
         </a>
 
-        <div class="mini-features">
-          <span class="mini-tag">11 Playstyles</span>
-          <span class="mini-tag">PokéPaste Export</span>
-          <span class="mini-tag">583 Item Icons</span>
-          <span class="mini-tag">Live Validator</span>
-        </div>
-      </div>
-    </section>
+        <label class="ps-check">
+          <input type="checkbox" id="chkNoSpec" checked>
+          <span>Don't allow spectators (Live Coach privacy)</span>
+        </label>
 
-    <!-- Right Column: Live Ladder Meta + Tools -->
-    <section class="right-stack">
-      <div class="ps-box">
-        <div class="ps-box-head">
-          <span style="display:flex;align-items:center;gap:6px"><span class="ps-item ball-premier"></span> Live Ladder Meta — <span id="metaTitle">[Gen 9] OU</span></span>
-          <span id="metaBattlesBadge" style="font-size:11px;color:#b8d4f8">Loading...</span>
-        </div>
-        <div class="ps-box-body">
-          <div class="stat-strip" id="statStrip">
-            <div class="stat-tile"><b>—</b><span>Battles</span></div>
-            <div class="stat-tile"><b>—</b><span>Usage Stats</span></div>
-            <div class="stat-tile"><b>—</b><span>Curated Pool</span></div>
-            <div class="stat-tile"><b>—</b><span>Sample Teams</span></div>
-          </div>
-
-          <div style="font-size:11px;font-weight:bold;color:#a9bcd6;text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px">Top Meta Threats</div>
-          <div class="threat-grid" id="threatGrid">
-            <div style="color:var(--ps-muted);font-size:12px">Loading ladder data...</div>
-          </div>
-        </div>
+        <a href="/arena" class="btn-battle" id="battleBtn">
+          <strong>Battle!</strong>
+          <span>Enter Animated PvP Arena</span>
+        </a>
       </div>
 
-      <div class="ps-box">
-        <div class="ps-box-head">
-          <span style="display:flex;align-items:center;gap:6px"><span class="ps-item ball-luxury"></span> Competitive Tools</span>
-        </div>
-        <div class="ps-box-body">
-          <div class="tool-grid">
-            <a href="/generator" class="tool-card">
-              <div class="tool-head"><span class="ps-item ball-master"></span> Team Generator</div>
-              <p>Build Stall, Offense, Hazard Stack, Balance, Volt-Turn, or Weather teams checked against top ladder threats.</p>
-            </a>
-            <a href="/team" class="tool-card">
-              <div class="tool-head"><span class="ps-item ball-great"></span> Teambuilder</div>
-              <p>Showdown-style sliders, EV/IV/Item/Nature/Move suggestions, live illegal-move checks & PokéPaste export.</p>
-            </a>
-            <a href="/battle" class="tool-card">
-              <div class="tool-head"><span class="ps-item ball-ultra"></span> Battle Assistant</div>
-              <p>Reads battle logs, tracks opponent patterns, auto-adapts to Elo (Default / High / Advanced) with a live timer.</p>
-            </a>
-          </div>
-        </div>
+      <!-- Primary Showdown Menu Stack -->
+      <div class="ps-panel ps-menu-group">
+        <a href="/team" class="ps-btn coral">Teambuilder</a>
+        <a href="/generator" class="ps-btn teal">AI Team Generator</a>
       </div>
 
-      <div class="ps-box">
-        <div class="ps-box-body pokeball-row">
-          <span style="display:flex;align-items:center;gap:6px">
-            <span class="ps-item ball-poke"></span>
-            <span class="ps-item ball-great"></span>
-            <span class="ps-item ball-ultra"></span>
-            <span class="ps-item ball-master"></span>
-            <span class="ps-item ball-beast"></span>
-          </span>
-          <span>Powered by Pokémon Showdown data, <b>@smogon/calc</b> & real ladder usage stats</span>
-        </div>
+      <!-- Secondary Tools Stack -->
+      <div class="ps-panel ps-menu-group">
+        <a href="/battle-assistant" class="ps-btn indigo">Battle Assistant</a>
+        <a href="/calculator" class="ps-btn bronze">Damage Calculator</a>
+        <a href="/analytics" class="ps-btn sky">Meta Stats & AI Coach</a>
+        <a href="/replay-analyzer" class="ps-btn steel">Replay Analyzer</a>
+        <a href="/compare" class="ps-btn steel">Compare Teams & Settings</a>
+        <a href="/account" class="ps-btn indigo">Discord Bot & Account Sync</a>
       </div>
-    </section>
+    </div>
+
+    <!-- Bottom-Right Compact Meta Ticker & Wallpaper Theme Switcher -->
+    <div class="meta-pill-card">
+      <div class="meta-pill-head">
+        <span id="metaTitle">Gen 9 OU Top Threats</span>
+        <span id="metaBattles"></span>
+      </div>
+      <div class="meta-row" id="metaThreats">
+        <span style="font-size:11px;color:#cbd5e1">Loading live ladder data...</span>
+      </div>
+      <div class="bg-switcher">
+        <span>Wallpaper:</span>
+        <button type="button" class="active" data-bg="arceus-mewtwo" onclick="setHeroBG('arceus-mewtwo', this)">Arceus &amp; Mewtwo</button>
+        <button type="button" data-bg="mewtwo-rayquaza" onclick="setHeroBG('mewtwo-rayquaza', this)">Mewtwo &amp; Rayquaza</button>
+        <button type="button" data-bg="arceus-rayquaza" onclick="setHeroBG('arceus-rayquaza', this)">Arceus &amp; Rayquaza</button>
+      </div>
+    </div>
   </div>
 </main>
 
-<footer>
-  <span class="ps-item ball-poke"></span>
-  <span>PokémonPilot — Gen 9 OU & National Dex OU (more formats coming later)</span>
-</footer>
-
 <script>
 let spriteMap = {};
-const homeFormat = document.getElementById("homeFormat");
 
-function getSprite(name) {
-  const low = String(name || "").toLowerCase().trim();
-  if (spriteMap[low]) return spriteMap[low];
-  const norm = low.replace(/[^a-z0-9]/g, "");
-  return spriteMap[norm] || norm;
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function slugOf(name){
+  const l = String(name || "").toLowerCase().trim();
+  return spriteMap[l] || spriteMap[l.replace(/[^a-z0-9]/g, "")] || l.replace(/[^a-z0-9]/g, "");
+}
+function spriteURL(slug){
+  return slug ? `https://play.pokemonshowdown.com/sprites/gen5/${encodeURIComponent(slug)}.png` : "";
 }
 
-async function loadMeta() {
-  const fmt = homeFormat.value;
-  document.getElementById("metaTitle").textContent = fmt === "gen9nationaldex" ? "[Gen 9] National Dex OU" : "[Gen 9] OU";
+function setHeroBG(id, btn){
+  const layer = document.getElementById("heroArt");
+  const configs = {
+    "arceus-mewtwo": [
+      {cls:"art-accent", src:"/static/art/rayquaza.png", alt:"Rayquaza"},
+      {cls:"art-primary", src:"/static/art/arceus.png", alt:"Arceus"},
+      {cls:"art-secondary", src:"/static/art/mewtwo.png", alt:"Mewtwo"}
+    ],
+    "mewtwo-rayquaza": [
+      {cls:"art-accent", src:"/static/art/arceus.png", alt:"Arceus"},
+      {cls:"art-primary", src:"/static/art/rayquaza.png", alt:"Rayquaza"},
+      {cls:"art-secondary", src:"/static/art/mewtwo.png", alt:"Mewtwo"}
+    ],
+    "arceus-rayquaza": [
+      {cls:"art-accent", src:"/static/art/mewtwo.png", alt:"Mewtwo"},
+      {cls:"art-primary", src:"/static/art/arceus.png", alt:"Arceus"},
+      {cls:"art-secondary", src:"/static/art/rayquaza.png", alt:"Rayquaza"}
+    ]
+  };
+  const items = configs[id] || configs["arceus-mewtwo"];
+  layer.innerHTML = items.map(it => `<img class="art-poke ${it.cls}" src="${it.src}" alt="${it.alt}">`).join("");
+  document.querySelectorAll(".bg-switcher button").forEach(b => b.classList.toggle("active", b === btn));
+  try { localStorage.setItem("pokemonpilot-hero-bg", id); } catch {}
+}
+
+function renderSavedTeamPreview(){
+  const titleEl = document.getElementById("teamTitle");
+  const slotsEl = document.getElementById("teamSlots");
   try {
-    const res = await fetch(`/api/generator/meta/${encodeURIComponent(fmt)}`);
-    const data = await res.json();
-    document.getElementById("metaBattlesBadge").textContent = `${Number(data.battles || 0).toLocaleString()} battles`;
-    document.getElementById("statStrip").innerHTML = `
-      <div class="stat-tile"><b>${Math.round((data.battles||0)/1000)}K+</b><span>Battles</span></div>
-      <div class="stat-tile"><b>${data.stats_species_count || 0}</b><span>Usage Stats</span></div>
-      <div class="stat-tile"><b>${data.pool_count || 0}</b><span>Curated Pool</span></div>
-      <div class="stat-tile"><b>${data.sample_teams_count || 0}</b><span>Sample Teams</span></div>
-    `;
-    document.getElementById("threatGrid").innerHTML = (data.top_threats || []).slice(0, 6).map(t => {
-      const slug = getSprite(t.name);
-      return `
-        <div class="threat-card">
-          <img src="https://play.pokemonshowdown.com/sprites/gen5/${encodeURIComponent(slug)}.png" alt="${t.name}" onerror="this.style.visibility='hidden'">
-          <div style="min-width:0">
-            <div class="threat-name">${t.name}</div>
-            <div class="threat-usage">${t.usage.toFixed(1)}%</div>
-          </div>
-        </div>
-      `;
+    const raw = localStorage.getItem("pokemonpilot-team");
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    const mons = (Array.isArray(saved.team) ? saved.team : []).filter(p => {
+      const nm = String(p?.name || p?.species || "").trim();
+      return nm && !nm.includes("://");
+    }).slice(0, 6);
+    if (!mons.length) return;
+    titleEl.textContent = `Your Active Team (${mons.length}/6) — Click to Edit`;
+    slotsEl.innerHTML = Array.from({length: 6}, (_, i) => {
+      const p = mons[i];
+      if (!p) return `<span class="t-slot">?</span>`;
+      const sl = p.sprite || slugOf(p.name || p.species);
+      return `<span class="t-slot" title="${esc(p.name || p.species)}"><img src="${spriteURL(sl)}" alt="" onerror="this.style.display='none'"></span>`;
     }).join("");
+  } catch {}
+}
+
+async function loadMeta(){
+  const fmt = document.getElementById("homeFormat").value;
+  document.getElementById("metaTitle").textContent = fmt === "gen9nationaldex" ? "NatDex OU Top Threats" : "Gen 9 OU Top Threats";
+  try {
+    const d = await (await fetch(`/api/generator/meta/${encodeURIComponent(fmt)}`)).json();
+    document.getElementById("metaBattles").textContent = d.battles ? `${Number(d.battles).toLocaleString()} battles` : "";
+    const top = (d.top_threats || []).slice(0, 6);
+    document.getElementById("metaThreats").innerHTML = top.map(t =>
+      `<span class="meta-mon"><img src="${spriteURL(slugOf(t.name))}" alt="" onerror="this.style.display='none'">${esc(t.name)} <small style="color:#93c5fd">${Number(t.usage||0).toFixed(0)}%</small></span>`
+    ).join("");
   } catch {
-    document.getElementById("metaBattlesBadge").textContent = "Offline";
+    document.getElementById("metaThreats").innerHTML = `<span style="font-size:11px;color:#94a3b8">Local data ready.</span>`;
   }
 }
 
-homeFormat.addEventListener("change", loadMeta);
+function onFormatChange(){
+  const fmt = document.getElementById("homeFormat").value;
+  try { localStorage.setItem("pokemonpilot-default-format", fmt); } catch {}
+  if (window.PPFormats) window.PPFormats.setActiveFormat(fmt, false);
+  loadMeta();
+}
+
+window.addEventListener("pp:formats-ready", () => {
+  const sel = document.getElementById("homeFormat");
+  if (window.PPFormats && sel) {
+    window.PPFormats.populateFormatSelect(sel, { selectedId: window.PPFormats.getActiveFormatId() });
+    loadMeta();
+  }
+});
+window.addEventListener("pp:format-change", e => {
+  const sel = document.getElementById("homeFormat");
+  if (sel && e.detail?.id && [...sel.options].some(o => o.value === e.detail.id)) {
+    sel.value = e.detail.id;
+    loadMeta();
+  }
+});
 
 (async () => {
   try { spriteMap = await (await fetch("/api/sprite-map")).json(); } catch {}
-  await loadMeta();
+  try {
+    const savedBg = localStorage.getItem("pokemonpilot-hero-bg");
+    if (savedBg) {
+      const btn = document.querySelector(`.bg-switcher button[data-bg="${savedBg}"]`);
+      if (btn) setHeroBG(savedBg, btn);
+    }
+  } catch {}
+  renderSavedTeamPreview();
+  loadMeta();
 })();
 </script>
 </body>

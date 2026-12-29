@@ -3,13 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PokémonPilot — Battle History & Stats</title>
-<link rel="icon" type="image/jpeg" href="/static/sirfetchd-logo-3d.jpg">
+<title>PokémonPilot — Replay Analyzer</title>
+<link rel="icon" type="image/png" href="/static/art/captain-pikachu-art.png">
 <link rel="stylesheet" href="/static/theme.css">
 <script src="/static/theme.js"></script>
+<script src="/static/library.js"></script>
 <style>
-:root{--ps-bg:#22262e;--ps-surface:#2c313c;--ps-panel:#252a33;--ps-border:#454f61;--ps-text:#e9eef5;--ps-muted:#9eacc2;--good:#42c88a;--warn:#f0b84e;--bad:#eb6c78}
+:root{--ps-bg:#22262e;--ps-surface:#2c313c;--ps-panel:#252a33;--ps-border:#454f61;--ps-text:#e9eef5;--ps-muted:#9eacc2;--good:#42c88a;--warn:#f0b84e;--bad:#eb6c78;--accent:#5f82b0}
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 html,body{margin:0;background:var(--ps-bg);color:var(--ps-text);font-family:Verdana,Arial,sans-serif;font-size:12.5px}
 header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 16px;background:linear-gradient(180deg,#3d4f69,#2e3b4f);border-bottom:2px solid #5f82b0}
 .brand{display:flex;align-items:center;gap:10px}
@@ -17,163 +19,715 @@ header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-
 .logo img{width:100%;height:100%;object-fit:cover;display:block}
 .brand h1{margin:0;font-size:16px;color:#fff}.brand small{color:#c9d7eb;font-size:11px}
 nav{display:flex;gap:4px;flex-wrap:wrap}
-nav a{color:#e0e8f5;text-decoration:none;background:#263242;border:1px solid #4c6485;border-radius:4px;padding:5px 9px;font-size:11.5px;font-weight:bold}
+nav a{color:#e0e8f5;text-decoration:none;background:#263242;border:1px solid #4c6485;border-radius:4px;padding:5px 8px;font-size:11.5px;font-weight:bold}
 nav a.active{background:#5f82b0;border-color:#91b3e0;color:#fff}
-.wrap{max-width:1240px;margin:0 auto;padding:14px 16px 50px}
-.box{background:var(--ps-surface);border:1px solid var(--ps-border);border-radius:6px;padding:14px;margin-bottom:14px}
-.title{font-size:11.5px;font-weight:bold;text-transform:uppercase;letter-spacing:.5px;color:#9cc0f2;margin:0 0 10px}
+.wrap{max-width:1360px;margin:0 auto;padding:14px 16px 60px}
+.box{background:var(--ps-surface);border:1px solid var(--ps-border);border-radius:7px;padding:14px;margin-bottom:14px}
+.title{font-size:11.5px;font-weight:bold;text-transform:uppercase;letter-spacing:.5px;color:#9cc0f2;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+input,select,textarea,button{font-family:inherit;font-size:12px;color:var(--ps-text);background:#1d2128;border:1px solid #505b70;border-radius:4px;padding:7px 9px}
+button{cursor:pointer;font-weight:bold;background:#374050;border-color:#58657c}
+button.primary{background:linear-gradient(180deg,#5982bd,#41669c);border-color:#7ba4de;color:#fff}
+button.danger{background:#5b2930;border-color:#9f4854;color:#ffd0d6}
+button:disabled{opacity:.5;cursor:not-allowed}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
-.kpi{background:var(--ps-panel);border:1px solid #3f4a5e;border-radius:5px;padding:12px;text-align:center}
-.kpi b{display:block;font-size:24px;color:#fff}.kpi span{font-size:11px;color:var(--ps-muted)}
-table{width:100%;border-collapse:collapse;font-size:12px}
-th,td{padding:7px 8px;border-bottom:1px solid #364052;text-align:left}
-th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
+.kpi{background:var(--ps-panel);border:1px solid #3f4a5e;border-radius:6px;padding:11px;text-align:center}
+.kpi b{display:block;font-size:22px;color:#fff}.kpi span{font-size:10.5px;color:var(--ps-muted)}
+.import-grid{display:grid;grid-template-columns:1.3fr .8fr .7fr auto;gap:8px;margin-bottom:8px}
+.ri-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;border-bottom:1px solid var(--ps-border);padding-bottom:8px}
+.ri-tab{padding:6px 10px;border-radius:5px;background:#263242;border:1px solid #445773;color:#d6e4f7;font-size:11.5px;cursor:pointer}
+.ri-tab.active{background:#2563eb;border-color:#60a5fa;color:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{background:var(--ps-panel);border:1px solid #3e4a5e;border-radius:6px;padding:11px}
+.badge{display:inline-block;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:800;text-transform:uppercase;margin:1px 2px 1px 0}
+.b-conf,.win,.excellent{background:#163d2c;color:#8ef0be;border:1px solid #2ea06c}
+.b-inf,.reasonable{background:#1d3557;color:#a5c8ff;border:1px solid #4b79b8}
+.b-est,.suboptimal,.warn{background:#473715;color:#ffd984;border:1px solid #a87b22}
+.b-unk,.loss,.mistake{background:#472026;color:#ffadb9;border:1px solid #9f3e4c}
+.tie,.b-na{background:#2c3442;color:#c9d7eb;border:1px solid #526075}
+.chip{display:inline-block;padding:2px 7px;border-radius:999px;background:#1e293b;border:1px solid #475569;color:#dbeafe;font-size:10.5px;margin:2px}
+.mon-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.mon-head img{width:46px;height:40px;object-fit:contain;image-rendering:pixelated;background:#161b24;border-radius:5px;border:1px solid #38465d}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th,td{padding:6px 8px;border-bottom:1px solid #364052;text-align:left;vertical-align:top}
+th{background:#303d52;color:#dce8fa;font-size:10px;text-transform:uppercase}
 tr.click{cursor:pointer}tr.click:hover{background:#324056}
-.chip{display:inline-block;padding:3px 8px;border-radius:999px;background:#3a1d24;border:1px solid #8f3a47;color:#ffadb9;font-size:11px;margin:2px}
-.badge{padding:2px 7px;border-radius:3px;font-size:10.5px;font-weight:bold;text-transform:uppercase}
-.win{background:#1a3a2d;color:#8ef0be}.loss{background:#422126;color:#ffadb9}.tie{background:#2c3442;color:#c9d7eb}
-@media(max-width:720px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}
+.edit-grid label{display:block;font-size:9.5px;color:var(--ps-muted);margin-bottom:2px}
+.edit-grid input,.edit-grid select{width:100%;padding:4px 6px;font-size:11px}
+.sev-bar{height:8px;background:#151921;border-radius:99px;overflow:hidden;margin-top:4px}
+.sev-fill{height:100%;background:linear-gradient(90deg,#f59e0b,#ef4444)}
+pre.paste{background:#12161d;border:1px solid #3d485c;border-radius:5px;padding:9px;font-family:Consolas,monospace;font-size:11px;white-space:pre-wrap;max-height:220px;overflow-y:auto;margin:6px 0}
+.err{color:#ffadb9;background:#3a1d24;border:1px solid #8f3a47;padding:8px 10px;border-radius:5px;margin-top:8px;display:none}
+.ok{color:#8ef0be;background:#1a3a2d;border:1px solid #2e8b60;padding:8px 10px;border-radius:5px;margin-top:8px;display:none}
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+@media(max-width:860px){
+  .import-grid,.grid2,.grid3{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ri-tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .ri-tab{flex-shrink:0}
+}
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
-    <div class="logo"><img src="/static/sirfetchd-logo-3d.jpg" alt="PokémonPilot"></div>
-    <div><h1>PokémonPilot</h1><small>Battle History & Training Analytics</small></div>
+    <div class="logo"><img src="/static/art/captain-pikachu-art.png" alt="PokémonPilot"></div>
+    <div><h1>PokémonPilot</h1><small>Replay Analyzer & Battle Intelligence</small></div>
   </div>
   <nav>
     <a href="/">Home</a>
     <a href="/generator">Generator</a>
     <a href="/team">Team</a>
     <a href="/calculator">Calc</a>
-    <a href="/evolution">Evolve</a>
     <a href="/arena">Arena</a>
-    <a href="/history" class="active">History</a>
+    <a href="/battle-assistant">Battle Assistant</a>
+    <a href="/replay-analyzer" class="active">Replay Analyzer</a>
     <a href="/analytics">Stats</a>
-    <a href="/battle">Live</a>
     <a href="/settings">⚙</a>
   </nav>
 </header>
 
 <main class="wrap">
+  <!-- Replay Import Panel -->
+  <section class="box">
+    <div class="title">
+      <span>Replay Analyzer — URL, Replay ID, File Upload, or Battle Log</span>
+      <span style="font-size:10.5px;color:var(--ps-muted);font-weight:normal;text-transform:none">Singles · Doubles · VGC · NatDex · Past Gens</span>
+    </div>
+    <div class="import-grid">
+      <input id="replayUrl" placeholder="Showdown Replay URL or Replay ID (e.g. gen9ou-2154321098)">
+      <input id="replayPlayer" placeholder="Your username (auto-detects side)">
+      <select id="replaySide"><option value="p1">Default Side: p1</option><option value="p2">Default Side: p2</option></select>
+      <label style="display:flex;align-items:center;gap:5px;font-size:11.5px;cursor:pointer;padding:0 6px"><input type="checkbox" id="replayFileToggle" onchange="document.getElementById('fileWrap').hidden=!this.checked"> Upload .log/.txt</label>
+    </div>
+    <div id="fileWrap" hidden style="margin-bottom:8px">
+      <input type="file" id="replayFile" accept=".log,.txt">
+    </div>
+    <textarea id="replayLog" rows="4" placeholder="Or paste raw Pokémon Showdown replay log (|turn|, |move|, |switch|, |win|...) here" style="width:100%;font-family:Consolas,monospace;font-size:11px"></textarea>
+    <div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button type="button" class="primary" id="analyzeBtn" onclick="runIntelligence()">🔍 Analyze Replay</button>
+      <label style="font-size:11.5px;cursor:pointer"><input type="checkbox" id="runCalcCb" checked> Verify KOs with @smogon/calc</label>
+      <label style="font-size:11.5px;cursor:pointer"><input type="checkbox" id="replaySave" checked> Save to Replay Archive</label>
+      <span id="replayMsg" style="font-size:11.5px;color:#ffd08a"></span>
+    </div>
+    <div id="errBox" class="err"></div>
+    <div id="okBox" class="ok"></div>
+  </section>
+
   <div class="kpis" id="kpiRow"></div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+
+  <!-- 9-Tab Replay Intelligence Dashboard -->
+  <section class="box" id="intelPanel" hidden>
+    <div class="title">
+      <span id="intelTitle">Replay Intelligence Report</span>
+      <span id="intelBadges"></span>
+    </div>
+    <div class="ri-tabs" id="riTabs">
+      <button class="ri-tab active" data-t="overview" onclick="switchTab('overview')">1. Overview</button>
+      <button class="ri-tab" data-t="turns" onclick="switchTab('turns')">2. Turn-by-Turn</button>
+      <button class="ri-tab" data-t="outcome" onclick="switchTab('outcome')">3. Why You Won/Lost</button>
+      <button class="ri-tab" data-t="opponent" onclick="switchTab('opponent')">4. Opponent Team</button>
+      <button class="ri-tab" data-t="myteam" onclick="switchTab('myteam')">5. My Team Analysis</button>
+      <button class="ri-tab" data-t="improve" onclick="switchTab('improve')">6. Improve My Team</button>
+      <button class="ri-tab" data-t="threats" onclick="switchTab('threats')">7. Threat Analysis</button>
+      <button class="ri-tab" data-t="counter" onclick="switchTab('counter')">8. Counter Team</button>
+      <button class="ri-tab" data-t="export" onclick="switchTab('export')">9. Export & Save</button>
+    </div>
+
+    <div id="tab_overview"></div>
+    <div id="tab_turns" hidden></div>
+    <div id="tab_outcome" hidden></div>
+    <div id="tab_opponent" hidden></div>
+    <div id="tab_myteam" hidden></div>
+    <div id="tab_improve" hidden></div>
+    <div id="tab_threats" hidden></div>
+    <div id="tab_counter" hidden></div>
+    <div id="tab_export" hidden></div>
+  </section>
+
+  <!-- Training Performance & Recurring Mistakes -->
+  <div class="grid2">
     <section class="box">
       <div class="title">Performance by Bot Difficulty</div>
-      <table>
-        <thead><tr><th>Difficulty</th><th>Battles</th><th>Record</th><th>Win Rate</th><th>Avg Score</th></tr></thead>
-        <tbody id="diffBody"></tbody>
-      </table>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Difficulty</th><th>Battles</th><th>Record</th><th>Win Rate</th><th>Avg Score</th></tr></thead>
+          <tbody id="diffBody"></tbody>
+        </table>
+      </div>
     </section>
     <section class="box">
       <div class="title">Recurring Mistakes</div>
-      <div id="mistakesBox" style="color:var(--ps-muted)">No recorded mistakes yet. Play a match in the <a href="/arena" style="color:#7cc4ff">PvP Arena</a>!</div>
+      <div id="mistakesBox" style="color:var(--ps-muted)">No recorded mistakes yet. Play a match in the <a href="/arena" style="color:#7cc4ff">PvP Arena</a> or analyze a replay!</div>
     </section>
   </div>
 
+  <!-- Saved Replay History Database -->
   <section class="box">
-    <div class="title"><span>Replay Analyzer — Paste Showdown Replay URL or Raw Log</span></div>
-    <div style="display:grid;grid-template-columns:1fr 180px 160px;gap:8px;margin-bottom:8px">
-      <input id="replayUrl" placeholder="https://replay.pokemonshowdown.com/gen9ou-..." style="padding:7px 9px;background:#1d2128;color:#e9eef5;border:1px solid #505b70;border-radius:4px">
-      <input id="replayPlayer" placeholder="Your username (opt.)" style="padding:7px 9px;background:#1d2128;color:#e9eef5;border:1px solid #505b70;border-radius:4px">
-      <select id="replaySide" style="padding:7px 9px;background:#1d2128;color:#e9eef5;border:1px solid #505b70;border-radius:4px"><option value="p1">Side: p1</option><option value="p2">Side: p2</option></select>
+    <div class="title">
+      <span>Saved Replay Archive</span>
+      <div class="filter-bar">
+        <input id="histSearch" placeholder="Search opponent / ID..." style="width:165px;padding:4px 8px" oninput="loadHistory()">
+        <select id="histFormatFilter" onchange="loadHistory()" style="padding:4px 7px"><option value="">All Formats</option></select>
+        <select id="histResultFilter" onchange="loadHistory()" style="padding:4px 7px">
+          <option value="">All Results</option>
+          <option value="win">Win</option>
+          <option value="loss">Loss</option>
+          <option value="tie">Tie</option>
+          <option value="incomplete">Incomplete</option>
+        </select>
+        <select id="histSort" onchange="loadHistory()" style="padding:4px 7px">
+          <option value="newest">Newest</option>
+          <option value="oldest">Oldest</option>
+          <option value="score_desc">Highest Score</option>
+          <option value="score_asc">Lowest Score</option>
+        </select>
+        <button type="button" onclick="compareSelectedBattles()" id="cmpBtn" disabled>⚖ Compare (0/2)</button>
+      </div>
     </div>
-    <textarea id="replayLog" rows="5" placeholder="Or paste raw Showdown replay log (|turn|, |move|, |switch|, |win|...) here" style="width:100%;font-family:Consolas,monospace;font-size:11.5px;background:#1d2128;color:#e9eef5;border:1px solid #505b70;border-radius:4px;padding:8px"></textarea>
-    <div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-      <button type="button" onclick="analyzeReplay()" style="background:#4e78b5;color:#fff;border:1px solid #7ba4de;border-radius:4px;padding:7px 14px;font-weight:bold;cursor:pointer">Analyze Replay</button>
-      <label style="font-size:12px;cursor:pointer"><input type="checkbox" id="replaySave" checked> Save to Battle History</label>
-      <span id="replayMsg" style="font-size:12px;color:#ffd08a"></span>
-    </div>
-    <div id="replayResult" style="margin-top:12px;display:none"></div>
-  </section>
-
-  <section class="box">
-    <div class="title">Completed Battles (Click a row to view Coach Report)</div>
     <div style="overflow-x:auto">
       <table>
-        <thead><tr><th>ID</th><th>Format</th><th>Difficulty</th><th>Opponent</th><th>Result</th><th>Turns</th><th>Score</th><th>Mistakes</th></tr></thead>
+        <thead><tr><th>Cmp</th><th>ID</th><th>Source</th><th>Format</th><th>Opponent</th><th>Result</th><th>Turns</th><th>Score</th><th>Mistakes</th><th>Actions</th></tr></thead>
         <tbody id="battlesBody"></tbody>
       </table>
     </div>
   </section>
 
-  <section class="box" id="detailBox" style="display:none"></section>
+  <section class="box" id="cmpBox" hidden></section>
 </main>
 
 <script>
+let intel = null;
+let editableOpp = [];
+let myTeamData = null;
+let improvedData = null;
+let threatsData = null;
+let counterData = null;
+let selectedCompare = new Set();
+let allBattlesCache = [];
+
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-async function openDetail(id) {
-  const d = await (await fetch(`/api/history/battle/${id}`)).json();
-  const c = d.coaching || {};
-  const box = document.getElementById("detailBox");
-  box.style.display = "block";
-  box.innerHTML = `
-    <div class="title">Coach Report — Battle #${d.id} (${esc(d.format)} vs ${esc(d.bot_level||"bot")})</div>
-    <ul style="color:#d6e2f5;padding-left:18px">${(c.recommendations||[]).map(r=>`<li>${esc(r)}</li>`).join("")}</ul>
-    <table><thead><tr><th>Turn</th><th>Played</th><th>Better</th><th>Verdict</th><th>Why</th></tr></thead>
-    <tbody>${(c.turns||[]).map(t=>`<tr><td>${t.turn}</td><td>${esc(t.actual_action)}</td><td>${esc(t.better_alternative)}</td><td>${esc(t.verdict)}</td><td>${esc(t.why)}</td></tr>`).join("")}</tbody></table>
-  `;
-  box.scrollIntoView({behavior:"smooth"});
+function spriteSlug(n){return String(n||"").toLowerCase().replace(/[^a-z0-9-]/g,"")}
+function showErr(m){const e=document.getElementById("errBox");e.style.display=m?"block":"none";e.textContent=m||"";}
+function showOk(m){const e=document.getElementById("okBox");e.style.display=m?"block":"none";e.textContent=m||"";if(m)setTimeout(()=>e.style.display="none",3500);}
+function confBadge(c){
+  const u=String(c||"UNKNOWN").toUpperCase();
+  const cls=u==="CONFIRMED"?"b-conf":u==="INFERRED"?"b-inf":(u==="ESTIMATED"||u==="PARTIAL")?"b-est":u==="N/A"?"b-na":"b-unk";
+  return `<span class="badge ${cls}">${esc(u)}</span>`;
+}
+function copyText(txt, label="Copied!"){
+  navigator.clipboard.writeText(String(txt||"")).then(()=>showOk(label)).catch(()=>showErr("Could not copy to clipboard."));
+}
+function downloadTxt(filename, text){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([String(text||"")],{type:"text/plain;charset=utf-8"}));
+  a.download=filename; a.click();
+}
+function switchTab(t){
+  document.querySelectorAll(".ri-tab").forEach(b=>b.classList.toggle("active",b.dataset.t===t));
+  ["overview","turns","outcome","opponent","myteam","improve","threats","counter","export"].forEach(id=>{
+    document.getElementById("tab_"+id).hidden = id!==t;
+  });
+  if(t==="myteam" && !myTeamData && intel) runMyTeamAnalysis();
+  if(t==="threats" && !threatsData && intel) runThreatAnalysis();
+  if(t==="export" && intel) renderExportTab();
 }
 
-async function analyzeReplay() {
-  const msg = document.getElementById("replayMsg");
-  const out = document.getElementById("replayResult");
-  msg.textContent = "Analyzing replay...";
-  try {
-    const res = await fetch("/api/replay/analyze", {
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({
-        url: document.getElementById("replayUrl").value,
-        log: document.getElementById("replayLog").value,
-        player_name: document.getElementById("replayPlayer").value,
-        player_side: document.getElementById("replaySide").value,
-        save_to_history: document.getElementById("replaySave").checked,
-      })
-    });
-    const d = await res.json();
-    if (!res.ok) throw new Error(d.error || "Replay analysis failed");
-    const c = d.coaching || {};
+async function runIntelligence(){
+  showErr(""); showOk("");
+  const btn=document.getElementById("analyzeBtn");
+  const msg=document.getElementById("replayMsg");
+  btn.disabled=true; btn.textContent="Analyzing...";
+  try{
+    let res;
+    const useFile=document.getElementById("replayFileToggle").checked && document.getElementById("replayFile").files[0];
+    if(useFile){
+      const fd=new FormData();
+      fd.append("file", document.getElementById("replayFile").files[0]);
+      fd.append("player_name", document.getElementById("replayPlayer").value.trim());
+      fd.append("player_side", document.getElementById("replaySide").value);
+      fd.append("run_calc", document.getElementById("runCalcCb").checked?"1":"0");
+      fd.append("save_to_history", document.getElementById("replaySave").checked?"1":"0");
+      res=await fetch("/api/replay/intelligence",{method:"POST",body:fd});
+    } else {
+      res=await fetch("/api/replay/intelligence",{
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          url: document.getElementById("replayUrl").value.trim(),
+          log: document.getElementById("replayLog").value,
+          player_name: document.getElementById("replayPlayer").value.trim(),
+          player_side: document.getElementById("replaySide").value,
+          run_calc: document.getElementById("runCalcCb").checked,
+          save_to_history: document.getElementById("replaySave").checked,
+        })
+      });
+    }
+    const d=await res.json();
+    if(!res.ok) throw new Error(d.error||"Replay analysis failed.");
+    applyIntel(d);
     msg.textContent = d.battle_id ? `Saved as Battle #${d.battle_id}!` : "Analysis complete!";
-    out.style.display = "block";
-    out.innerHTML = `
-      <div style="font-weight:bold;margin-bottom:6px">${esc(d.player_name)} vs ${esc(d.opponent_name)} · ${esc(d.result.toUpperCase())} (${d.turns} turns) · Coach Score: <span style="color:#42c88a">${c.performance_score}/100</span></div>
-      <ul style="color:#d6e2f5;padding-left:18px;margin:4px 0 8px">${(c.recommendations||[]).map(r=>`<li>${esc(r)}</li>`).join("")}</ul>
-      <table><thead><tr><th>Turn</th><th>Played</th><th>Better</th><th>Verdict</th><th>Why</th></tr></thead>
-      <tbody>${(c.turns||[]).slice(0,25).map(t=>`<tr><td>${t.turn}</td><td>${esc(t.actual_action)}</td><td>${esc(t.better_alternative)}</td><td>${esc(t.verdict)}</td><td>${esc(t.why)}</td></tr>`).join("")}</tbody></table>
-    `;
-  } catch (e) {
-    msg.textContent = e.message;
+    if(d.battle_id) loadHistory();
+  }catch(e){
+    showErr(e.message); msg.textContent="";
+  }finally{
+    btn.disabled=false; btn.textContent="🔍 Analyze Replay";
   }
 }
 
-(async () => {
-  const data = await (await fetch("/api/history/battles")).json();
-  const s = data.stats || {};
-  document.getElementById("kpiRow").innerHTML = `
+function applyIntel(d){
+  intel=d;
+  myTeamData=null; improvedData=null; threatsData=null; counterData=null;
+  editableOpp=JSON.parse(JSON.stringify((d.opponent_reconstruction?.pokemon)||[]));
+  document.getElementById("intelPanel").hidden=false;
+  const ov=d.overview||{};
+  document.getElementById("intelTitle").textContent=`${ov.player_name} vs ${ov.opponent_name} — ${ov.format_label}`;
+  document.getElementById("intelBadges").innerHTML=`
+    <span class="badge ${ov.result==='win'?'win':ov.result==='loss'?'loss':'tie'}">${esc(ov.result)}</span>
+    <span class="badge b-inf">${esc(ov.game_type)}${ov.is_vgc?' VGC':''}</span>
+    <span class="badge b-est">Score ${ov.performance_score}/100</span>
+  `;
+  renderOverview(); renderTurns(); renderOutcome(); renderOpponentTeam();
+  renderMyTeamShell(); renderImproveShell(); renderThreatsShell(); renderCounterShell(); renderExportTab();
+  switchTab("overview");
+  document.getElementById("intelPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function renderOverview(){
+  const ov=intel.overview, out=intel.outcome;
+  document.getElementById("tab_overview").innerHTML=`
+    <div class="kpis">
+      <div class="kpi"><b>${esc(ov.result.toUpperCase())}</b><span>Outcome (${ov.turns_count} turns)</span></div>
+      <div class="kpi"><b>${ov.performance_score}/100</b><span>Coach Score</span></div>
+      <div class="kpi"><b>${ov.calc_checks_performed||0}</b><span>@smogon/calc Checks</span></div>
+      <div class="kpi"><b>${esc(out.confidence)}</b><span>Analysis Confidence</span></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <b style="color:#9cc0f2">Confirmed Battle Facts</b>
+        <ul style="margin:6px 0 0;padding-left:18px">${(out.confirmed_facts||[]).map(f=>`<li>${esc(f)}</li>`).join("")}</ul>
+        ${ov.replay_url?`<div style="margin-top:8px"><a href="${esc(ov.replay_url)}" target="_blank" rel="noopener" style="color:#7cc4ff">Open Public Showdown Replay ↗</a></div>`:""}
+      </div>
+      <div class="card">
+        <b style="color:#9cc0f2">Teams Observed</b>
+        <div style="margin-top:6px"><b>Your Team:</b> ${(ov.player_team_species||[]).map(s=>`<span class="chip">${esc(s)}</span>`).join("")||"—"}</div>
+        <div style="margin-top:6px"><b>Opponent:</b> ${(ov.opponent_team_species||[]).map(s=>`<span class="chip">${esc(s)}</span>`).join("")||"—"}</div>
+        <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+          <button onclick="switchTab('outcome')">Why You Won/Lost</button>
+          <button onclick="switchTab('improve')">Improve My Team</button>
+          <button class="primary" onclick="switchTab('counter')">Build Counter Team</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderTurns(){
+  const turns=intel.turns||[], cMap={};
+  ((intel.coaching||{}).turns||[]).forEach(ct=>{cMap[ct.turn]=ct;});
+  const rows=turns.map(t=>{
+    const ct=cMap[t.turn]||{};
+    const pAct=(t.player_active||[]).map(a=>`${esc(a.species)} (${a.hp_pct}%)`).join(" + ")||"—";
+    const oAct=(t.opp_active||[]).map(a=>`${esc(a.species)} (${a.hp_pct}%)`).join(" + ")||"—";
+    const mvs=(t.moves||[]).map(m=>`<div><b>${esc(m.species)}</b>: ${esc(m.move)}${m.damage_pct?` <span style="color:#ffd08a">(-${m.damage_pct}%)</span>`:""}${m.flags?.length?` <small>[${esc(m.flags.join(","))}]</small>`:""}</div>`).join("");
+    const evs=[...(t.important_events||[]), ...(t.field_events||[])].map(e=>`<span class="chip">${esc(e)}</span>`).join("");
+    const calc=t.calc_verification?`<div style="font-size:10px;color:#8ef0be;margin-top:3px">Calc: ${t.calc_verification.checked_moves.map(c=>`${esc(c.move)} ${c.min_pct}-${c.max_pct}%`).join(" | ")}</div>`:"";
+    return `<tr>
+      <td><b>T${t.turn}</b></td>
+      <td>${pAct}<br><small style="color:var(--ps-muted)">vs ${oAct}</small></td>
+      <td>${mvs||esc(t.chosen_action)}</td>
+      <td>${evs||"—"}${calc}</td>
+      <td><span class="badge ${esc(ct.verdict||'reasonable')}">${esc(ct.verdict||'note')}</span><div style="font-size:10.5px;margin-top:2px">${esc(ct.why||"")}</div></td>
+    </tr>`;
+  }).join("");
+  document.getElementById("tab_turns").innerHTML=`<div style="overflow-x:auto"><table><thead><tr><th>Turn</th><th>Matchup</th><th>Actions & Damage</th><th>Events / Calc</th><th>Coach Verdict</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function renderOutcome(){
+  const o=intel.outcome||{};
+  document.getElementById("tab_outcome").innerHTML=`
+    <div class="card" style="margin-bottom:12px;border-left:4px solid ${o.result==='win'?'#22c55e':o.result==='loss'?'#ef4444':'#f59e0b'}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <b style="font-size:14px">Main Reason: ${esc(o.main_reason)}</b>
+        ${confBadge(o.confidence==='High'?'CONFIRMED':o.confidence==='Medium'?'INFERRED':'UNKNOWN')}
+      </div>
+      <div style="font-size:11px;color:var(--ps-muted);margin-top:5px">${esc(o.strategic_interpretations_note||"")}</div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <b style="color:#9cc0f2">Key Turning Points</b>
+        <ul style="padding-left:18px;margin:6px 0">${(o.turning_points||[]).map(tp=>`<li><b>Turn ${tp.turn}</b> (${esc(tp.matchup)}): ${esc(tp.summary)} <small style="color:var(--ps-muted)">[swing ${tp.swing_score>0?'+':''}${tp.swing_score}]</small></li>`).join("")||"<li>None recorded.</li>"}</ul>
+      </div>
+      <div class="card">
+        <b style="color:#9cc0f2">Key Decisions</b>
+        ${o.most_important_mistake?`<div style="margin-top:6px"><span class="badge mistake">Biggest Mistake</span> Turn ${o.most_important_mistake.turn}: ${esc(o.most_important_mistake.actual_action)} → Better: <b>${esc(o.most_important_mistake.better_alternative)}</b><br><small>${esc(o.most_important_mistake.why)}</small></div>`:""}
+        ${o.best_decision?`<div style="margin-top:6px"><span class="badge win">Best Decision</span> Turn ${o.best_decision.turn}: ${esc(o.best_decision.action)} — ${esc(o.best_decision.summary)}</div>`:""}
+        ${o.opponent_strongest_decision?`<div style="margin-top:6px"><span class="badge warn">Opponent Peak</span> Turn ${o.opponent_strongest_decision.turn}: ${esc(o.opponent_strongest_decision.summary)}</div>`:""}
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="card">
+        <b style="color:#9cc0f2">Matchup Weaknesses (Evidence-Based)</b>
+        <ul style="padding-left:18px;margin:6px 0">${(o.matchup_weaknesses||[]).map(w=>`<li><b>${esc(w.species)}</b>: ${esc(w.reason)}</li>`).join("")||"<li>No dominant single-Pokémon sweep observed.</li>"}</ul>
+      </div>
+      <div class="card">
+        <b style="color:#9cc0f2">Recommended Improvements</b>
+        <ul style="padding-left:18px;margin:6px 0">${(o.recommended_improvements||[]).map(r=>`<li>${esc(r)}</li>`).join("")}</ul>
+      </div>
+    </div>
+  `;
+}
+
+function renderOpponentTeam(){
+  const recon=intel.opponent_reconstruction||{};
+  const allowTera=Boolean(recon.allow_tera);
+  const cards=editableOpp.map((m,idx)=>`
+    <div class="card">
+      <div class="mon-head">
+        <img src="https://play.pokemonshowdown.com/sprites/gen5/${encodeURIComponent(spriteSlug(m.species))}.png" onerror="this.style.visibility='hidden'">
+        <div>
+          <b>${esc(m.species)}</b> <small>Lv ${m.level||100}</small> ${confBadge(m.level_confidence)}<br>
+          <small style="color:var(--ps-muted)">Roles: ${esc((m.observed_roles||[]).join(", "))} ${confBadge(m.roles_confidence)}</small>
+        </div>
+      </div>
+      <div style="font-size:10.5px;margin-bottom:4px">
+        Item: ${confBadge(m.item_confidence)} Ability: ${confBadge(m.ability_confidence)} Moves: ${confBadge(m.moves_confidence)} ${allowTera?`Tera: ${confBadge(m.tera_confidence)}`:""}
+      </div>
+      ${m.speed_range?`<div style="font-size:10.5px;color:#cbd5e1;margin-bottom:4px">Speed range ${confBadge("ESTIMATED")}: ${m.speed_range.min_possible}–${m.speed_range.max_possible} (Scarf max ${m.speed_range.max_with_scarf})</div>`:""}
+      <div class="edit-grid">
+        <div><label>Item</label><input value="${esc(m.revealed_item||'')}" placeholder="UNKNOWN" onchange="editableOpp[${idx}].revealed_item=this.value.trim()"></div>
+        <div><label>Ability</label><input value="${esc(m.revealed_ability||'')}" placeholder="UNKNOWN" onchange="editableOpp[${idx}].revealed_ability=this.value.trim()"></div>
+        <div><label>Nature</label><input value="${esc(m.estimated_nature||'')}" placeholder="UNKNOWN" onchange="editableOpp[${idx}].estimated_nature=this.value.trim()"></div>
+        ${allowTera?`<div><label>Tera Type</label><input value="${esc(m.revealed_tera||'')}" placeholder="UNKNOWN" onchange="editableOpp[${idx}].revealed_tera=this.value.trim()"></div>`:""}
+        <div style="grid-column:1/-1"><label>Moves (comma separated)</label><input value="${esc((m.revealed_moves||[]).join(', '))}" onchange="editableOpp[${idx}].revealed_moves=this.value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,4)"></div>
+      </div>
+      ${(m.possible_moves_from_meta||[]).length?`<div style="font-size:10px;color:#94a3b8;margin-top:4px">Meta hints (NOT confirmed): ${m.possible_moves_from_meta.slice(0,4).map(x=>esc(x.name)).join(", ")}</div>`:""}
+    </div>
+  `).join("");
+  document.getElementById("tab_opponent").innerHTML=`
+    <div style="font-size:11px;color:#ffd08a;margin-bottom:8px">${esc(recon.honesty_note||"")}</div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px">
+      <input id="addOppSp" placeholder="Add missing Pokémon..." style="width:190px">
+      <button onclick="addOppMon()">+ Add Slot</button>
+      <button onclick="exportAndValidateOpp()">Validate & Export Paste</button>
+      <button onclick="saveTeamToLib('Opponent Reconstruction', editableOpp)">📚 Save to Library</button>
+      <button onclick="openInCalc(editableOpp[0])">🧮 Open Lead in Calc</button>
+      <button class="primary" onclick="switchTab('counter');runCounterTeams()">🛡 Counter This Team</button>
+    </div>
+    <div class="grid2">${cards||'<div class="card">No opponent Pokémon detected.</div>'}</div>
+    <div id="oppExportOut" style="margin-top:10px"></div>
+  `;
+}
+
+function addOppMon(){
+  const sp=document.getElementById("addOppSp").value.trim();
+  if(!sp || editableOpp.length>=6) return;
+  editableOpp.push({species:sp,level:100,level_confidence:"ESTIMATED",revealed_moves:[],item_confidence:"UNKNOWN",ability_confidence:"UNKNOWN",tera_confidence:intel.opponent_reconstruction?.allow_tera?"UNKNOWN":"N/A",roles_confidence:"UNKNOWN",observed_roles:["Manually added"]});
+  renderOpponentTeam();
+}
+async function exportAndValidateOpp(){
+  const res=await fetch("/api/replay/reconstruct/export",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({format:intel.overview.format,team:editableOpp})});
+  const d=await res.json();
+  if(!res.ok){showErr(d.error);return;}
+  const v=d.validation;
+  const vHtml=v?(v.valid?`<span class="badge win">Legal in ${esc(d.format)}</span>`:`<span class="badge loss">Issues: ${esc((v.errors||[]).slice(0,3).join(" · "))}</span>`):"";
+  document.getElementById("oppExportOut").innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Reconstructed Showdown Paste</b> ${vHtml}</div><pre class="paste">${esc(d.showdown_paste)}</pre><button onclick="copyText(${JSON.stringify(d.showdown_paste)})">Copy Paste</button></div>`;
+}
+function openInCalc(mon){
+  if(!mon) return;
+  localStorage.setItem("pokemonpilot-calc-preload", JSON.stringify({name:mon.species,level:mon.level||100,item:mon.revealed_item||mon.item||"",ability:mon.revealed_ability||mon.ability||"",nature:mon.estimated_nature||mon.nature||"Serious",tera:mon.revealed_tera||mon.tera||"",moves:mon.revealed_moves||mon.moves||[]}));
+  window.location.href="/calculator";
+}
+
+function renderMyTeamShell(){
+  document.getElementById("tab_myteam").innerHTML=`
+    <div style="margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <button class="primary" onclick="runMyTeamAnalysis()">Analyze Recovered Team</button>
+      <small style="color:var(--ps-muted)">Or paste your full 6-Pokémon team for complete EV/item/move scoring:</small>
+    </div>
+    <textarea id="myTeamPaste" rows="4" style="width:100%;font-family:Consolas,monospace;font-size:11px" placeholder="Optional: paste full 6-Pokémon Showdown team..."></textarea>
+    <div id="myTeamOut" style="margin-top:10px"></div>
+  `;
+}
+async function runMyTeamAnalysis(){
+  const paste=(document.getElementById("myTeamPaste")?.value||"").trim();
+  const payload=paste?{format:intel.overview.format,paste}:{format:intel.overview.format,team:(intel.overview.player_team_species||[]).map(s=>({species:s,moves:Object.keys((intel.roster.player[s]||{}).revealed_moves||{})}))};
+  const res=await fetch("/api/replay/my-team/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  const d=await res.json();
+  if(!res.ok){showErr(d.error);return;}
+  myTeamData=d;
+  const sc=d.scores||{};
+  document.getElementById("myTeamOut").innerHTML=`
+    <div class="kpis">
+      <div class="kpi"><b>${sc.combined?.score ?? 0}</b><span>Combined Score</span></div>
+      <div class="kpi"><b>${sc.defensive?.score ?? 0}</b><span>Defense</span></div>
+      <div class="kpi"><b>${sc.offensive?.score ?? 0}</b><span>Offense</span></div>
+      <div class="kpi"><b>${sc.speed ?? 0}</b><span>Speed</span></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><b>Capabilities</b>
+        <div style="margin-top:6px">Hazards: ${(d.capabilities.hazards||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join("")||"None"}</div>
+        <div>Removal: ${(d.capabilities.hazard_removal||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join("")||"None"}</div>
+        <div>Priority: ${(d.capabilities.priority||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join("")||"None"}</div>
+        <div>Setup: ${(d.capabilities.setup||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join("")||"None"}</div>
+        <div>Recovery: ${(d.capabilities.recovery||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join("")||"None"}</div>
+      </div>
+      <div class="card"><b>Weaknesses & Legality</b>
+        <div style="margin-top:6px">Uncovered Defense: ${(d.uncovered_defensive||[]).map(x=>`<span class="badge loss">${esc(x)}</span>`).join("")||'<span class="badge win">None</span>'}</div>
+        <div style="margin-top:6px">Uncovered Offense: ${(d.uncovered_offensive||[]).map(x=>`<span class="badge warn">${esc(x)}</span>`).join("")||'<span class="badge win">None</span>'}</div>
+        <div style="margin-top:8px">Validation: ${d.validation?.valid?'<span class="badge win">Legal</span>':`<span class="badge warn">${esc((d.validation?.errors||["Incomplete team"])[0])}</span>`}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderImproveShell(){
+  document.getElementById("tab_improve").innerHTML=`
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+      <select id="impMode">
+        <option value="minimal">Mode A: Minimal Changes (Keep all 6 Pokémon)</option>
+        <option value="balanced">Mode B: Balanced Improvement (1–2 swaps)</option>
+        <option value="rebuild">Mode C: Complete Rebuild</option>
+      </select>
+      <input id="impPref" placeholder="Preferred Pokémon (comma sep., optional)" style="width:230px">
+      <button class="primary" onclick="runImproveTeam()">✨ Improve My Team</button>
+    </div>
+    <div id="improveOut"></div>
+  `;
+}
+async function runImproveTeam(){
+  const paste=(document.getElementById("myTeamPaste")?.value||"").trim();
+  const threats=(intel.outcome?.matchup_weaknesses||[]).map(w=>w.species);
+  const prefs=document.getElementById("impPref").value.split(",").map(x=>x.trim()).filter(Boolean);
+  const team=paste?undefined:(myTeamData?.pokemon||(intel.overview.player_team_species||[]).map(s=>({species:s,moves:Object.keys((intel.roster.player[s]||{}).revealed_moves||{})})));
+  const res=await fetch("/api/replay/team/improve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({format:intel.overview.format,mode:document.getElementById("impMode").value,paste:paste||undefined,team,threats,preferred_species:prefs})});
+  const d=await res.json();
+  if(!res.ok){showErr(d.error);return;}
+  improvedData=d;
+  document.getElementById("improveOut").innerHTML=`
+    <div class="card" style="margin-bottom:10px">
+      <b>Score Change:</b> ${d.before_scores.combined.score} → <b style="color:#8ef0be">${d.after_scores.combined.score}</b>
+      · Validation: ${d.validation?.valid?'<span class="badge win">Legal</span>':`<span class="badge warn">${esc((d.validation?.errors||[])[0]||"Check legality")}</span>`}
+      · <small style="color:var(--ps-muted)">Source: ${esc(d.stats_source)}</small>
+    </div>
+    <div style="overflow-x:auto;margin-bottom:10px">
+      <table><thead><tr><th>Slot</th><th>Action</th><th>Original → Improved</th><th>Reason & Trade-off</th></tr></thead>
+      <tbody>${(d.changes||[]).map(c=>`<tr><td>${esc(c.slot)}</td><td><span class="badge b-inf">${esc(c.action)}</span></td><td>${esc(c.original_set)} → <b>${esc(c.improved_set)}</b></td><td>${esc(c.reason)}<br><small style="color:#8ef0be">+ ${esc(c.expected_benefit)}</small><br><small style="color:#ffd08a">− ${esc(c.potential_drawback)}</small></td></tr>`).join("")||'<tr><td colspan="4">No changes needed — team sets are already complete.</td></tr>'}</tbody></table>
+    </div>
+    <pre class="paste">${esc(d.showdown_paste)}</pre>
+    <div style="display:flex;gap:7px;flex-wrap:wrap">
+      <button onclick="copyText(improvedData.showdown_paste)">Copy Paste</button>
+      <button onclick="saveTeamToLib('Improved Replay Team', improvedData.improved_team)">📚 Save to Library</button>
+      <button onclick="createPokepaste(improvedData.showdown_paste, 'Improved Team')">Create PokéPaste</button>
+    </div>
+  `;
+}
+
+function renderThreatsShell(){
+  document.getElementById("tab_threats").innerHTML=`<button class="primary" onclick="runThreatAnalysis()">Analyze Threats & Calc Checks</button><div id="threatsOut" style="margin-top:10px"></div>`;
+}
+async function runThreatAnalysis(){
+  const team=myTeamData?.pokemon||(intel.overview.player_team_species||[]).map(s=>({species:s}));
+  const res=await fetch("/api/replay/threats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({format:intel.overview.format,team,opp_roster:intel.roster.opponent})});
+  const d=await res.json();
+  if(!res.ok){showErr(d.error);return;}
+  threatsData=d;
+  document.getElementById("threatsOut").innerHTML=`<div class="grid2">${(d.threats||[]).map(t=>`
+    <div class="card">
+      <div class="mon-head">
+        <img src="https://play.pokemonshowdown.com/sprites/gen5/${encodeURIComponent(t.sprite)}.png" onerror="this.style.visibility='hidden'">
+        <div style="flex:1"><b>${esc(t.species)}</b> ${t.from_replay?'<span class="badge mistake">Replay Threat</span>':'<span class="badge b-inf">Meta Threat</span>'}
+          <div style="font-size:10.5px;color:var(--ps-muted)">Severity: <b>${t.severity}/100</b> · ${esc((t.categories||[]).join(", "))}</div>
+          <div class="sev-bar"><div class="sev-fill" style="width:${t.severity}%"></div></div>
+        </div>
+      </div>
+      <div style="font-size:11px">${esc(t.why_dangerous)}</div>
+      <div style="font-size:11px;margin-top:3px"><b>Answers:</b> ${esc((t.answers||[]).join(", ")||"None clear")}</div>
+      <div style="font-size:11px;color:#ffd08a;margin-top:2px">${esc(t.counterplay)}</div>
+      ${t.calc_note?`<div style="font-size:10.5px;color:#8ef0be;margin-top:3px">Calc: ${esc(t.calc_note)}</div>`:""}
+    </div>
+  `).join("")}</div>`;
+}
+
+function renderCounterShell(){
+  document.getElementById("tab_counter").innerHTML=`
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <input id="ctPref" placeholder="Preferred Pokémon (optional)" style="width:220px">
+      <button class="primary" onclick="runCounterTeams()">🛡 Generate 3 Counter Teams</button>
+    </div>
+    <div id="counterOut"></div>
+  `;
+}
+async function runCounterTeams(){
+  const prefs=document.getElementById("ctPref").value.split(",").map(x=>x.trim()).filter(Boolean);
+  const res=await fetch("/api/replay/counter-teams",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({format:intel.overview.format,opponent_team:editableOpp.map(m=>m.species),preferred_species:prefs})});
+  const d=await res.json();
+  if(!res.ok){showErr(d.error);return;}
+  counterData=d;
+  document.getElementById("counterOut").innerHTML=`
+    <div style="font-size:11px;color:#ffd08a;margin-bottom:8px">${esc(d.disclaimer)}</div>
+    <div class="grid3">${(d.approaches||[]).map((ap,idx)=>`
+      <div class="card">
+        <b style="color:#9cc0f2">${esc(ap.title)}</b>
+        <div style="font-size:10.5px;color:var(--ps-muted);margin:3px 0">${esc(ap.description)}</div>
+        <div style="margin:5px 0">${ap.team.map(m=>`<span class="chip">${esc(m.species)}</span>`).join("")}</div>
+        <div style="font-size:11px">Score: <b>${ap.scores.combined.score}</b> · ${ap.validation?.valid?'<span class="badge win">Legal</span>':'<span class="badge warn">Check rules</span>'}</div>
+        <div style="font-size:10.5px;color:#ffadb9;margin-top:4px">Remaining weaknesses: ${esc((ap.remaining_weaknesses||[]).join(", ")||"None major")}</div>
+        <pre class="paste">${esc(ap.showdown_paste)}</pre>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button onclick="copyText(counterData.approaches[${idx}].showdown_paste)">Copy</button>
+          <button onclick="saveTeamToLib(counterData.approaches[${idx}].title, counterData.approaches[${idx}].team)">Save</button>
+          <button onclick="createPokepaste(counterData.approaches[${idx}].showdown_paste, counterData.approaches[${idx}].title)">PokéPaste</button>
+        </div>
+      </div>
+    `).join("")}</div>
+  `;
+}
+
+function renderExportTab(){
+  const origPaste=(intel.overview.player_team_species||[]).join("\n");
+  const oppPaste=intel.opponent_showdown_paste||"";
+  const impPaste=improvedData?.showdown_paste||"Run 'Improve My Team' (Tab 6) first.";
+  const ctPaste=counterData?.approaches?.[1]?.showdown_paste||"Run 'Generate 3 Counter Teams' (Tab 8) first.";
+  document.getElementById("tab_export").innerHTML=`
+    <div class="grid2">
+      <div class="card"><b>Reconstructed Opponent Team</b><pre class="paste">${esc(oppPaste)}</pre>
+        <button onclick="copyText(intel.opponent_showdown_paste)">Copy</button>
+        <button onclick="downloadTxt('opponent-team.txt', intel.opponent_showdown_paste)">Download .txt</button>
+        <button onclick="createPokepaste(intel.opponent_showdown_paste,'Opponent Reconstruction')">PokéPaste</button>
+      </div>
+      <div class="card"><b>Improved Team</b><pre class="paste">${esc(impPaste)}</pre>
+        <button ${improvedData?'':'disabled'} onclick="copyText(improvedData.showdown_paste)">Copy</button>
+        <button ${improvedData?'':'disabled'} onclick="downloadTxt('improved-team.txt', improvedData.showdown_paste)">Download .txt</button>
+        <button ${improvedData?'':'disabled'} onclick="createPokepaste(improvedData.showdown_paste,'Improved Team')">PokéPaste</button>
+      </div>
+      <div class="card"><b>Balanced Counter Team</b><pre class="paste">${esc(ctPaste)}</pre>
+        <button ${counterData?'':'disabled'} onclick="copyText(counterData.approaches[1].showdown_paste)">Copy</button>
+        <button ${counterData?'':'disabled'} onclick="downloadTxt('counter-team.txt', counterData.approaches[1].showdown_paste)">Download .txt</button>
+        <button ${counterData?'':'disabled'} onclick="createPokepaste(counterData.approaches[1].showdown_paste,'Balanced Counter Team')">PokéPaste</button>
+      </div>
+      <div class="card"><b>Observed Player Team Species</b><pre class="paste">${esc(origPaste)}</pre>
+        <button onclick="copyText(${JSON.stringify(origPaste)})">Copy List</button>
+        <button onclick="downloadTxt('observed-my-team.txt', ${JSON.stringify(origPaste)})">Download .txt</button>
+      </div>
+    </div>
+    <div id="ppOut" style="margin-top:10px"></div>
+  `;
+}
+async function createPokepaste(paste, title){
+  if(!paste){showErr("Team paste is empty.");return;}
+  try{
+    const res=await fetch("/api/generator/pokepaste",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paste,title,author:"PokemonPilot"})});
+    const d=await res.json();
+    if(!res.ok) throw new Error(d.error||"PokéPaste unavailable — please copy the importable manually.");
+    showOk(`PokéPaste created: ${d.url}`);
+    const out=document.getElementById("ppOut");
+    if(out) out.innerHTML=`<div class="ok" style="display:block">PokéPaste Ready: <a href="${esc(d.url)}" target="_blank" rel="noopener" style="color:#fff"><b>${esc(d.url)}</b></a></div>`;
+  }catch(e){showErr(e.message);}
+}
+async function saveTeamToLib(name, team){
+  if(!team?.length){showErr("Nothing to save.");return;}
+  if(!window.PokemonPilotLib){showErr("Library helper unavailable.");return;}
+  try{
+    await window.PokemonPilotLib.saveTeam({name,format:intel.overview.format,team,tags:["replay"]});
+    showOk(`Saved "${name}" to Team Builder Library!`);
+  }catch(e){showErr(e.message);}
+}
+
+async function loadHistory(){
+  const q=encodeURIComponent(document.getElementById("histSearch")?.value||"");
+  const fmt=encodeURIComponent(document.getElementById("histFormatFilter")?.value||"");
+  const resF=encodeURIComponent(document.getElementById("histResultFilter")?.value||"");
+  const sort=encodeURIComponent(document.getElementById("histSort")?.value||"newest");
+  const data=await (await fetch(`/api/history/battles?limit=100&q=${q}&format=${fmt}&result=${resF}&sort=${sort}`)).json();
+  allBattlesCache=data.battles||[];
+  const s=data.stats||{};
+  document.getElementById("kpiRow").innerHTML=`
     <div class="kpi"><b>${s.total_battles||0}</b><span>Total Battles</span></div>
     <div class="kpi"><b>${s.win_rate||0}%</b><span>Win Rate (${s.wins||0}W–${s.losses||0}L)</span></div>
     <div class="kpi"><b>${s.avg_performance_score||0}</b><span>Avg Coach Score</span></div>
     <div class="kpi"><b>${(s.common_mistakes||[]).length}</b><span>Tracked Leak Areas</span></div>
   `;
-  document.getElementById("diffBody").innerHTML = (s.by_difficulty||[]).map(r =>
+  document.getElementById("diffBody").innerHTML=(s.by_difficulty||[]).map(r=>
     `<tr><td><b>${esc(r.level.toUpperCase())}</b></td><td>${r.total}</td><td>${r.wins}W–${r.losses}L</td><td><b>${r.win_rate}%</b></td><td>${r.avg_score}</td></tr>`
-  ).join("") || `<tr><td colspan="5" style="color:var(--ps-muted)">No training battles yet.</td></tr>`;
-
-  if ((s.common_mistakes||[]).length) {
-    document.getElementById("mistakesBox").innerHTML = s.common_mistakes.map(m =>
-      `<span class="chip">${esc(m.tag)} (${m.count})</span>`
-    ).join("");
+  ).join("")||`<tr><td colspan="5" style="color:var(--ps-muted)">No training battles yet.</td></tr>`;
+  if((s.common_mistakes||[]).length){
+    document.getElementById("mistakesBox").innerHTML=s.common_mistakes.map(m=>`<span class="chip">${esc(m.tag)} (${m.count})</span>`).join("");
   }
-  document.getElementById("battlesBody").innerHTML = (data.battles||[]).map(b => `
-    <tr class="click" onclick="openDetail(${b.id})">
-      <td>#${b.id}</td><td>${esc(b.format)}</td><td>${esc((b.bot_level||"").toUpperCase())}</td>
+  document.getElementById("battlesBody").innerHTML=allBattlesCache.map(b=>`
+    <tr>
+      <td><input type="checkbox" ${selectedCompare.has(b.id)?"checked":""} onchange="toggleCmp(${b.id}, this.checked)"></td>
+      <td>#${b.id}</td>
+      <td>${esc(b.source)}</td>
+      <td>${esc(b.format)}</td>
       <td>${esc(b.opponent_label||"Bot")}</td>
       <td><span class="badge ${b.result==='win'?'win':b.result==='tie'?'tie':'loss'}">${esc(b.result)}</span></td>
       <td>${b.turns}</td><td><b>${b.performance_score}</b></td><td>${b.mistakes}</td>
+      <td style="white-space:nowrap">
+        <button onclick="reopenBattle(${b.id})" style="padding:3px 7px;font-size:10.5px">Open</button>
+        <button class="danger" onclick="deleteBattle(${b.id})" style="padding:3px 7px;font-size:10.5px">Del</button>
+      </td>
     </tr>
-  `).join("") || `<tr><td colspan="8" style="color:var(--ps-muted);text-align:center;padding:16px">No battles saved yet — play your first match in <a href="/arena" style="color:#7cc4ff">PvP Arena</a>!</td></tr>`;
-})();
+  `).join("")||`<tr><td colspan="10" style="color:var(--ps-muted);text-align:center;padding:16px">No battles match your filters yet.</td></tr>`;
+}
+function toggleCmp(id, checked){
+  if(checked){ if(selectedCompare.size>=2) selectedCompare.clear(); selectedCompare.add(id); }
+  else selectedCompare.delete(id);
+  const btn=document.getElementById("cmpBtn");
+  btn.disabled=selectedCompare.size!==2;
+  btn.textContent=`⚖ Compare (${selectedCompare.size}/2)`;
+}
+function compareSelectedBattles(){
+  const ids=[...selectedCompare];
+  const a=allBattlesCache.find(b=>b.id===ids[0]), b=allBattlesCache.find(x=>x.id===ids[1]);
+  if(!a||!b) return;
+  const box=document.getElementById("cmpBox");
+  box.hidden=false;
+  box.innerHTML=`<div class="title"><span>Battle Comparison (#${a.id} vs #${b.id})</span><button onclick="document.getElementById('cmpBox').hidden=true">×</button></div>
+    <table><thead><tr><th>Metric</th><th>#${a.id} (${esc(a.opponent_label)})</th><th>#${b.id} (${esc(b.opponent_label)})</th></tr></thead>
+    <tbody>
+      <tr><td>Format</td><td>${esc(a.format)}</td><td>${esc(b.format)}</td></tr>
+      <tr><td>Result</td><td>${esc(a.result.toUpperCase())}</td><td>${esc(b.result.toUpperCase())}</td></tr>
+      <tr><td>Turns</td><td>${a.turns}</td><td>${b.turns}</td></tr>
+      <tr><td>Coach Score</td><td><b>${a.performance_score}</b></td><td><b>${b.performance_score}</b></td></tr>
+      <tr><td>Mistakes</td><td>${a.mistakes}</td><td>${b.mistakes}</td></tr>
+    </tbody></table>`;
+}
+async function reopenBattle(id){
+  showErr("");
+  const res=await fetch("/api/replay/intelligence",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({battle_id:id})});
+  const d=await res.json();
+  if(res.ok && d.overview){ applyIntel(d); return; }
+  // Fallback for older Arena battles without full raw log
+  const det=await (await fetch(`/api/history/battle/${id}`)).json();
+  const c=det.coaching||{};
+  const box=document.getElementById("cmpBox"); box.hidden=false;
+  box.innerHTML=`<div class="title"><span>Coach Report — Battle #${det.id} (${esc(det.format)})</span><button onclick="document.getElementById('cmpBox').hidden=true">×</button></div>
+    <ul style="padding-left:18px">${(c.recommendations||[]).map(r=>`<li>${esc(r)}</li>`).join("")}</ul>
+    <table><thead><tr><th>Turn</th><th>Played</th><th>Better</th><th>Verdict</th><th>Why</th></tr></thead>
+    <tbody>${(c.turns||[]).map(t=>`<tr><td>${t.turn}</td><td>${esc(t.actual_action)}</td><td>${esc(t.better_alternative)}</td><td>${esc(t.verdict)}</td><td>${esc(t.why)}</td></tr>`).join("")}</tbody></table>`;
+}
+async function deleteBattle(id){
+  if(!confirm(`Delete saved battle #${id}?`)) return;
+  const res=await fetch(`/api/history/battle/${id}`,{method:"DELETE"});
+  if(res.ok){ selectedCompare.delete(id); showOk(`Deleted battle #${id}.`); loadHistory(); }
+}
+
+loadHistory();
+window.addEventListener("pp:formats-ready", () => {
+  const sel=document.getElementById("histFormatFilter");
+  if(!window.PPFormats || !sel) return;
+  const cur=sel.value;
+  window.PPFormats.populateFormatSelect(sel,{selectedId:cur});
+  const allOpt=document.createElement("option"); allOpt.value=""; allOpt.textContent="All Formats";
+  sel.insertBefore(allOpt, sel.firstChild); sel.value=cur;
+});
+window.addEventListener("pp:format-change", e => {
+  const sel=document.getElementById("histFormatFilter");
+  if(sel && e.detail?.id && [...sel.options].some(o=>o.value===e.detail.id)){
+    sel.value=e.detail.id; loadHistory();
+  }
+});
 </script>
 </body>
 </html>

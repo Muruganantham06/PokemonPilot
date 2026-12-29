@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PokémonPilot — AI Team Evolution</title>
-<link rel="icon" type="image/jpeg" href="/static/sirfetchd-logo-3d.jpg">
+<link rel="icon" type="image/png" href="/static/art/captain-pikachu-art.png">
 <link rel="stylesheet" href="/static/theme.css">
 <script src="/static/theme.js"></script>
 <script src="/static/library.js"></script>
@@ -72,7 +72,7 @@ th{background:#303d52;color:#dce8fa;font-size:11px;text-transform:uppercase}
 <body>
 <header>
   <div class="brand">
-    <div class="logo"><img src="/static/sirfetchd-logo-3d.jpg" alt="PokémonPilot 3D Sirfetch'd"></div>
+    <div class="logo"><img src="/static/art/captain-pikachu-art.png" alt="PokémonPilot 3D Sirfetch'd"></div>
     <div>
       <h1>PokémonPilot</h1>
       <small>AI Team Evolution Engine (Local BattleStream)</small>
@@ -83,12 +83,10 @@ th{background:#303d52;color:#dce8fa;font-size:11px;text-transform:uppercase}
     <a href="/generator">Generator</a>
     <a href="/team">Team</a>
     <a href="/calculator">Calc</a>
-    <a href="/evolution" class="active">Evolve</a>
     <a href="/arena">Arena</a>
-    <a href="/history">History</a>
+    <a href="/battle-assistant">Battle Assistant</a>
+    <a href="/replay-analyzer">Replay Analyzer</a>
     <a href="/analytics">Stats</a>
-    <a href="/battle">Live</a>
-    <a href="/live-coach">Coach</a>
     <a href="/settings">⚙</a>
   </nav>
 </header>
@@ -497,6 +495,21 @@ async function saveOptimizedToLibrary() {
     window.PokemonPilotLib.populateSelect(document.getElementById("evoLibSelect"), { placeholder: "Load from Library…" });
   }
 })();
+window.addEventListener("pp:formats-ready", () => {
+  const sel = document.getElementById("format");
+  if (window.PPFormats && sel) {
+    window.PPFormats.populateFormatSelect(sel, {
+      filterFn: f => !f.isRandom && f.gameType === "singles",
+      selectedId: sel.value || window.PPFormats.getActiveFormatId(),
+    });
+  }
+});
+window.addEventListener("pp:format-change", e => {
+  const sel = document.getElementById("format");
+  if (sel && e.detail?.id && [...sel.options].some(o => o.value === e.detail.id)) {
+    sel.value = e.detail.id;
+  }
+});
 </script>
 </body>
 </html>

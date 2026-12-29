@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PokémonPilot — Battle Assistant</title>
-<link rel="icon" type="image/jpeg" href="/static/sirfetchd-logo-3d.jpg">
+<link rel="icon" type="image/png" href="/static/art/captain-pikachu-art.png">
 <link rel="stylesheet" href="/static/theme.css">
 <script src="/static/theme.js"></script>
 <script src="/static/library.js"></script>
@@ -148,7 +148,7 @@ textarea.log-box{width:100%;min-height:145px;font-family:Consolas,"Courier New",
 <body>
 <header>
   <div class="brand">
-    <div class="logo"><img src="/static/sirfetchd-logo-3d.jpg" alt="PokémonPilot 3D Sirfetch'd"></div>
+    <div class="logo"><img src="/static/art/captain-pikachu-art.png" alt="PokémonPilot 3D Sirfetch'd"></div>
     <div>
       <h1>PokémonPilot</h1>
       <p>BUILD. TEST. PILOT. — Adaptive Battle Assistant</p>
@@ -159,12 +159,10 @@ textarea.log-box{width:100%;min-height:145px;font-family:Consolas,"Courier New",
     <a href="/generator">Generator</a>
     <a href="/team">Team</a>
     <a href="/calculator">Calc</a>
-    <a href="/evolution">Evolve</a>
     <a href="/arena">Arena</a>
-    <a href="/history">History</a>
+    <a href="/battle-assistant">Battle Assistant</a>
+    <a href="/replay-analyzer">Replay Analyzer</a>
     <a href="/analytics">Stats</a>
-    <a href="/battle" class="active">Live</a>
-    <a href="/live-coach">Coach</a>
     <a href="/settings">⚙</a>
   </nav>
 </header>
@@ -855,6 +853,20 @@ if (window.PokemonPilotLib) {
 fetch("/api/item-sprites").then(r => r.json()).then(d => { itemSprites = d || {}; }).catch(() => {});
 loadPool();
 renderTimer();
+
+window.addEventListener("pp:formats-ready", () => {
+  if (!window.PPFormats) return;
+  window.PPFormats.populateFormatSelect(formatSelect, {
+    selectedId: formatSelect.value || window.PPFormats.getActiveFormatId(),
+  });
+  toggleTeraForFormat();
+});
+window.addEventListener("pp:format-change", e => {
+  if (e.detail?.id && [...formatSelect.options].some(o => o.value === e.detail.id)) {
+    formatSelect.value = e.detail.id;
+    toggleTeraForFormat();
+  }
+});
 </script>
 </body>
 </html>

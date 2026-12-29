@@ -4,9 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PokémonPilot — Showdown Team Generator</title>
-<link rel="icon" type="image/jpeg" href="/static/sirfetchd-logo-3d.jpg">
+<link rel="icon" type="image/png" href="/static/art/captain-pikachu-art.png">
 <link rel="stylesheet" href="/static/theme.css">
 <script src="/static/theme.js"></script>
+<script src="/static/fuzzy-suggest.js"></script>
 <style>
 :root{
   --bg:#22262e;
@@ -300,7 +301,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <body>
 <header>
   <div class="brand">
-    <div class="brand-logo"><img src="/static/sirfetchd-logo-3d.jpg" alt="PokémonPilot 3D Sirfetch'd"></div>
+    <div class="brand-logo"><img src="/static/art/captain-pikachu-art.png" alt="PokémonPilot 3D Sirfetch'd"></div>
     <div>
       <h1>PokémonPilot</h1>
       <p>BUILD. TEST. PILOT. — Showdown PvP Team Generator</p>
@@ -311,11 +312,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <a href="/generator" class="active">Generator</a>
     <a href="/team">Team</a>
     <a href="/calculator">Calc</a>
-    <a href="/evolution">Evolve</a>
     <a href="/arena">Arena</a>
-    <a href="/history">History</a>
+    <a href="/battle-assistant">Battle Assistant</a>
+    <a href="/replay-analyzer">Replay Analyzer</a>
     <a href="/analytics">Stats</a>
-    <a href="/battle">Live</a>
     <a href="/settings">⚙</a>
   </nav>
 </header>
@@ -341,6 +341,15 @@ button:disabled{opacity:.55;cursor:not-allowed}
           <option value="gen9ou">Gen 9 OU</option>
           <option value="gen9nationaldex">National Dex OU</option>
         </select>
+        <div id="lcCupBar" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">
+          <span style="font-size:10px;color:var(--muted);align-self:center;margin-right:2px">LC Cups:</span>
+          <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px" onclick="pickQuickFormat('gen4lc')">DPP LC</button>
+          <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px" onclick="pickQuickFormat('gen8lc')">SWSH LC</button>
+          <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px" onclick="pickQuickFormat('gen3lc')">ADV LC</button>
+          <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px" onclick="pickQuickFormat('gen7lc')">SM LC</button>
+          <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px" onclick="pickQuickFormat('gen5lc')">BW LC</button>
+          <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px" onclick="pickQuickFormat('gen6lc')">ORAS LC</button>
+        </div>
       </div>
 
       <div class="field search-wrap">
@@ -502,7 +511,9 @@ const TYPE_LIST = ["Normal","Fire","Water","Electric","Grass","Ice","Fighting","
 
 function rebuildShowdownPaste(team) {
   const labels = {hp:"HP",atk:"Atk",def:"Def",spa:"SpA",spd:"SpD",spe:"Spe"};
-  const allowTera = (team.format || formatSelect.value) !== "gen9nationaldex";
+  const fmtKey = team.format || formatSelect.value;
+  const fInfo = window.PPFormats?.getFormat?.(fmtKey);
+  const allowTera = fInfo ? Boolean(fInfo.allowTera) : (fmtKey !== "gen9nationaldex");
   team.showdown_paste = (team.pokemon || []).map(p => {
     let r = (p.name || p.species) + (p.item ? " @ " + p.item : "") + "\n";
     if (p.ability) r += "Ability: " + p.ability + "\n";
@@ -625,37 +636,101 @@ function addExclude(name) {
 }
 function removeExclude(i) { selectedExcludes.splice(i, 1); renderSpeciesChips(excludeChips, selectedExcludes, true); }
 
+function pickQuickFormat(fmtId) {
+  if (!formatSelect) return;
+  if ([...formatSelect.options].some(o => o.value === fmtId)) {
+    formatSelect.value = fmtId;
+    formatSelect.dispatchEvent(new Event("change"));
+    toast(`Switched to ${formatSelect.options[formatSelect.selectedIndex].text}!`);
+  } else {
+    toast(`Format ${fmtId} not loaded yet.`, true);
+  }
+}
+
 function wireAutocomplete(inputEl, boxEl, onPick, blockedListFn) {
-  const show = () => {
-    const q = inputEl.value.trim().toLowerCase();
-    if (!q) { boxEl.hidden = true; return; }
-    const blocked = new Set(blockedListFn());
-    const matches = poolSpecies.filter(sp => sp.name.toLowerCase().includes(q) && !blocked.has(sp.name)).slice(0, 12);
-    if (!matches.length) {
-      boxEl.innerHTML = '<div class="suggestion"><span>No matching Pokémon in pool</span></div>';
-    } else {
-      boxEl.innerHTML = matches.map(sp => `
+  let activeMatches = [];
+  let dexTimer = null;
+
+  const renderRows = (rows, usedFuzzy, isDexFallback = false) => {
+    activeMatches = rows;
+    if (!rows.length) {
+      boxEl.innerHTML = '<div class="suggestion"><span>No related Pokémon found</span></div>';
+      boxEl.hidden = false;
+      return;
+    }
+    const hdr = usedFuzzy
+      ? `<div style="padding:4px 10px;background:#263246;border-bottom:1px solid #4c6485;font-size:10.5px;color:#93c5fd">≈ Closest matches for "<b>${escapeHTML(inputEl.value.trim())}</b>"${isDexFallback ? " (Full Pokédex)" : ""}</div>`
+      : (isDexFallback ? `<div style="padding:4px 10px;background:#263246;border-bottom:1px solid #4c6485;font-size:10.5px;color:#fcd34d">From Full Pokédex (outside top usage pool)</div>` : "");
+    boxEl.innerHTML = hdr + rows.map(r => {
+      const sp = r.item || r;
+      const isFuz = Boolean(r.fuzzy || sp.fuzzy);
+      const usageVal = typeof sp.usage === "number" ? `${sp.usage.toFixed(1)}%` : "";
+      return `
         <div class="suggestion" data-name="${escapeHTML(sp.name)}">
           <div class="sug-left">
             <img src="${spriteURL(sp.sprite || spriteSlug(sp.name))}" alt="" onerror="this.style.display='none'">
-            <span><b>${escapeHTML(sp.name)}</b> <small style="color:#8ea0bd">${escapeHTML((sp.types||[]).join("/"))}</small></span>
+            <span>
+              <b>${escapeHTML(sp.name)}</b>
+              ${isFuz ? `<span style="font-size:9.5px;padding:1px 4px;border-radius:3px;background:#30415c;color:#93c5fd;margin-left:4px">≈ match</span>` : ""}
+              <small style="color:#8ea0bd;display:block">${escapeHTML((sp.types||[]).join("/"))}</small>
+            </span>
           </div>
-          <span class="sug-usage">${sp.usage.toFixed(1)}%</span>
-        </div>
-      `).join("");
-      boxEl.querySelectorAll(".suggestion").forEach(el => {
-        el.addEventListener("mousedown", e => { e.preventDefault(); if (el.dataset.name) onPick(el.dataset.name); });
-      });
-    }
+          <span class="sug-usage">${usageVal}</span>
+        </div>`;
+    }).join("");
+    boxEl.querySelectorAll(".suggestion").forEach(el => {
+      el.addEventListener("mousedown", e => { e.preventDefault(); if (el.dataset.name) onPick(el.dataset.name); });
+    });
     boxEl.hidden = false;
   };
+
+  const show = () => {
+    const q = inputEl.value.trim();
+    if (!q) { boxEl.hidden = true; activeMatches = []; return; }
+    const blocked = new Set(blockedListFn());
+    const avail = poolSpecies.filter(sp => !blocked.has(sp.name));
+
+    let ranked = [];
+    if (window.PPFuzzy) {
+      ranked = window.PPFuzzy.rankMatches(avail, q, sp => sp.name, sp => sp.id || "", sp => sp.usage || 0, 14);
+    } else {
+      const qLow = q.toLowerCase();
+      ranked = avail.filter(sp => sp.name.toLowerCase().includes(qLow)).slice(0, 12).map(item => ({ item, fuzzy: false }));
+    }
+
+    const usedFuzzy = ranked.length > 0 && ranked.every(r => r.fuzzy);
+    if (ranked.length) {
+      renderRows(ranked, usedFuzzy, false);
+    }
+
+    // If pool has no exact match (or 0 matches), also fetch full 1,517 Pokédex fuzzy matches!
+    clearTimeout(dexTimer);
+    if (!ranked.length || (usedFuzzy && ranked.length < 4)) {
+      dexTimer = setTimeout(async () => {
+        try {
+          const res = await fetch(`/api/species?q=${encodeURIComponent(q)}&include_all=1&limit=10`);
+          if (!res.ok || inputEl.value.trim() !== q) return;
+          const dexRows = (await res.json()).filter(sp => !blocked.has(sp.name));
+          if (!ranked.length) {
+            renderRows(dexRows.map(item => ({ item, fuzzy: Boolean(item.fuzzy) })), true, true);
+          } else {
+            const seen = new Set(ranked.map(r => r.item.name.toLowerCase()));
+            const extra = dexRows.filter(sp => !seen.has(sp.name.toLowerCase())).slice(0, 5).map(item => ({ item, fuzzy: true }));
+            if (extra.length) renderRows([...ranked, ...extra], usedFuzzy, true);
+          }
+        } catch {}
+      }, 120);
+    } else if (!ranked.length) {
+      renderRows([], false, false);
+    }
+  };
   inputEl.addEventListener("input", show);
-  inputEl.addEventListener("blur", () => setTimeout(() => { boxEl.hidden = true; }, 130));
+  inputEl.addEventListener("blur", () => setTimeout(() => { boxEl.hidden = true; }, 140));
   inputEl.addEventListener("keydown", e => {
-    if (e.key === "Enter") {
-      const q = inputEl.value.trim().toLowerCase();
-      const match = poolSpecies.find(sp => sp.name.toLowerCase() === q) || poolSpecies.find(sp => sp.name.toLowerCase().includes(q));
-      if (match) { e.preventDefault(); onPick(match.name); }
+    if (e.key === "Enter" && activeMatches.length) {
+      const top = activeMatches[0];
+      const nm = top.item ? top.item.name : top.name;
+      if (nm) { e.preventDefault(); onPick(nm); }
     }
   });
 }
@@ -669,6 +744,30 @@ async function loadOptions() {
     fetch("/api/item-sprites")
   ]);
   options = await res.json();
+  // Populate ALL 30 real competitive formats with grouped categories
+  if (Array.isArray(options.formats) && options.formats.length) {
+    const curVal = formatSelect.value || window.PPFormats?.getActiveFormatId?.() || "gen9ou";
+    const groupOrder = [
+      ["featured", "🏆 Featured Competitive"],
+      ["little_cup", "🐣 Little Cup (LC Cups)"],
+      ["nationaldex", "🌐 National Dex"],
+      ["doubles", "👥 Doubles & VGC"],
+      ["om", "✨ Other Metagames"],
+      ["past_gens", "🕰 Past Generations"],
+    ];
+    const used = new Set();
+    let html = "";
+    for (const [cid, label] of groupOrder) {
+      const items = options.formats.filter(f => !used.has(f.id) && (f.categories || []).includes(cid));
+      if (!items.length) continue;
+      items.forEach(f => used.add(f.id));
+      html += `<optgroup label="${escapeHTML(label)}">${items.map(f => `<option value="${escapeHTML(f.id)}">${escapeHTML(f.label)}</option>`).join("")}</optgroup>`;
+    }
+    const rest = options.formats.filter(f => !used.has(f.id));
+    if (rest.length) html += `<optgroup label="More Formats">${rest.map(f => `<option value="${escapeHTML(f.id)}">${escapeHTML(f.label)}</option>`).join("")}</optgroup>`;
+    formatSelect.innerHTML = html;
+    if ([...formatSelect.options].some(o => o.value === curVal)) formatSelect.value = curVal;
+  }
   spriteMap = await spRes.json();
   itemFlags = await flRes.json();
   itemSprites = await isRes.json();
@@ -686,9 +785,10 @@ function refreshGenItemDatalist() {
     dl.id = "genItemList";
     document.body.appendChild(dl);
   }
-  const natdex = formatSelect.value === "gen9nationaldex";
+  const fInfo = window.PPFormats?.getFormat?.(formatSelect.value);
+  const allowND = formatSelect.value.includes("nationaldex") || Boolean(fInfo?.allowMega) || Boolean(fInfo?.allowZ);
   dl.innerHTML = (window._allDbItems || []).filter(n => {
-    if (natdex) return true;
+    if (allowND) return true;
     const fl = itemFlags[n.toLowerCase()];
     return !(fl && (fl.zMove || fl.megaStone || fl.nonstandard === "Past" || fl.nonstandard === "Unobtainable"));
   }).map(n => `<option value="${escapeHTML(n)}"></option>`).join("");
@@ -1034,7 +1134,7 @@ function openInBuilder(source, idx) {
     format: team.format,
     team: team.pokemon
   }));
-  window.location.href = "/team";
+  window.location.href = "/team?edit=1";
 }
 
 async function saveToLibrary(source, idx) {
@@ -1116,6 +1216,16 @@ wireAutocomplete(excludeInput, excludeSuggestions, addExclude, () => selectedExc
   await Promise.all([loadMeta(), loadPool()]);
   await loadRankedTeams();
 })();
+window.addEventListener("pp:format-change", e => {
+  const id = e.detail?.id;
+  if (!id || !formatSelect) return;
+  if ([...formatSelect.options].some(o => o.value === id)) {
+    formatSelect.value = id;
+    formatSelect.dispatchEvent(new Event("change"));
+  } else {
+    toast(`${e.detail.name}: generator pool available for OU & NatDex (use Team Builder for ${e.detail.shortName}).`);
+  }
+});
 </script>
 </body>
 </html>

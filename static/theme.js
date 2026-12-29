@@ -25,6 +25,20 @@
   // Apply immediately to avoid flash of wrong theme
   document.documentElement.setAttribute("data-theme", getTheme());
 
+  // Auto-load centralized Global Format Selector assets on every page
+  if (!document.querySelector('link[href="/static/format-selector.css"]')) {
+    const lnk = document.createElement("link");
+    lnk.rel = "stylesheet";
+    lnk.href = "/static/format-selector.css";
+    document.head.appendChild(lnk);
+  }
+  if (!window.PPFormats && !document.querySelector('script[src="/static/format-selector.js"]')) {
+    const sc = document.createElement("script");
+    sc.src = "/static/format-selector.js";
+    sc.defer = true;
+    document.head.appendChild(sc);
+  }
+
   window.PPTheme = {
     get: getTheme,
     set: applyTheme,
@@ -34,15 +48,31 @@
   };
 
   document.addEventListener("DOMContentLoaded", function () {
+    // Inject subtle cosmic Arceus/Mewtwo backdrop on inner pages to match the Home Lobby
+    if (!document.querySelector(".lobby-stage") && !document.getElementById("pp-global-backdrop")) {
+      const bgId = (function () {
+        try { return localStorage.getItem("pokemonpilot-hero-bg") || "arceus-mewtwo"; }
+        catch { return "arceus-mewtwo"; }
+      })();
+      const primarySrc = bgId === "mewtwo-rayquaza" ? "/static/art/rayquaza.png" : "/static/art/arceus.png";
+      const secondarySrc = bgId === "arceus-rayquaza" ? "/static/art/rayquaza.png" : "/static/art/mewtwo.png";
+
+      const wrap = document.createElement("div");
+      wrap.id = "pp-global-backdrop";
+      wrap.setAttribute("aria-hidden", "true");
+      wrap.innerHTML =
+        `<img class="pp-bg-art pp-bg-a" src="${primarySrc}" alt="">` +
+        `<img class="pp-bg-art pp-bg-b" src="${secondarySrc}" alt="">`;
+      document.body.prepend(wrap);
+      document.body.classList.add("pp-unified-ui");
+    }
+
     const nav = document.querySelector("header nav");
     if (nav && !document.getElementById("themeQuickBtn")) {
       const btn = document.createElement("button");
       btn.id = "themeQuickBtn";
       btn.type = "button";
       btn.title = "Toggle Dark / Light Showdown theme";
-      btn.style.cssText =
-        "margin-left:2px;padding:5px 9px;border-radius:4px;font-size:11.5px;font-weight:bold;cursor:pointer;" +
-        "background:#263242;color:#e0e8f5;border:1px solid #4c6485;flex-shrink:0";
       btn.textContent = getTheme() === "light" ? "🌙 Dark" : "☀ Light";
       btn.addEventListener("click", function () {
         window.PPTheme.toggle();

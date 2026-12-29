@@ -4,6 +4,14 @@ const { calculate, Move, Pokemon, Generations, Field, Side } = require("@smogon/
 
 const CALC_GEN9 = Generations.get(9);
 
+const STAT_FULL = {
+  atk: "Attack",
+  def: "Defense",
+  spa: "Sp. Atk",
+  spd: "Sp. Def",
+  spe: "Speed",
+};
+
 function safeCalcDamage(attackerRaw, defenderRaw, moveName, fieldState = {}) {
   try {
     const atk = new Pokemon(CALC_GEN9, attackerRaw.species, {
@@ -44,7 +52,7 @@ function safeCalcDamage(attackerRaw, defenderRaw, moveName, fieldState = {}) {
 }
 
 function normalizeTeam(rawTeam, format) {
-  const allowTera = format !== "gen9nationaldex";
+  const allowTera = !String(format || "").includes("nationaldex") && String(format || "gen9").startsWith("gen9");
   return (rawTeam || []).map(p => {
     let evs = p.evs || {};
     if (Array.isArray(evs)) evs = evs[0] || {};
@@ -77,15 +85,54 @@ function parseSpecies(details) {
   return String(details || "").split(",")[0].trim();
 }
 
+function parseDetailsMeta(details) {
+  const parts = String(details || "").split(",").map(s => s.trim()).filter(Boolean);
+  const species = parts[0] || "";
+  let level = 100;
+  let gender = "";
+  let shiny = false;
+  for (const part of parts.slice(1)) {
+    if (/^L\d+$/i.test(part)) level = Number(part.slice(1)) || 100;
+    else if (part === "M" || part === "F") gender = part;
+    else if (part.toLowerCase() === "shiny") shiny = true;
+  }
+  return { species, level, gender, shiny };
+}
+
+function parseIdentName(ident) {
+  const s = String(ident || "");
+  const idx = s.indexOf(":");
+  return idx >= 0 ? s.slice(idx + 1).trim() : s.trim();
+}
+
+function parseSlotId(ident) {
+  const m = String(ident || "").match(/^(p[12][a-z]?)/);
+  return m ? m[1] : "";
+}
+
 function parseHp(condition) {
-  if (!condition || String(condition).includes("fnt")) return { cur: 0, max: 100, pct: 0, status: "fnt" };
+  if (!condition || String(condition).includes("fnt")) {
+    return { cur: 0, max: 100, pct: 0, status: "fnt", fainted: true };
+  }
   const parts = String(condition).trim().split(/\s+/);
   const hpPart = parts[0] || "100/100";
   const status = parts[1] || "";
-  const m = hpPart.match(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);
-  if (!m) return { cur: 100, max: 100, pct: 100, status };
-  const cur = Number(m[1]), max = Math.max(1, Number(m[2]));
-  return { cur, max, pct: Math.max(0, Math.min(100, Math.round((cur / max) * 100))), status };
+  const m = hpPart.match(/(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);
+  if (!m) return { cur: 100, max: 100, pct: 100, status, fainted: false };
+  const max = Math.max(1, Number(m[2]));
+  const cur = Math.max(0, Math.min(max, Number(m[1])));
+  const pct = cur <= 0 ? 0 : Math.max(0, Math.min(100, Math.round((cur / max) * 100)));
+  const fainted = cur <= 0 || status === "fnt";
+  return { cur, max, pct, status: fainted ? "fnt" : status, fainted };
+}
+
+function extractTagValue(parts, prefix) {
+  for (const part of parts) {
+    if (String(part || "").startsWith(prefix)) {
+      return String(part).slice(prefix.length).trim();
+    }
+  }
+  return "";
 }
 
 function typeMult(dex, moveType, defTypes) {
@@ -108,6 +155,66 @@ const RECOV_SET = new Set(["recover", "roost", "slackoff", "softboiled", "shoreu
 const STATUS_SET = new Set(["willowisp", "toxic", "thunderwave", "spore", "glare", "encore", "taunt"]);
 const REMOVAL_SET = new Set(["rapidspin", "defog", "mortalspin", "tidyup"]);
 const PIVOT_SET = new Set(["uturn", "voltswitch", "flipturn", "partingshot", "chillyreception"]);
+
+function createMonRecord(dex, species, extra = {}) {
+  const spData = dex?.species?.get(species);
+  const originalTypes = spData?.exists ? [...spData.types] : (extra.originalTypes || []);
+  return {
+    species,
+    nickname: extra.nickname || species,
+    level: extra.level || 100,
+    gender: extra.gender || "",
+    shiny: Boolean(extra.shiny),
+    cur: extra.cur ?? 100,
+    max: extra.max ?? 100,
+    pct: extra.pct ?? 100,
+    status: extra.status || "",
+    fainted: Boolean(extra.fainted),
+    active: Boolean(extra.active),
+    boosts: {},
+    originalTypes,
+    teraType: extra.teraType || "",
+    terastallized: Boolean(extra.terastallized),
+    ability: extra.ability || "",
+    abilityConfidence: extra.abilityConfidence || (extra.ability ? "confirmed" : "unknown"),
+    item: extra.item || "",
+    itemConfidence: extra.itemConfidence || (extra.item ? "confirmed" : "unknown"),
+    revealedMoves: Array.isArray(extra.revealedMoves) ? [...extra.revealedMoves] : [],
+    volatiles: [],
+    entryCount: Number(extra.entryCount || 0),
+    dynamaxed: false,
+    megaEvolved: false,
+  };
+}
+
+function buildMoveMeta(dex, mvName) {
+  const mvInfo = dex?.moves?.get(mvName);
+  if (!mvInfo?.exists) {
+    return { id: String(mvName || "").toLowerCase().replace(/[^a-z0-9]/g, ""), move: mvName, type: "Normal", category: "Physical", basePower: 0 };
+  }
+  return {
+    id: mvInfo.id,
+    move: mvInfo.name,
+    type: mvInfo.type,
+    category: mvInfo.category,
+    basePower: mvInfo.basePower || 0,
+    accuracy: mvInfo.accuracy === undefined ? true : mvInfo.accuracy,
+    priority: mvInfo.priority || 0,
+    multihit: Boolean(mvInfo.multihit),
+    recoil: Boolean(mvInfo.recoil),
+    drain: Boolean(mvInfo.drain),
+    selfSwitch: Boolean(mvInfo.selfSwitch),
+    heal: Boolean(mvInfo.heal),
+    sideCondition: mvInfo.sideCondition || "",
+    weather: mvInfo.weather || "",
+    terrain: mvInfo.terrain || "",
+    hasBoosts: Boolean(mvInfo.boosts || mvInfo.self?.boosts),
+    isHazard: HAZARD_SET.has(mvInfo.id),
+    isRemoval: REMOVAL_SET.has(mvInfo.id),
+    isSetup: SETUP_SET.has(mvInfo.id),
+    isSpread: ["allAdjacent", "allAdjacentFoes"].includes(mvInfo.target),
+  };
+}
 
 function evaluateChoices(req, dex, oppSpeciesName, iq = "high", myHazards = [], oppHazards = [], ctx = {}) {
   const sidePokemon = req.side?.pokemon || [];
@@ -257,7 +364,6 @@ function evaluateChoices(req, dex, oppSpeciesName, iq = "high", myHazards = [], 
       });
     }
 
-    // Also evaluate switching when not trapped
     if (iq !== "low" && !activeData?.trapped && aliveIndices.length) {
       const myMaxMoveScore = Math.max(-99, ...ranked.map(r => r.score));
       const threatened = oppTypes.some(ot => typeMult(dex, ot, myTypes) >= 2) && !faster;
@@ -292,7 +398,6 @@ function evaluateChoices(req, dex, oppSpeciesName, iq = "high", myHazards = [], 
   ranked.sort((a, b) => b.score - a.score);
   const top = ranked[0] || { choice: "default", label: "Default", score: 50, reason: "Fallback action" };
 
-  // Tera decision for high/expert bots
   let bestChoice = top.choice;
   if ((iq === "high" || iq === "expert") && req.active?.[0]?.canTerastallize && bestChoice.startsWith("move ") && top.score >= 62 && myHp > 0.45 && Math.random() < (iq === "expert" ? 0.35 : 0.2)) {
     bestChoice = `${bestChoice} terastallize`;
@@ -308,7 +413,21 @@ class ArenaSession {
     this.dex = null;
     this.format = "gen9ou";
     this.botLevel = "balanced";
-    this.state = {
+    this.useTeamPreview = false;
+    this.p1Mons = {}; // independent per-Pokémon records keyed by species
+    this.p2Mons = {};
+    this.p1SlotSpecies = {}; // e.g. { p1a: "Dragapult" }
+    this.p2SlotSpecies = {};
+    this.p1TeamMap = {};
+    this.p2TeamMap = {};
+    this.state = this._emptyState();
+    this.pendingEval = null;
+    this.lastP1Action = null;
+    this.lastP2Action = null;
+  }
+
+  _emptyState() {
+    return {
       status: "idle",
       turn: 0,
       winner: null,
@@ -321,8 +440,15 @@ class ArenaSession {
       p2Boosts: {},
       p1Tera: "",
       p2Tera: "",
+      p1UsedTera: false,
+      p2UsedTera: false,
       p1Active: "",
       p2Active: "",
+      p1ActiveMeta: null,
+      p2ActiveMeta: null,
+      p1Preview: [],
+      p2Preview: [],
+      teamPreview: null,
       p1Request: null,
       p2TeamSeen: [],
       p1Side: [],
@@ -331,45 +457,522 @@ class ArenaSession {
       log: [],
       turnHistory: [],
     };
-    this.pendingEval = null;
-    this.lastP1Action = null;
-    this.lastP2Action = null;
+  }
+
+  _ensureMon(side, species, detailsMeta = {}) {
+    if (!species) return null;
+    const map = side === "p1" ? this.p1Mons : this.p2Mons;
+    if (!map[species]) {
+      const known = side === "p1" ? this.p1TeamMap[species.toLowerCase()] : null;
+      map[species] = createMonRecord(this.dex, species, {
+        level: detailsMeta.level || known?.level || 100,
+        gender: detailsMeta.gender || known?.gender || "",
+        shiny: Boolean(detailsMeta.shiny || known?.shiny),
+        ability: side === "p1" ? (known?.ability || "") : "",
+        abilityConfidence: side === "p1" && known?.ability ? "confirmed" : "unknown",
+        item: side === "p1" ? (known?.item || "") : "",
+        itemConfidence: side === "p1" && known?.item ? "confirmed" : "unknown",
+      });
+    }
+    return map[species];
+  }
+
+  _activeMonFor(side, ident = "") {
+    const slotId = parseSlotId(ident);
+    const slotMap = side === "p1" ? this.p1SlotSpecies : this.p2SlotSpecies;
+    const sp = (slotId && slotMap[slotId]) || (side === "p1" ? this.state.p1Active : this.state.p2Active);
+    if (!sp) return null;
+    return this._ensureMon(side, sp);
+  }
+
+  _syncActiveSnapshots() {
+    const p1m = this.state.p1Active ? this.p1Mons[this.state.p1Active] : null;
+    const p2m = this.state.p2Active ? this.p2Mons[this.state.p2Active] : null;
+    // CRITICAL: Tera state belongs strictly to the active Pokémon's own record!
+    this.state.p1Tera = p1m && p1m.terastallized ? p1m.teraType : "";
+    this.state.p2Tera = p2m && p2m.terastallized ? p2m.teraType : "";
+    this.state.p1Boosts = p1m ? { ...p1m.boosts } : {};
+    this.state.p2Boosts = p2m ? { ...p2m.boosts } : {};
+    this.state.p1ActiveMeta = p1m ? { ...p1m, boosts: { ...p1m.boosts }, volatiles: [...p1m.volatiles], originalTypes: [...p1m.originalTypes], revealedMoves: [...p1m.revealedMoves] } : null;
+    this.state.p2ActiveMeta = p2m ? { ...p2m, boosts: { ...p2m.boosts }, volatiles: [...p2m.volatiles], originalTypes: [...p2m.originalTypes], revealedMoves: [...p2m.revealedMoves] } : null;
+
+    // Mirror authoritative p2Side HP/status/tera records
+    for (const [sp, m] of Object.entries(this.p2Mons)) {
+      this.state.p2Side[sp] = {
+        cur: m.cur,
+        max: m.max,
+        pct: m.pct,
+        status: m.status,
+        fainted: m.fainted,
+        level: m.level,
+        gender: m.gender,
+        shiny: m.shiny,
+        originalTypes: [...m.originalTypes],
+        teraType: m.terastallized ? m.teraType : "",
+        terastallized: m.terastallized,
+        ability: m.ability,
+        abilityConfidence: m.abilityConfidence,
+        item: m.item,
+        itemConfidence: m.itemConfidence,
+        revealedMoves: [...m.revealedMoves],
+        volatiles: [...m.volatiles],
+        boosts: { ...m.boosts },
+      };
+    }
+
+    // Mirror authoritative independent flags onto p1Side entries
+    this.state.p1Side = (this.state.p1Side || []).map(pk => {
+      const m = this.p1Mons[pk.species];
+      if (!m) return pk;
+      return {
+        ...pk,
+        cur: m.cur,
+        max: m.max,
+        pct: m.pct,
+        status: m.status,
+        fainted: m.fainted,
+        originalTypes: [...m.originalTypes],
+        teraType: m.terastallized ? m.teraType : "",
+        terastallized: m.terastallized,
+        ability: m.ability || pk.ability,
+        item: m.item || pk.item,
+        volatiles: [...m.volatiles],
+        boosts: { ...m.boosts },
+      };
+    });
+  }
+
+  applyProtocolLine(line) {
+    if (!line) return;
+    const p = line.split("|");
+    const cmd = p[1];
+
+    if (cmd === "poke") {
+      const side = p[2]?.startsWith("p1") ? "p1" : "p2";
+      const meta = parseDetailsMeta(p[3]);
+      if (!meta.species) return;
+      const mon = this._ensureMon(side, meta.species, meta);
+      const entry = {
+        species: meta.species,
+        level: meta.level,
+        gender: meta.gender,
+        shiny: meta.shiny,
+        types: [...(mon?.originalTypes || [])],
+      };
+      const arr = side === "p1" ? this.state.p1Preview : this.state.p2Preview;
+      if (arr.length < 6) arr.push(entry);
+    } else if (cmd === "turn") {
+      this.state.turn = Number(p[2]) || this.state.turn;
+      this.state.log.push(`— Turn ${this.state.turn} —`);
+    } else if (cmd === "switch" || cmd === "drag" || cmd === "replace") {
+      const side = p[2]?.startsWith("p1") ? "p1" : "p2";
+      const slotId = parseSlotId(p[2]) || (side === "p1" ? "p1a" : "p2a");
+      const meta = parseDetailsMeta(p[3]);
+      const monMap = side === "p1" ? this.p1Mons : this.p2Mons;
+      const slotMap = side === "p1" ? this.p1SlotSpecies : this.p2SlotSpecies;
+
+      // Clear previous active mon on this slot (preserving its Tera, HP, revealed item/ability!)
+      const prevSp = slotMap[slotId];
+      if (prevSp && monMap[prevSp] && prevSp !== meta.species) {
+        monMap[prevSp].active = false;
+        monMap[prevSp].boosts = {};
+        monMap[prevSp].volatiles = [];
+      }
+
+      const mon = this._ensureMon(side, meta.species, meta);
+      const hp = parseHp(p[4]);
+      mon.cur = hp.cur;
+      mon.max = hp.max;
+      mon.pct = hp.pct;
+      mon.status = hp.status;
+      mon.fainted = hp.fainted;
+      mon.active = true;
+      mon.boosts = {};
+      mon.volatiles = [];
+      mon.entryCount += 1;
+      slotMap[slotId] = meta.species;
+
+      if (side === "p1") {
+        this.state.p1Active = meta.species;
+        this.state.log.push(`You sent out ${meta.species}!`);
+      } else {
+        this.state.p2Active = meta.species;
+        if (!this.state.p2TeamSeen.includes(meta.species)) this.state.p2TeamSeen.push(meta.species);
+        this.state.log.push(`Opponent sent out ${meta.species}!`);
+      }
+      this.state.events.push({ kind: cmd === "replace" ? "replace" : "switch", side, species: meta.species, prevSpecies: prevSp || "" });
+      this._syncActiveSnapshots();
+    } else if (cmd === "detailschange" || cmd === "-formechange") {
+      const side = p[2]?.startsWith("p1") ? "p1" : "p2";
+      const oldMon = this._activeMonFor(side, p[2]);
+      const newMeta = parseDetailsMeta(p[3]);
+      if (oldMon && newMeta.species) {
+        const spData = this.dex?.species?.get(newMeta.species);
+        if (spData?.exists) oldMon.originalTypes = [...spData.types];
+        if (cmd === "detailschange" && newMeta.species !== oldMon.species) {
+          const map = side === "p1" ? this.p1Mons : this.p2Mons;
+          const slotId = parseSlotId(p[2]);
+          const slotMap = side === "p1" ? this.p1SlotSpecies : this.p2SlotSpecies;
+          oldMon.species = newMeta.species;
+          map[newMeta.species] = oldMon;
+          if (slotId) slotMap[slotId] = newMeta.species;
+          if (side === "p1") this.state.p1Active = newMeta.species;
+          else this.state.p2Active = newMeta.species;
+        }
+        this._syncActiveSnapshots();
+      }
+    } else if (cmd === "move") {
+      const side = p[2]?.startsWith("p1") ? "p1" : "p2";
+      const mon = this._activeMonFor(side, p[2]);
+      const who = side === "p1" ? "Your" : "Opp's";
+      const monName = parseIdentName(p[2]) || mon?.species || "";
+      const mvName = p[3] || "";
+      const mvMeta = buildMoveMeta(this.dex, mvName);
+      if (mon && mvName && !mon.revealedMoves.includes(mvMeta.move)) {
+        mon.revealedMoves.push(mvMeta.move);
+      }
+      this.state.events.push({ kind: "move", side, species: mon?.species || monName, ...mvMeta });
+      this.state.log.push(`${who} ${monName} used ${mvMeta.move}!`);
+      if (side === "p2") this.lastP2Action = mvMeta.move;
+    } else if (cmd === "-damage" || cmd === "-heal") {
+      const isDmg = cmd === "-damage";
+      const side = p[2]?.startsWith("p1") ? "p1" : "p2";
+      const mon = this._activeMonFor(side, p[2]);
+      const nextHp = parseHp(p[3]);
+      const prevPct = mon ? mon.pct : (isDmg ? 100 : 0);
+      if (mon) {
+        mon.cur = nextHp.cur;
+        mon.max = nextHp.max;
+        mon.pct = nextHp.pct;
+        mon.status = nextHp.status;
+        mon.fainted = nextHp.fainted;
+      }
+      const fromItem = extractTagValue(p.slice(4), "[from] item: ");
+      const fromAbil = extractTagValue(p.slice(4), "[from] ability: ");
+      const fromOther = extractTagValue(p.slice(4), "[from] ");
+      const who = side === "p1" ? "Your" : "Opp's";
+      const monName = parseIdentName(p[2]) || mon?.species || "";
+
+      if (fromItem && mon) {
+        mon.item = fromItem;
+        mon.itemConfidence = "confirmed";
+        this.state.events.push({ kind: "item_effect", side, species: mon.species, item: fromItem, effect: isDmg ? "damage" : "heal" });
+        this.state.log.push(`${who} ${monName} ${isDmg ? "took damage" : "recovered HP"} from ${fromItem}!`);
+      } else if (fromAbil && mon) {
+        mon.ability = fromAbil;
+        mon.abilityConfidence = "confirmed";
+        this.state.events.push({ kind: "ability", side, species: mon.species, ability: fromAbil });
+        this.state.log.push(`${who} ${monName}'s ${fromAbil} ${isDmg ? "activated" : "restored HP"}!`);
+      } else if (fromOther && !fromOther.startsWith("item:") && !fromOther.startsWith("ability:")) {
+        if (/recoil|psn|tox|brn|sandstorm|stealth rock|spikes|leech seed|salt cure/i.test(fromOther)) {
+          this.state.log.push(`${who} ${monName} was hurt by ${fromOther}!`);
+        }
+      }
+
+      const deltaPct = isDmg ? Math.max(0, prevPct - nextHp.pct) : Math.max(0, nextHp.pct - prevPct);
+      this.state.events.push({
+        kind: isDmg ? "damage" : "heal",
+        side,
+        species: mon?.species || monName,
+        deltaPct,
+        newPct: nextHp.pct,
+        cur: nextHp.cur,
+        max: nextHp.max,
+        fainted: nextHp.fainted,
+        source: fromItem || fromAbil || fromOther || "",
+      });
+      this._syncActiveSnapshots();
+    } else if (cmd === "-supereffective") {
+      const side = p[2]?.startsWith("p1") ? "p1" : "p2";
+      this.state.events.push({ kind: "supereffective", side });
+      this.state.log.push("It's super effective!");
+    } else if (cmd === "-resisted") {
+      const side = p[2]?.startsWith("p1") ? "p1" : "p2";
+      this.state.events.push({ kind: "resisted", side });
+    } else if (cmd === "-immune") {
+      const side = p[2]?.startsWith("p1") ? "p1" : "p2";
+      this.state.events.push({ kind: "immune", side });
+      this.state.log.push("It had no effect!");
+    } else if (cmd === "-crit") {
+      const side = p[2]?.startsWith("p1") ? "p1" : "p2";
+      this.state.events.push({ kind: "crit", side });
+      this.state.log.push("A critical hit!");
+    } else if (cmd === "-boost" || cmd === "-unboost") {
+      const side = p[2]?.startsWith("p1") ? "p1" : "p2";
+      const stat = p[3] || "";
+      const amt = Number(p[4] || 1);
+      const isUp = cmd === "-boost";
+      const mon = this._activeMonFor(side, p[2]);
+      if (mon && stat) {
+        mon.boosts[stat] = Math.max(-6, Math.min(6, (mon.boosts[stat] || 0) + (isUp ? amt : -amt)));
+      }
+      const fromItem = extractTagValue(p.slice(5), "[from] item: ");
+      if (fromItem && mon) {
+        mon.item = fromItem;
+        mon.itemConfidence = "confirmed";
+        this.state.events.push({ kind: "item_effect", side, species: mon.species, item: fromItem, effect: "boost" });
+      }
+      this.state.events.push({ kind: isUp ? "boost" : "unboost", side, species: mon?.species || "", stat, amt });
+      this._syncActiveSnapshots();
+    } else if (cmd === "-status") {
+      const side = p[2]?.startsWith("p1") ? "p1" : "p2";
+      const mon = this._activeMonFor(side, p[2]);
+      if (mon && !mon.fainted) mon.status = p[3] || "";
+      this.state.events.push({ kind: "status", side, species: mon?.species || "", status: p[3] || "" });
+      this._syncActiveSnapshots();
+    } else if (cmd === "-curestatus") {
+      const side = p[2]?.startsWith("p1") ? "p1" : "p2";
+      const mon = this._activeMonFor(side, p[2]);
+      if (mon && !mon.fainted) mon.status = "";
+      this._syncActiveSnapshots();
+    } else if (cmd === "-ability") {
+      const side = p[2]?.startsWith("p1") ? "p1" : "p2";
+      const mon = this._activeMonFor(side, p[2]);
+      const abil = p[3] || "";
+      const who = side === "p1" ? "Your" : "Opp's";
+      const monName = parseIdentName(p[2]) || mon?.species || "";
+      if (mon && abil) {
+        mon.ability = abil;
+        mon.abilityConfidence = "confirmed";
+      }
+      this.state.events.push({ kind: "ability", side, species: mon?.species || monName, ability: abil });
+      this.state.log.push(`${who} ${monName}'s ${abil}!`);
+      this._syncActiveSnapshots();
+    } else if (cmd === "-item") {
+      const side = p[2]?.startsWith("p1") ? "p1" : "p2";
+      const mon = this._activeMonFor(side, p[2]);
+      const item = p[3] || "";
+      const who = side === "p1" ? "Your" : "Opp's";
+      const monName = parseIdentName(p[2]) || mon?.species || "";
+      if (mon && item) {
+        mon.item = item;
+        mon.itemConfidence = "confirmed";
+      }
+      this.state.events.push({ kind: "item", side, species: mon?.species || monName, item });
+      this.state.log.push(`${who} ${monName} revealed ${item}!`);
+      this._syncActiveSnapshots();
+    } else if (cmd === "-enditem") {
+      const side = p[2]?.startsWith("p1") ? "p1" : "p2";
+      const mon = this._activeMonFor(side, p[2]);
+      const item = p[3] || "";
+      const who = side === "p1" ? "Your" : "Opp's";
+      const monName = parseIdentName(p[2]) || mon?.species || "";
+      if (mon && item) {
+        mon.item = item;
+        mon.itemConfidence = "confirmed";
+        if (!mon.volatiles.includes(`${item} (used)`)) mon.volatiles.push(`${item} (used)`);
+      }
+      const isBooster = item.toLowerCase() === "booster energy";
+      this.state.events.push({ kind: "enditem", side, species: mon?.species || monName, item, isBooster });
+      this.state.log.push(`${who} ${monName} used its ${item}!`);
+      this._syncActiveSnapshots();
+    } else if (cmd === "-activate") {
+      const side = p[2]?.startsWith("p1") ? "p1" : "p2";
+      const mon = this._activeMonFor(side, p[2]);
+      const eff = p[3] || "";
+      const who = side === "p1" ? "Your" : "Opp's";
+      const monName = parseIdentName(p[2]) || mon?.species || "";
+      if (eff.startsWith("ability: ") && mon) {
+        const ab = eff.slice(9).trim();
+        mon.ability = ab;
+        mon.abilityConfidence = "confirmed";
+        this.state.events.push({ kind: "ability", side, species: mon.species, ability: ab });
+        this.state.log.push(`${who} ${monName}'s ${ab} activated!`);
+      } else if (eff.startsWith("item: ") && mon) {
+        const it = eff.slice(6).trim();
+        mon.item = it;
+        mon.itemConfidence = "confirmed";
+        this.state.events.push({ kind: "item_effect", side, species: mon.species, item: it, effect: "activate" });
+        this.state.log.push(`${who} ${monName}'s ${it} activated!`);
+      }
+      this._syncActiveSnapshots();
+    } else if (cmd === "-start") {
+      const side = p[2]?.startsWith("p1") ? "p1" : "p2";
+      const mon = this._activeMonFor(side, p[2]);
+      const eff = p[3] || "";
+      const who = side === "p1" ? "Your" : "Opp's";
+      const monName = parseIdentName(p[2]) || mon?.species || "";
+      const fromItem = extractTagValue(p.slice(4), "[from] item: ");
+      const qm = eff.match(/^(quarkdrive|protosynthesis)(atk|def|spa|spd|spe)$/i);
+      if (qm && mon) {
+        const abName = qm[1].toLowerCase() === "quarkdrive" ? "Quark Drive" : "Protosynthesis";
+        const statKey = qm[2].toLowerCase();
+        const statLabel = STAT_FULL[statKey] || statKey.toUpperCase();
+        mon.ability = abName;
+        mon.abilityConfidence = "confirmed";
+        const fromBooster = fromItem.toLowerCase() === "booster energy" || mon.volatiles.includes("Booster Energy (used)");
+        if (fromItem) {
+          mon.item = fromItem;
+          mon.itemConfidence = "confirmed";
+        }
+        const vTag = `${abName}: ${statLabel}`;
+        mon.volatiles = mon.volatiles.filter(v => !v.startsWith(`${abName}:`));
+        mon.volatiles.push(vTag);
+        this.state.events.push({
+          kind: "booster",
+          side,
+          species: mon.species,
+          ability: abName,
+          stat: statKey,
+          statLabel,
+          fromBooster,
+          item: fromItem || (fromBooster ? "Booster Energy" : ""),
+        });
+        this.state.log.push(
+          fromBooster
+            ? `⚡ ${who} ${monName} activated Booster Energy! (${abName} boosted ${statLabel}!)`
+            : `⚡ ${who} ${monName}'s ${abName} activated! (${statLabel} boosted!)`
+        );
+        this._syncActiveSnapshots();
+      } else if (eff === "Dynamax" && mon) {
+        mon.dynamaxed = true;
+        this.state.events.push({ kind: "dynamax", side, species: mon.species });
+        this.state.log.push(`${who} ${monName} Dynamaxed!`);
+        this._syncActiveSnapshots();
+      }
+    } else if (cmd === "-end") {
+      const side = p[2]?.startsWith("p1") ? "p1" : "p2";
+      const mon = this._activeMonFor(side, p[2]);
+      const eff = p[3] || "";
+      if (mon) {
+        if (/^quarkdrive/i.test(eff)) mon.volatiles = mon.volatiles.filter(v => !v.startsWith("Quark Drive:"));
+        if (/^protosynthesis/i.test(eff)) mon.volatiles = mon.volatiles.filter(v => !v.startsWith("Protosynthesis:"));
+        if (eff === "Dynamax") mon.dynamaxed = false;
+        this._syncActiveSnapshots();
+      }
+    } else if (cmd === "-mega") {
+      const side = p[2]?.startsWith("p1") ? "p1" : "p2";
+      const mon = this._activeMonFor(side, p[2]);
+      const stone = p[4] || "";
+      if (mon) {
+        mon.megaEvolved = true;
+        if (stone) { mon.item = stone; mon.itemConfidence = "confirmed"; }
+      }
+      this.state.events.push({ kind: "mega", side, species: mon?.species || parseIdentName(p[2]), item: stone });
+      this.state.log.push(`${side === "p1" ? "Your" : "Opp's"} ${parseIdentName(p[2])} Mega Evolved${stone ? ` with ${stone}` : ""}!`);
+      this._syncActiveSnapshots();
+    } else if (cmd === "-zpower") {
+      const side = p[2]?.startsWith("p1") ? "p1" : "p2";
+      const mon = this._activeMonFor(side, p[2]);
+      this.state.events.push({ kind: "zmove", side, species: mon?.species || parseIdentName(p[2]) });
+      this.state.log.push(`${side === "p1" ? "Your" : "Opp's"} ${parseIdentName(p[2])} unleashed Z-Power!`);
+    } else if (cmd === "-terastallize") {
+      const side = p[2]?.startsWith("p1") ? "p1" : "p2";
+      const tType = p[3] || "";
+      const mon = this._activeMonFor(side, p[2]);
+      if (mon) {
+        // Strictly mark ONLY this exact Pokémon as Terastallized
+        mon.terastallized = true;
+        mon.teraType = tType;
+      }
+      if (side === "p1") this.state.p1UsedTera = true;
+      else this.state.p2UsedTera = true;
+      this.state.events.push({ kind: "tera", side, species: mon?.species || parseIdentName(p[2]), type: tType });
+      this.state.log.push(`${parseIdentName(p[2]) || "Pokémon"} Terastallized into ${tType}!`);
+      this._syncActiveSnapshots();
+    } else if (cmd === "faint") {
+      const side = p[2]?.startsWith("p1") ? "p1" : "p2";
+      const mon = this._activeMonFor(side, p[2]);
+      if (mon) {
+        mon.cur = 0;
+        mon.pct = 0;
+        mon.status = "fnt";
+        mon.fainted = true;
+        mon.boosts = {};
+        mon.volatiles = [];
+      }
+      this.state.events.push({ kind: "faint", side, species: mon?.species || parseIdentName(p[2]) });
+      this.state.log.push(`${parseIdentName(p[2]) || "Pokémon"} fainted!`);
+      this._syncActiveSnapshots();
+    } else if (cmd === "-weather") {
+      const w = p[2] || "";
+      this.state.weather = w === "none" ? "" : w;
+      this.state.events.push({ kind: "weather", weather: this.state.weather });
+    } else if (cmd === "-fieldstart") {
+      const f = p[2] || "";
+      if (f.includes("Terrain")) {
+        this.state.terrain = f.replace("move: ", "");
+        this.state.events.push({ kind: "terrain", terrain: this.state.terrain });
+      } else if (f.includes("Trick Room")) {
+        this.state.trickRoom = true;
+        this.state.events.push({ kind: "trickroom", active: true });
+      }
+    } else if (cmd === "-fieldend") {
+      const f = p[2] || "";
+      if (f.includes("Terrain")) this.state.terrain = "";
+      else if (f.includes("Trick Room")) this.state.trickRoom = false;
+    } else if (cmd === "-sidestart") {
+      const side = p[2]?.startsWith("p1") ? "p1" : "p2";
+      const h = (p[3] || "").replace("move: ", "");
+      const arr = side === "p1" ? this.state.p1Hazards : this.state.p2Hazards;
+      if (h && !arr.includes(h)) arr.push(h);
+      const isScreen = /reflect|light screen|aurora veil|tailwind|safeguard|mist/i.test(h);
+      this.state.events.push({ kind: isScreen ? "screen" : "hazard", side, name: h });
+    } else if (cmd === "-sideend") {
+      const h = (p[3] || "").replace("move: ", "");
+      if (p[2]?.startsWith("p1")) this.state.p1Hazards = this.state.p1Hazards.filter(x => x !== h);
+      else this.state.p2Hazards = this.state.p2Hazards.filter(x => x !== h);
+    } else if (cmd === "win") {
+      if (this.state.status === "finished") return;
+      this.state.winner = (p[2] || "").trim();
+      this.state.status = "finished";
+      this.state.p1Request = null;
+      this.state.log.push(`🏆 ${this.state.winner} won the battle!`);
+      this.emitState();
+    } else if (cmd === "tie") {
+      if (this.state.status === "finished") return;
+      this.state.winner = "tie";
+      this.state.status = "finished";
+      this.state.p1Request = null;
+      this.state.log.push("The battle ended in a tie!");
+      this.emitState();
+    }
   }
 
   emitState() {
+    this._syncActiveSnapshots();
     process.stdout.write(JSON.stringify({ type: "state", state: this.state }) + "\n");
   }
 
   start(cfg) {
     this.format = cfg.format || "gen9ou";
     this.botLevel = cfg.botLevel || "balanced";
+    this.botName = cfg.botName || `Bot (${this.botLevel})`;
+    this.useTeamPreview = Boolean(cfg.teamPreview);
+    this.p1Mons = {};
+    this.p2Mons = {};
+    this.p1SlotSpecies = {};
+    this.p2SlotSpecies = {};
     this.dex = Dex.forFormat(this.format);
     this.battleStream = new BattleStream();
     this.streams = getPlayerStreams(this.battleStream);
 
     this.p1TeamMap = {};
     this.p2TeamMap = {};
-    for (const pk of normalizeTeam(cfg.playerTeam, this.format)) {
-      this.p1TeamMap[String(pk.species).toLowerCase()] = pk;
-    }
-    for (const pk of normalizeTeam(cfg.botTeam, this.format)) {
-      this.p2TeamMap[String(pk.species).toLowerCase()] = pk;
+    const isRandom = Boolean(cfg.isRandom);
+    const p1Spec = { name: cfg.playerName || "Player" };
+    const p2Spec = { name: cfg.botName || `Bot (${this.botLevel})` };
+    if (!isRandom) {
+      for (const pk of normalizeTeam(cfg.playerTeam, this.format)) {
+        this.p1TeamMap[String(pk.species).toLowerCase()] = pk;
+      }
+      for (const pk of normalizeTeam(cfg.botTeam, this.format)) {
+        this.p2TeamMap[String(pk.species).toLowerCase()] = pk;
+      }
+      p1Spec.team = Teams.pack(normalizeTeam(cfg.playerTeam, this.format));
+      p2Spec.team = Teams.pack(normalizeTeam(cfg.botTeam, this.format));
     }
 
-    const p1Packed = Teams.pack(normalizeTeam(cfg.playerTeam, this.format));
-    const p2Packed = Teams.pack(normalizeTeam(cfg.botTeam, this.format));
-
+    this.state = this._emptyState();
     this.state.status = "active";
-    this.state.log = [];
-    this.state.turnHistory = [];
 
     this._listenOmni();
     this._listenPlayer(this.streams.p1, true);
     this._listenPlayer(this.streams.p2, false);
 
     this.streams.omniscient.write(`>start ${JSON.stringify({ formatid: this.format })}`);
-    this.streams.omniscient.write(`>player p1 ${JSON.stringify({ name: cfg.playerName || "Player", team: p1Packed })}`);
-    this.streams.omniscient.write(`>player p2 ${JSON.stringify({ name: cfg.botName || `Bot (${this.botLevel})`, team: p2Packed })}`);
+    this.streams.omniscient.write(`>player p1 ${JSON.stringify(p1Spec)}`);
+    this.streams.omniscient.write(`>player p2 ${JSON.stringify(p2Spec)}`);
   }
 
   _listenOmni() {
@@ -377,139 +980,10 @@ class ArenaSession {
       for await (const chunk of this.streams.omniscient) {
         for (const line of chunk.split("\n")) {
           if (!line) continue;
-          if (line.startsWith("|turn|")) {
-            this.state.turn = Number(line.split("|")[2]) || this.state.turn;
-            this.state.log.push(`— Turn ${this.state.turn} —`);
-          } else if (line.startsWith("|switch|p1") || line.startsWith("|drag|p1")) {
-            const p = line.split("|");
-            this.state.p1Active = parseSpecies(p[3]);
-            this.state.p1Boosts = {};
-            this.state.events.push({ kind: "switch", side: "p1", species: this.state.p1Active });
-            this.state.log.push(`You sent out ${this.state.p1Active}!`);
-          } else if (line.startsWith("|switch|p2") || line.startsWith("|drag|p2")) {
-            const p = line.split("|");
-            const sp = parseSpecies(p[3]);
-            this.state.p2Active = sp;
-            this.state.p2Boosts = {};
-            const hp = parseHp(p[4]);
-            this.state.p2Side[sp] = hp;
-            if (!this.state.p2TeamSeen.includes(sp)) this.state.p2TeamSeen.push(sp);
-            this.state.events.push({ kind: "switch", side: "p2", species: sp });
-            this.state.log.push(`Opponent sent out ${sp}!`);
-          } else if (line.startsWith("|move|")) {
-            const p = line.split("|");
-            const side = p[2].startsWith("p1") ? "p1" : "p2";
-            const who = side === "p1" ? "Your" : "Opp's";
-            const mon = p[2].split(":")[1]?.trim() || "";
-            const mvName = p[3] || "";
-            const mvInfo = this.dex?.moves?.get(mvName);
-            this.state.events.push({
-              kind: "move",
-              side,
-              move: mvName,
-              type: mvInfo?.exists ? mvInfo.type : "Normal",
-              category: mvInfo?.exists ? mvInfo.category : "Physical",
-            });
-            this.state.log.push(`${who} ${mon} used ${mvName}!`);
-            if (side === "p2") this.lastP2Action = mvName;
-          } else if (line.startsWith("|-damage|")) {
-            const p = line.split("|");
-            const side = p[2].startsWith("p1") ? "p1" : "p2";
-            if (side === "p2" && this.state.p2Active) this.state.p2Side[this.state.p2Active] = parseHp(p[3]);
-            this.state.events.push({ kind: "damage", side });
-          } else if (line.startsWith("|-heal|")) {
-            const p = line.split("|");
-            const side = p[2].startsWith("p1") ? "p1" : "p2";
-            if (side === "p2" && this.state.p2Active) this.state.p2Side[this.state.p2Active] = parseHp(p[3]);
-            this.state.events.push({ kind: "heal", side });
-          } else if (line.startsWith("|-supereffective|")) {
-            const side = line.split("|")[2]?.startsWith("p1") ? "p1" : "p2";
-            this.state.events.push({ kind: "supereffective", side });
-            this.state.log.push("It's super effective!");
-          } else if (line.startsWith("|-resisted|")) {
-            const side = line.split("|")[2]?.startsWith("p1") ? "p1" : "p2";
-            this.state.events.push({ kind: "resisted", side });
-          } else if (line.startsWith("|-immune|")) {
-            const side = line.split("|")[2]?.startsWith("p1") ? "p1" : "p2";
-            this.state.events.push({ kind: "immune", side });
-            this.state.log.push("It had no effect!");
-          } else if (line.startsWith("|-crit|")) {
-            const side = line.split("|")[2]?.startsWith("p1") ? "p1" : "p2";
-            this.state.events.push({ kind: "crit", side });
-            this.state.log.push("A critical hit!");
-          } else if (line.startsWith("|-boost|") || line.startsWith("|-unboost|")) {
-            const p = line.split("|");
-            const side = p[2]?.startsWith("p1") ? "p1" : "p2";
-            const stat = p[3] || "";
-            const amt = Number(p[4] || 1);
-            const isUp = line.startsWith("|-boost|");
-            const target = side === "p1" ? this.state.p1Boosts : this.state.p2Boosts;
-            if (stat) target[stat] = Math.max(-6, Math.min(6, (target[stat] || 0) + (isUp ? amt : -amt)));
-            this.state.events.push({ kind: isUp ? "boost" : "unboost", side, stat, amt });
-          } else if (line.startsWith("|-status|")) {
-            const p = line.split("|");
-            const side = p[2]?.startsWith("p1") ? "p1" : "p2";
-            this.state.events.push({ kind: "status", side, status: p[3] || "" });
-          } else if (line.startsWith("|-terastallize|")) {
-            const p = line.split("|");
-            const side = p[2]?.startsWith("p1") ? "p1" : "p2";
-            const tType = p[3] || "";
-            if (side === "p1") this.state.p1Tera = tType;
-            else this.state.p2Tera = tType;
-            this.state.events.push({ kind: "tera", side, type: tType });
-            this.state.log.push(`${p[2].split(":")[1]?.trim() || "Pokémon"} Terastallized into ${tType}!`);
-          } else if (line.startsWith("|faint|")) {
-            const p = line.split("|");
-            const side = p[2].startsWith("p1") ? "p1" : "p2";
-            if (side === "p2" && this.state.p2Active) this.state.p2Side[this.state.p2Active].pct = 0;
-            this.state.events.push({ kind: "faint", side });
-            this.state.log.push(`${p[2].split(":")[1]?.trim() || "Pokémon"} fainted!`);
-          } else if (line.startsWith("|-weather|")) {
-            const w = line.split("|")[2];
-            this.state.weather = w === "none" ? "" : w;
-            this.state.events.push({ kind: "weather", weather: this.state.weather });
-          } else if (line.startsWith("|-fieldstart|")) {
-            const f = line.split("|")[2];
-            if (f.includes("Terrain")) {
-              this.state.terrain = f.replace("move: ", "");
-              this.state.events.push({ kind: "terrain", terrain: this.state.terrain });
-            } else if (f.includes("Trick Room")) {
-              this.state.trickRoom = true;
-              this.state.events.push({ kind: "trickroom", active: true });
-            }
-          } else if (line.startsWith("|-fieldend|")) {
-            const f = line.split("|")[2] || "";
-            if (f.includes("Terrain")) this.state.terrain = "";
-            else if (f.includes("Trick Room")) this.state.trickRoom = false;
-          } else if (line.startsWith("|-sidestart|")) {
-            const p = line.split("|");
-            const side = p[2].startsWith("p1") ? "p1" : "p2";
-            const h = p[3].replace("move: ", "");
-            const arr = side === "p1" ? this.state.p1Hazards : this.state.p2Hazards;
-            if (!arr.includes(h)) arr.push(h);
-            const isScreen = /reflect|light screen|aurora veil|tailwind|safeguard|mist/i.test(h);
-            this.state.events.push({ kind: isScreen ? "screen" : "hazard", side, name: h });
-          } else if (line.startsWith("|-sideend|")) {
-            const p = line.split("|");
-            const h = p[3].replace("move: ", "");
-            if (p[2].startsWith("p1")) this.state.p1Hazards = this.state.p1Hazards.filter(x => x !== h);
-            else this.state.p2Hazards = this.state.p2Hazards.filter(x => x !== h);
-          } else if (line.startsWith("|win|")) {
-            this.state.winner = line.split("|")[2].trim();
-            this.state.status = "finished";
-            this.state.p1Request = null;
-            this.state.log.push(`🏆 ${this.state.winner} won the battle!`);
-            this.emitState();
-          } else if (line === "|tie" || line.startsWith("|tie|")) {
-            this.state.winner = "tie";
-            this.state.status = "finished";
-            this.state.p1Request = null;
-            this.state.log.push("The battle ended in a tie!");
-            this.emitState();
-          }
+          this.applyProtocolLine(line);
         }
-        if (this.state.log.length > 140) {
-          this.state.log = this.state.log.slice(-140);
+        if (this.state.log.length > 180) {
+          this.state.log = this.state.log.slice(-180);
         }
       }
     })();
@@ -521,30 +995,79 @@ class ArenaSession {
         for (const line of chunk.split("\n")) {
           if (line.startsWith("|error|") && isP1) {
             process.stdout.write(JSON.stringify({ type: "error", message: line.slice(7) }) + "\n");
+            this.emitState();
           } else if (line.startsWith("|request|")) {
             const raw = line.slice("|request|".length);
             if (!raw) continue;
             const req = JSON.parse(raw);
             if (isP1) {
-              this.state.p1Side = (req.side?.pokemon || []).map((pk, idx) => ({
-                slot: idx + 1,
-                species: parseSpecies(pk.details),
-                active: Boolean(pk.active),
-                item: pk.item || "",
-                ability: pk.baseAbility || pk.ability || "",
-                ...parseHp(pk.condition),
-              }));
+              this.state.p1Side = (req.side?.pokemon || []).map((pk, idx) => {
+                const sp = parseSpecies(pk.details);
+                const full = this.p1TeamMap[sp.toLowerCase()] || {};
+                const hp = parseHp(pk.condition);
+                const m = this._ensureMon("p1", sp, parseDetailsMeta(pk.details));
+                if (m) {
+                  m.cur = hp.cur; m.max = hp.max; m.pct = hp.pct;
+                  m.status = hp.status; m.fainted = hp.fainted; m.active = Boolean(pk.active);
+                  if (pk.item) { m.item = pk.item; m.itemConfidence = "confirmed"; }
+                  if (pk.baseAbility || pk.ability) { m.ability = pk.baseAbility || pk.ability; m.abilityConfidence = "confirmed"; }
+                }
+                return {
+                  slot: idx + 1,
+                  species: sp,
+                  active: Boolean(pk.active),
+                  item: pk.item || full.item || "",
+                  ability: pk.baseAbility || pk.ability || full.ability || "",
+                  nature: full.nature || "",
+                  stats: pk.stats || {},
+                  originalTypes: m ? [...m.originalTypes] : [],
+                  teraType: m && m.terastallized ? m.teraType : "",
+                  terastallized: Boolean(m && m.terastallized),
+                  moves: (pk.moves || full.moves || []).slice(0, 4).map(mv => {
+                    const mInfo = this.dex?.moves?.get(mv);
+                    return mInfo?.exists ? mInfo.name : String(mv);
+                  }),
+                  ...hp,
+                };
+              });
+
               if (req.teamPreview) {
-                // Auto-send default lead smoothly so battle starts immediately
-                stream.write("default");
+                if (this.useTeamPreview) {
+                  const maxSize = Number(req.maxTeamSize || this.state.p1Preview.length || this.state.p1Side.length || 6);
+                  this.state.status = "preview";
+                  this.state.p1Request = req;
+                  this.state.teamPreview = {
+                    maxTeamSize: maxSize,
+                    p1: this.state.p1Preview.length ? this.state.p1Preview : this.state.p1Side.map(pk => ({ species: pk.species, level: pk.level, gender: pk.gender, shiny: pk.shiny, types: pk.originalTypes })),
+                    p2: this.state.p2Preview,
+                  };
+                  this.emitState();
+                } else {
+                  stream.write("default");
+                }
                 continue;
               }
               if (req.wait) {
                 this.state.p1Request = null;
                 continue;
               }
+
+              this.state.status = "active";
+              this.state.teamPreview = null;
+
+              if (req.active?.[0]?.moves) {
+                req.active[0].moves = req.active[0].moves.map(mv => {
+                  const mInfo = this.dex?.moves?.get(mv.id || mv.move);
+                  return {
+                    ...mv,
+                    type: mInfo?.exists ? mInfo.type : "Normal",
+                    category: mInfo?.exists ? mInfo.category : "Physical",
+                    basePower: mInfo?.exists ? mInfo.basePower : 0,
+                    accuracy: mInfo?.exists ? mInfo.accuracy : true,
+                  };
+                });
+              }
               this.state.p1Request = req;
-              // Snapshot @smogon/calc expert evaluation BEFORE player chooses (info available at the time!)
               const oppHpPct = this.state.p2Side?.[this.state.p2Active]?.pct ?? 100;
               this.pendingEval = evaluateChoices(req, this.dex, this.state.p2Active, "expert", this.state.p1Hazards, this.state.p2Hazards, {
                 oppHpPct, weather: this.state.weather, terrain: this.state.terrain,
@@ -560,7 +1083,7 @@ class ArenaSession {
               this.emitState();
             } else {
               if (req.wait) continue;
-              const p1Obj = this.state.p1Side?.find(p => p.active);
+              const p1Obj = this.state.p1Side?.find(pk => pk.active);
               const botEval = evaluateChoices(req, this.dex, this.state.p1Active, this.botLevel, this.state.p2Hazards, this.state.p1Hazards, {
                 oppHpPct: p1Obj?.pct ?? 100, weather: this.state.weather, terrain: this.state.terrain,
                 myTeamMap: this.p2TeamMap, oppTeamMap: this.p1TeamMap,
@@ -573,23 +1096,76 @@ class ArenaSession {
     })();
   }
 
-  act(action) {
+  validateAction(action) {
+    const clean = String(action || "").trim();
+    if (clean === "forfeit") return { ok: true, clean };
+    if (this.state.status === "preview") {
+      if (clean === "default" || /^team\s+[1-6]{1,6}$/.test(clean)) {
+        return { ok: true, clean };
+      }
+      return { ok: false, error: "Choose your Team Preview order (e.g. 'team 123456' or 'default')." };
+    }
     if (this.state.status !== "active") {
+      return { ok: false, error: "Battle is not active." };
+    }
+    const forced = Boolean(this.state.p1Request?.forceSwitch?.[0]);
+    const activeMon = this.state.p1Side.find(pk => pk.active);
+    const activeIsFainted = Boolean(activeMon && (activeMon.fainted || activeMon.pct <= 0 || activeMon.cur <= 0));
+
+    if (clean.startsWith("move ")) {
+      if (forced || activeIsFainted) {
+        return { ok: false, error: `${activeMon?.species || "Your Pokémon"} has fainted (0 HP) and cannot execute a move! Pick a switch.` };
+      }
+      const mIdx = Number(clean.split(/\s+/)[1]) - 1;
+      const mv = this.state.p1Request?.active?.[0]?.moves?.[mIdx];
+      if (!mv || mv.disabled || (mv.pp !== undefined && mv.pp <= 0)) {
+        return { ok: false, error: "That move is disabled or out of PP." };
+      }
+      if (clean.includes("terastallize") && (this.state.p1UsedTera || !this.state.p1Request?.active?.[0]?.canTerastallize)) {
+        return { ok: false, error: "Terastallization is not available right now." };
+      }
+    } else if (clean.startsWith("switch ")) {
+      const slot = Number(clean.split(/\s+/)[1]);
+      const target = this.state.p1Side.find(pk => pk.slot === slot);
+      if (!target) return { ok: false, error: "Invalid switch slot." };
+      if (target.active) return { ok: false, error: `${target.species} is already in battle.` };
+      if (target.fainted || target.pct <= 0 || target.cur <= 0) {
+        return { ok: false, error: `${target.species} has fainted (0 HP) and cannot switch in!` };
+      }
+    }
+    return { ok: true, clean };
+  }
+
+  act(action) {
+    if (this.state.status === "finished" || this.state.status === "idle") {
       this.emitState();
       return;
     }
-    const clean = String(action || "").trim();
+    const check = this.validateAction(action);
+    if (!check.ok) {
+      process.stdout.write(JSON.stringify({ type: "error", message: check.error }) + "\n");
+      this.emitState();
+      return;
+    }
+    const clean = check.clean;
     if (clean === "forfeit") {
-      this.streams.omniscient.write(">forcewin " + (this.state.botName || "Bot"));
       this.state.winner = "Opponent";
       this.state.status = "finished";
       this.state.p1Request = null;
+      this.state.events = [];
       this.state.log.push("You forfeited the battle.");
+      try { this.streams.omniscient.write(">forcelose p1"); } catch {}
       this.emitState();
       return;
     }
 
-    // Record player's turn decision + info-at-the-time recommendation for Post-Battle AI Coach
+    if (this.state.status === "preview") {
+      this.state.events = [];
+      this.state.p1Request = null;
+      this.streams.p1.write(clean);
+      return;
+    }
+
     if (this.pendingEval && this.state.p1Request) {
       const baseChoice = clean.replace(" terastallize", "").trim();
       const chosenObj = this.pendingEval.ranked.find(r => r.choice === baseChoice) || {
@@ -617,22 +1193,26 @@ class ArenaSession {
   }
 }
 
-const session = new ArenaSession();
-const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
-rl.on("line", line => {
-  try {
-    const cmd = JSON.parse(line);
-    if (cmd.cmd === "start") {
-      session.start(cmd);
-    } else if (cmd.cmd === "act") {
-      session.act(cmd.action);
-    } else if (cmd.cmd === "state") {
-      session.emitState();
-    } else if (cmd.cmd === "quit") {
-      try { session.battleStream?.destroy(); } catch {}
-      process.exit(0);
+if (require.main === module) {
+  const session = new ArenaSession();
+  const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
+  rl.on("line", line => {
+    try {
+      const cmd = JSON.parse(line);
+      if (cmd.cmd === "start") {
+        session.start(cmd);
+      } else if (cmd.cmd === "act") {
+        session.act(cmd.action);
+      } else if (cmd.cmd === "state") {
+        session.emitState();
+      } else if (cmd.cmd === "quit") {
+        try { session.battleStream?.destroy(); } catch {}
+        process.exit(0);
+      }
+    } catch (err) {
+      process.stdout.write(JSON.stringify({ type: "error", message: err.message }) + "\n");
     }
-  } catch (err) {
-    process.stdout.write(JSON.stringify({ type: "error", message: err.message }) + "\n");
-  }
-});
+  });
+}
+
+module.exports = { ArenaSession, parseHp, parseDetailsMeta, buildMoveMeta };

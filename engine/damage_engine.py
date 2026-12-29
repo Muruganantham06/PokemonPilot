@@ -113,8 +113,8 @@ def calculate_single(attacker, defender, move, generation=9, field=None, options
     return _run_calc(payload)
 
 
-def calculate_moves(attacker, defender, moves, generation=9, field=None, options=None):
-    """Calculate up to 6 moves at once in a single @smogon/calc call."""
+def calculate_moves(attacker, defender, moves, generation=9, field=None, options=None, defender_moves=None, include_reverse=False):
+    """Calculate up to 6 moves at once in a single @smogon/calc call (optionally bidirectional)."""
     if not isinstance(moves, list) or not [m for m in moves if str(m or "").strip()]:
         raise ValueError("At least one move is required.")
     payload = {
@@ -122,6 +122,26 @@ def calculate_moves(attacker, defender, moves, generation=9, field=None, options
         "attacker": _normalize_pokemon(attacker),
         "defender": _normalize_pokemon(defender),
         "moves": [str(m).strip() for m in moves if str(m or "").strip()][:6],
+        "field": field or {},
+        "options": options or {},
+    }
+    if include_reverse and isinstance(defender_moves, list):
+        payload["includeReverse"] = True
+        payload["defenderMoves"] = [str(m).strip() for m in defender_moves if str(m or "").strip()][:4]
+    return _run_calc(payload)
+
+
+def calculate_vs_team(attacker, defender_team, moves, generation=9, field=None, options=None):
+    """Calculate an attacker's moves against an entire team of up to 6 defenders."""
+    if not isinstance(defender_team, list) or not defender_team:
+        raise ValueError("At least one defending Pokémon is required.")
+    if not isinstance(moves, list) or not [m for m in moves if str(m or "").strip()]:
+        raise ValueError("At least one move is required.")
+    payload = {
+        "generation": int(generation or 9),
+        "attacker": _normalize_pokemon(attacker),
+        "defenderTeam": [_normalize_pokemon(m) for m in defender_team[:6]],
+        "moves": [str(m).strip() for m in moves if str(m or "").strip()][:4],
         "field": field or {},
         "options": options or {},
     }

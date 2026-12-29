@@ -6,6 +6,8 @@ const {
   Field,
   Side,
 } = require("@smogon/calc");
+let PSDex = null;
+try { PSDex = require("pokemon-showdown").Dex; } catch {}
 
 const STATS = ["hp", "atk", "def", "spa", "spd", "spe"];
 
@@ -85,13 +87,48 @@ function buildField(rawField) {
   if (f.gameType === "Doubles" || f.gameType === "Singles") opts.gameType = f.gameType;
   if (f.weather && f.weather !== "None") opts.weather = f.weather;
   if (f.terrain && f.terrain !== "None") opts.terrain = f.terrain;
-  if (f.isMagicRoom) opts.isMagicRoom = true;
-  if (f.isWonderRoom) opts.isWonderRoom = true;
-  if (f.isGravity) opts.isGravity = true;
+  for (const key of ["isMagicRoom", "isWonderRoom", "isGravity", "isBeadsOfRuin", "isSwordOfRuin", "isTabletsOfRuin", "isVesselOfRuin"]) {
+    if (f[key]) opts[key] = true;
+  }
   if (f.isRuins) opts.isRuins = f.isRuins;
   if (f.attackerSide) opts.attackerSide = new Side(f.attackerSide);
   if (f.defenderSide) opts.defenderSide = new Side(f.defenderSide);
   return new Field(opts);
+}
+
+function effectiveSpeed(mon, sideObj, weather) {
+  let spe = Number(mon.stats?.spe || 0);
+  if (sideObj?.isTailwind) spe *= 2;
+  const item = String(mon.item || "").toLowerCase();
+  if (item === "choice scarf") spe = Math.floor(spe * 1.5);
+  else if (item === "iron ball" || item.startsWith("power ")) spe = Math.floor(spe * 0.5);
+  if (mon.status === "par") spe = Math.floor(spe * 0.5);
+  const ab = String(mon.ability || "").toLowerCase();
+  const w = String(weather || "").toLowerCase();
+  if ((ab === "swift swim" && w.includes("rain")) || (ab === "chlorophyll" && w.includes("sun")) || (ab === "sand rush" && w.includes("sand")) || (ab === "slush rush" && (w.includes("snow") || w.includes("hail")))) {
+    spe *= 2;
+  }
+  return Math.max(1, Math.floor(spe));
+}
+
+function computeSpeedComparison(gen, attackerRaw, defenderRaw, fieldRaw) {
+  const atk = buildPokemon(gen, attackerRaw);
+  const def = buildPokemon(gen, defenderRaw);
+  const f = fieldRaw || {};
+  const atkSpe = effectiveSpeed(atk, f.attackerSide, f.weather);
+  const defSpe = effectiveSpeed(def, f.defenderSide, f.weather);
+  const tr = Boolean(f.isTrickRoom);
+  let faster = "tie";
+  if (atkSpe !== defSpe) {
+    const atkFirst = tr ? atkSpe < defSpe : atkSpe > defSpe;
+    faster = atkFirst ? "attacker" : "defender";
+  }
+  return {
+    attackerSpeed: atkSpe,
+    defenderSpeed: defSpe,
+    trickRoom: tr,
+    faster,
+  };
 }
 
 function getEffectiveness(gen, moveType, defTypes, isGrounded = true) {
@@ -165,6 +202,19 @@ function computeMoveResult(gen, attackerRaw, defenderRaw, moveName, fieldRaw, op
   const guaranteedKO = maxDmg > 0 && minDmg >= defCurHP;
   const possibleKO = maxDmg >= defCurHP && defCurHP > 0;
 
+  let twoHkoChance = null;
+  let threeHkoChance = null;
+  if (koChanceObj.n === 2) twoHkoChance = Number(((koChanceObj.chance || 0) * 100).toFixed(1));
+  else if (koChanceObj.n === 3) threeHkoChance = Number(((koChanceObj.chance || 0) * 100).toFixed(1));
+  else if (guaranteedKO || ohkoPct >= 100) { twoHkoChance = 100; threeHkoChance = 100; }
+
+  const metaMove = (PSDex && PSDex.moves.get(move.name)) || gen.moves.get(String(move.name || "").toLowerCase().replace(/[^a-z0-9]/g, "")) || {};
+  const isSpread = field.gameType === "Doubles" && (move.target === "allAdjacent" || move.target === "allAdjacentFoes" || metaMove.target === "allAdjacent" || metaMove.target === "allAdjacentFoes");
+  const moveAccuracy = metaMove.accuracy === true ? 100 : (typeof metaMove.accuracy === "number" ? metaMove.accuracy : null);
+  const movePriority = Number(move.priority || metaMove.priority || 0);
+  const recoil = move.recoil || metaMove.recoil || null;
+  const drain = move.drain || metaMove.drain || null;
+
   // Always compute crit comparison unless already forced crit
   let critRange = null;
   let critPercentRange = null;
@@ -206,8 +256,14 @@ function computeMoveResult(gen, attackerRaw, defenderRaw, moveName, fieldRaw, op
     moveType: move.type,
     category: move.category,
     basePower: move.bp || 0,
+    accuracy: moveAccuracy,
+    priority: movePriority,
+    isSpread,
+    recoil,
+    drain,
     hits: move.hits || 1,
     isCrit: Boolean(moveOpts.isCrit),
+    useZ: Boolean(moveOpts.useZ),
     defenderMaxHP: defMaxHP,
     defenderCurHP: defCurHP,
     attackerStats: attacker.stats,
@@ -219,6 +275,8 @@ function computeMoveResult(gen, attackerRaw, defenderRaw, moveName, fieldRaw, op
     guaranteedKO,
     possibleKO,
     ohkoChance: ohkoPct,
+    twoHkoChance,
+    threeHkoChance,
     koChance: koChanceObj.chance ? Number((koChanceObj.chance * 100).toFixed(1)) : ohkoPct,
     hitsRequired,
     koText: move.category === "Status" ? "Status move" : (koChanceObj.text || (guaranteedKO ? "guaranteed OHKO" : "")),
@@ -235,7 +293,46 @@ function handleRequest(input) {
     throw new Error(`Generation ${generation} is not supported.`);
   }
 
-  // Multi-move mode (used by Phase 2 Calculator UI & engines)
+  // vs-Team Matchup Matrix mode
+  if (Array.isArray(input.defenderTeam) && input.defenderTeam.length) {
+    const moves = Array.isArray(input.moves) ? input.moves.filter(m => m && String(m).trim()).slice(0, 4) : [];
+    const matchups = [];
+    for (const defMon of input.defenderTeam.slice(0, 6)) {
+      const defMoves = [];
+      let best = null;
+      for (const mv of moves) {
+        try {
+          const r = computeMoveResult(gen, input.attacker, defMon, String(mv).trim(), input.field, input.options || {});
+          defMoves.push({
+            move: r.move,
+            damagePercentRange: r.damagePercentRange,
+            koText: r.koText,
+            ohkoChance: r.ohkoChance,
+            effectiveness: r.effectiveness,
+          });
+          if (!best || r.damagePercentRange[1] > best.damagePercentRange[1]) best = r;
+        } catch (err) {
+          defMoves.push({ move: String(mv), error: err.message });
+        }
+      }
+      matchups.push({
+        defender: defMon.species || defMon.name,
+        bestMove: best ? best.move : "",
+        bestPercentRange: best ? best.damagePercentRange : [0, 0],
+        bestKoText: best ? best.koText : "",
+        moves: defMoves,
+        speed: computeSpeedComparison(gen, input.attacker, defMon, input.field),
+      });
+    }
+    return {
+      success: true,
+      generation,
+      attacker: input.attacker?.species,
+      matchups,
+    };
+  }
+
+  // Multi-move mode (used by Calculator UI & engines)
   if (Array.isArray(input.moves)) {
     const results = [];
     for (const mv of input.moves) {
@@ -246,12 +343,31 @@ function handleRequest(input) {
         results.push({ success: false, move: String(mv), error: err.message });
       }
     }
+    let reverseResults = null;
+    if (input.includeReverse && Array.isArray(input.defenderMoves)) {
+      const revField = {
+        ...(input.field || {}),
+        attackerSide: input.field?.defenderSide || {},
+        defenderSide: input.field?.attackerSide || {},
+      };
+      reverseResults = [];
+      for (const mv of input.defenderMoves.slice(0, 4)) {
+        if (!mv || !String(mv).trim()) continue;
+        try {
+          reverseResults.push(computeMoveResult(gen, input.defender, input.attacker, String(mv).trim(), revField, {}));
+        } catch (err) {
+          reverseResults.push({ success: false, move: String(mv), error: err.message });
+        }
+      }
+    }
     return {
       success: true,
       generation,
       attacker: input.attacker?.species,
       defender: input.defender?.species,
+      speedComparison: computeSpeedComparison(gen, input.attacker, input.defender, input.field),
       results,
+      reverseResults,
     };
   }
 

@@ -1,6 +1,7 @@
 import json
 import re
 from engine.node_runner import run_node_script
+from engine.fuzzy_search import fold_text as fuzzy_fold_text, normalize_id as fuzzy_norm_id, score_match as fuzzy_score_match
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -49,8 +50,13 @@ _CACHE = {
 }
 
 
+def _fold_text(value):
+    s = str(value or "").replace("\u2019", "'").replace("\u2018", "'").replace("\u02bc", "'")
+    return s.lower().strip()
+
+
 def normalize_key(value):
-    return "".join(ch.lower() for ch in str(value or "") if ch.isalnum())
+    return "".join(ch.lower() for ch in _fold_text(value) if ch.isalnum())
 
 
 def _ensure_loaded():
@@ -126,51 +132,118 @@ def get_move_types():
     return list(STANDARD_TYPES)
 
 
-def search_species(query="", type_filter="", tier_filter="", limit=30):
+def search_species(query="", type_filter="", tier_filter="", limit=30, include_all=False):
     _ensure_loaded()
-    q = str(query or "").lower().strip()
+    q = _fold_text(query)
     q_norm = normalize_key(q)
+    q_num = int(q.lstrip("#")) if q.lstrip("#").isdigit() else None
     t_filter = str(type_filter or "").strip().lower()
     tr_filter = str(tier_filter or "").strip().lower()
-    limit = max(1, min(100, int(limit or 30)))
+    limit = max(1, min(2000, int(limit or 30)))
 
     matches = []
+    fuzzy_matches = []
     for sp in _CACHE["species"]:
         name = sp.get("name", "")
         if not name:
             continue
-        # Skip pure CAP/unreleased glitches unless specifically searched
-        if not q and sp.get("isNonstandard") in ("CAP", "Custom", "Unobtainable"):
+        # Skip pure CAP/unreleased glitches only when not explicitly requesting all species
+        if not include_all and not q and sp.get("isNonstandard") in ("CAP", "Custom", "Unobtainable"):
             continue
-        name_low = name.lower()
+        name_low = _fold_text(name)
         pid = sp.get("id", "")
+        sp_num = sp.get("num")
 
-        if q and not (q in name_low or (q_norm and q_norm in pid)):
-            continue
         if t_filter and t_filter not in [t.lower() for t in sp.get("types", [])]:
             continue
         if tr_filter and str(sp.get("tier", "")).lower() != tr_filter:
             continue
 
+        usage = _CACHE["usage_boost"].get(name.lower().strip(), _CACHE["usage_boost"].get(name_low, 0.0))
+        is_alt = 1 if ("-" in name and usage < 0.01) else 0
+
         if q:
-            if name_low.startswith(q) or pid.startswith(q_norm):
+            if q_num is not None:
+                if sp_num != q_num:
+                    continue
                 rank = 0
-            elif any(part.startswith(q) for part in name_low.replace("-", " ").split()):
-                rank = 1
+                is_fuzzy = False
+                sim = 1.0
             else:
-                rank = 2
+                f_res = fuzzy_score_match(query, name, pid)
+                if f_res is None:
+                    continue
+                rank, sim, is_fuzzy = f_res
+                if is_fuzzy:
+                    entry = dict(sp)
+                    entry["sprite"] = get_sprite_id(sp)
+                    entry["usage"] = round(usage * 100, 2)
+                    entry["fuzzy"] = True
+                    entry["similarity"] = round(sim, 3)
+                    fuzzy_matches.append(((rank, -sim, -usage, is_alt, len(name), name_low), entry))
+                    continue
         else:
             rank = 0
+            is_fuzzy = False
+            sim = 1.0
 
-        usage = _CACHE["usage_boost"].get(name_low, 0.0)
-        is_alt = 1 if ("-" in name and usage < 0.01) else 0
         entry = dict(sp)
         entry["sprite"] = get_sprite_id(sp)
         entry["usage"] = round(usage * 100, 2)
+        if q:
+            entry["fuzzy"] = is_fuzzy
         matches.append(((rank, -usage, is_alt, len(name), name_low), entry))
 
     matches.sort(key=lambda item: item[0])
-    return [item[1] for item in matches[:limit]]
+    out = [item[1] for item in matches[:limit]]
+    if q and len(out) < min(limit, 10) and fuzzy_matches:
+        fuzzy_matches.sort(key=lambda item: item[0])
+        out.extend(item[1] for item in fuzzy_matches[: max(0, limit - len(out))])
+    return out
+
+
+def search_items(query="", allow_mega=True, allow_z=True, limit=100):
+    """Search complete battle item database including competitive items, Mega Stones & Z-Crystals."""
+    _ensure_loaded()
+    from engine.generator_service import get_item_flags
+    flags = get_item_flags()
+    q = _fold_text(query)
+    q_norm = normalize_key(q)
+    limit = max(1, min(1000, int(limit or 100)))
+    exact = []
+    fuzzy = []
+    for it in _CACHE["items"]:
+        if not isinstance(it, dict):
+            continue
+        name = it.get("name", "")
+        if not name:
+            continue
+        iid = str(it.get("id", "")).lower()
+        fl = flags.get(name.lower()) or flags.get(iid) or {}
+        is_mega = bool(it.get("megaStone") or fl.get("megaStone")) or (iid.endswith(("itex", "itey", "ite")) and "charizardite" in iid)
+        is_z = bool(it.get("zMove") or fl.get("zMove")) or iid.endswith("iumz")
+        if is_mega and not allow_mega:
+            continue
+        if is_z and not allow_z:
+            continue
+        if q:
+            f_res = fuzzy_score_match(query, name, iid)
+            if f_res is None:
+                continue
+            rank, sim, is_fuzzy = f_res
+            row = {**it, "isMega": is_mega, "isZ": is_z, "fuzzy": is_fuzzy}
+            if is_fuzzy:
+                fuzzy.append(((rank, -sim, name), row))
+            else:
+                exact.append(((rank, -sim, name), row))
+        else:
+            exact.append(((0, -1.0, name), {**it, "isMega": is_mega, "isZ": is_z, "fuzzy": False}))
+    exact.sort(key=lambda x: x[0])
+    out = [x[1] for x in exact[:limit]]
+    if q and len(out) < min(limit, 10) and fuzzy:
+        fuzzy.sort(key=lambda x: x[0])
+        out.extend(x[1] for x in fuzzy[: max(0, limit - len(out))])
+    return out
 
 
 def get_learnset(format_id, species_name):
@@ -234,8 +307,11 @@ def search_moves(
 
         if legal_only and species and not is_legal:
             continue
-        if q and q not in name.lower() and q not in str(mv.get("shortDesc", "")).lower():
-            continue
+        if q:
+            in_desc = q in str(mv.get("shortDesc", "")).lower()
+            f_res = fuzzy_score_match(query, name, m_id)
+            if not in_desc and f_res is None:
+                continue
         if t_filter and str(mv.get("type", "")).lower() != t_filter:
             continue
         if cat_filter and str(mv.get("category", "")).lower() != cat_filter:

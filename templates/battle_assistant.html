@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PokémonPilot — Battle Assistant</title>
+<link rel="icon" type="image/png" href="/static/art/captain-pikachu-art.png">
+<link rel="stylesheet" href="/static/theme.css">
+<script src="/static/theme.js"></script>
+<script src="/static/library.js"></script>
+<style>
+:root{--ps-bg:#22262e;--ps-surface:#2c313c;--ps-panel:#252a33;--ps-border:#454f61;--ps-text:#e9eef5;--ps-muted:#9eacc2;--good:#42c88a;--warn:#f0b84e;--bad:#eb6c78}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;background:var(--ps-bg);color:var(--ps-text);font-family:Verdana,Arial,sans-serif;font-size:12.5px}
+header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 16px;background:linear-gradient(180deg,#3d4f69,#2e3b4f);border-bottom:2px solid #5f82b0}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:50px;height:50px;border-radius:10px;overflow:hidden;flex-shrink:0}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.brand h1{margin:0;font-size:16px;color:#fff}.brand small{color:#c9d7eb;font-size:11px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#e0e8f5;text-decoration:none;background:#263242;border:1px solid #4c6485;border-radius:4px;padding:5px 8px;font-size:11.5px;font-weight:bold}
+nav a.active{background:#5f82b0;border-color:#91b3e0;color:#fff}
+.wrap{max-width:1360px;margin:0 auto;padding:14px 16px 60px}
+.box{background:var(--ps-surface);border:1px solid var(--ps-border);border-radius:7px;padding:14px;margin-bottom:14px}
+.title{font-size:11.5px;font-weight:bold;text-transform:uppercase;letter-spacing:.5px;color:#9cc0f2;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+input,select,textarea,button{font-family:inherit;font-size:12px;color:var(--ps-text);background:#1d2128;border:1px solid #505b70;border-radius:4px;padding:7px 9px}
+button{cursor:pointer;font-weight:bold;background:#374050;border-color:#58657c}
+button.primary{background:linear-gradient(180deg,#5982bd,#41669c);border-color:#7ba4de;color:#fff}
+button.good{background:#1d6b47;border-color:#42c88a;color:#fff}
+button.danger{background:#5b2930;border-color:#9f4854;color:#ffd0d6}
+.setup-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--ps-panel);border:1px solid #3e4a5e;border-radius:6px;padding:11px}
+.ba-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;border-bottom:1px solid var(--ps-border);padding-bottom:8px}
+.ba-tab{padding:6px 10px;border-radius:5px;background:#263242;border:1px solid #445773;color:#d6e4f7;font-size:11.5px;cursor:pointer}
+.ba-tab.active{background:#2563eb;border-color:#60a5fa;color:#fff}
+.badge{display:inline-block;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:800;text-transform:uppercase;margin:1px 2px 1px 0}
+.b-conf,.win{background:#163d2c;color:#8ef0be;border:1px solid #2ea06c}
+.b-inf{background:#1d3557;color:#a5c8ff;border:1px solid #4b79b8}
+.b-est{background:#473715;color:#ffd984;border:1px solid #a87b22}
+.b-unk,.loss{background:#472026;color:#ffadb9;border:1px solid #9f3e4c}
+.chip{display:inline-block;padding:2px 7px;border-radius:999px;background:#1e293b;border:1px solid #475569;color:#dbeafe;font-size:10.5px;margin:2px}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th,td{padding:6px 8px;border-bottom:1px solid #364052;text-align:left;vertical-align:top}
+th{background:#303d52;color:#dce8fa;font-size:10px;text-transform:uppercase}
+.err{color:#ffadb9;background:#3a1d24;border:1px solid #8f3a47;padding:8px 10px;border-radius:5px;margin-top:8px;display:none}
+.ok{color:#8ef0be;background:#1a3a2d;border:1px solid #2e8b60;padding:8px 10px;border-radius:5px;margin-top:8px;display:none}
+.rec-hero{background:linear-gradient(135deg,#1b2c47,#172338);border:1px solid #4e78b5;border-radius:6px;padding:12px;margin-bottom:10px}
+@media(max-width:860px){.setup-grid,.grid2{grid-template-columns:1fr}.ba-tabs{flex-wrap:nowrap;overflow-x:auto}.ba-tab{flex-shrink:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><img src="/static/art/captain-pikachu-art.png" alt="PokémonPilot"></div>
+    <div><h1>PokémonPilot</h1><small>Unified Intelligent Battle Assistant</small></div>
+  </div>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/generator">Generator</a>
+    <a href="/team">Team</a>
+    <a href="/calculator">Calc</a>
+    <a href="/arena">Arena</a>
+    <a href="/battle-assistant" class="active">Battle Assistant</a>
+    <a href="/replay-analyzer">Replay Analyzer</a>
+    <a href="/analytics">Stats</a>
+    <a href="/account">Discord</a>
+    <a href="/settings">⚙</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="ba-tabs">
+    <button class="ba-tab active" data-t="setup" onclick="switchTab('setup')">1. Session Setup</button>
+    <button class="ba-tab" data-t="team" onclick="switchTab('team')">2. My Team</button>
+    <button class="ba-tab" data-t="log" onclick="switchTab('log')">3. Battle Log</button>
+    <button class="ba-tab" data-t="state" onclick="switchTab('state')">4. Current Battle</button>
+    <button class="ba-tab" data-t="recs" onclick="switchTab('recs')">5. Recommended Moves</button>
+    <button class="ba-tab" data-t="damage" onclick="switchTab('damage')">6. Damage Analysis</button>
+    <button class="ba-tab" data-t="opponent" onclick="switchTab('opponent')">7. Opponent Intelligence</button>
+    <button class="ba-tab" data-t="overlay" onclick="switchTab('overlay')">8. Overlay Settings</button>
+    <button class="ba-tab" data-t="history" onclick="switchTab('history')">9. Session History</button>
+  </div>
+
+  <div id="errBox" class="err"></div>
+  <div id="okBox" class="ok"></div>
+
+  <!-- 1. Session Setup -->
+  <section id="sec_setup" class="box">
+    <div class="title"><span>Start Unified Battle Assistant Session</span><span id="activeSessBadge" style="font-size:11px;color:#8ef0be"></span></div>
+    <div class="setup-grid">
+      <div><label style="font-size:10.5px;color:var(--ps-muted)">Showdown Username *</label><input id="baUser" placeholder="YourShowdownName" style="width:100%"></div>
+      <div><label style="font-size:10.5px;color:var(--ps-muted)">Current ELO / Rating *</label><input id="baElo" type="number" min="100" max="3500" value="1300" style="width:100%"></div>
+      <div><label style="font-size:10.5px;color:var(--ps-muted)">Battle Format *</label><select id="baFormat" style="width:100%"><option value="gen9ou">Gen 9 OU</option><option value="gen9nationaldex">National Dex OU</option></select></div>
+      <div><label style="font-size:10.5px;color:var(--ps-muted)">Intelligence Level</label><select id="baLevel" onchange="onLevelChange()" style="width:100%">
+        <option value="balanced" selected>Balanced (Default)</option>
+        <option value="high">High</option>
+        <option value="expert">Expert</option>
+        <option value="adaptive">Adaptive</option>
+      </select></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+      <label style="font-size:11px;color:var(--ps-muted)">Complete Team Importable Paste *</label>
+      <select id="baLibSel" onchange="loadFromLib(this.value)" style="padding:4px 8px;font-size:11px"><option value="">Load Saved Library Team…</option></select>
+      <button type="button" onclick="loadSampleTeam()" style="padding:4px 8px;font-size:11px">🎲 Load Sample Team</button>
+    </div>
+    <textarea id="baTeamPaste" rows="7" style="width:100%;font-family:Consolas,monospace;font-size:11px" placeholder="Paste your validated 6-Pokémon Showdown team here..."></textarea>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <button type="button" class="primary" onclick="startSession()">▶ Start Battle Session</button>
+      <button type="button" onclick="resetSessionLog()" id="resetLogBtn" disabled>↻ Reset Log</button>
+    </div>
+  </section>
+
+  <!-- 2. My Team -->
+  <section id="sec_team" class="box" hidden><div class="title">Validated Session Team</div><div id="myTeamBox" class="grid2">Start a session to inspect your validated team.</div></section>
+
+  <!-- 3. Battle Log Input -->
+  <section id="sec_log" class="box" hidden>
+    <div class="title"><span>Paste Full Battle Log or Turn Update</span><button type="button" onclick="loadSampleLog()" style="padding:4px 8px;font-size:11px">Load Sample Turn</button></div>
+    <textarea id="baLogInput" rows="7" style="width:100%;font-family:Consolas,monospace;font-size:11px" placeholder="Paste complete log, new turn update, or multiple turns from Pokémon Showdown..."></textarea>
+    <div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button type="button" class="good" onclick="submitBattleLog()">Analyze Log Update</button>
+      <label style="font-size:11.5px;cursor:pointer"><input type="checkbox" id="baReplaceCb"> Replace / correct previous log</label>
+      <span id="logStatus" style="font-size:11.5px;color:#ffd08a"></span>
+    </div>
+  </section>
+
+  <!-- 4. Current Battle State -->
+  <section id="sec_state" class="box" hidden><div class="title">Current Battle State</div><div id="stateBox">No battle log analyzed yet.</div></section>
+
+  <!-- 5. Move Recommendations -->
+  <section id="sec_recs" class="box" hidden><div class="title"><span>Recommended Moves & Switches</span><span id="recLevelTag"></span></div><div id="recsBox">Submit a battle log to receive recommendations.</div></section>
+
+  <!-- 6. Damage Analysis -->
+  <section id="sec_damage" class="box" hidden><div class="title">Deterministic @smogon/calc Damage Analysis</div><div id="dmgBox">No damage calculations yet.</div></section>
+
+  <!-- 7. Opponent Intelligence -->
+  <section id="sec_opponent" class="box" hidden><div class="title">Opponent Intelligence (CONFIRMED / INFERRED / ESTIMATED / UNKNOWN)</div><div id="oppBox">No opponent information revealed yet.</div></section>
+
+  <!-- 8. Overlay Settings -->
+  <section id="sec_overlay" class="box" hidden>
+    <div class="title">Screen Overlay & Mode Settings (Strictly Read-Only)</div>
+    <div class="grid2">
+      <div class="card">
+        <b>Mode Selection</b>
+        <div style="margin-top:8px">
+          <label style="display:block;margin-bottom:6px;cursor:pointer"><input type="radio" name="ovMode" value="normal" checked> <b>Normal Mode</b> — Paste battle logs right here.</label>
+          <label style="display:block;cursor:pointer"><input type="radio" name="ovMode" value="overlay"> <b>Overlay Mode</b> — Read-only floating panel via authorized browser extension.</label>
+        </div>
+        <p style="font-size:11px;color:var(--ps-muted);margin-top:10px">Privacy guarantee: never bypasses Showdown spectator rules, never requests passwords, never clicks or executes moves automatically.</p>
+      </div>
+      <div class="card">
+        <b>Google Chrome Extension (Manifest V3 · Overlay + Side Panel)</b>
+        <ol style="font-size:11.5px;color:var(--ps-muted);padding-left:18px;margin:6px 0 10px;line-height:1.55">
+          <li>Download &amp; unzip the extension below.</li>
+          <li>Open <code>chrome://extensions</code> and enable <b>Developer mode</b>.</li>
+          <li>Click <b>Load unpacked</b> and pick the extracted folder.</li>
+          <li>Open <code>play.pokemonshowdown.com</code>, click the PokémonPilot icon, paste your Session ID, and click <b>START</b>.</li>
+        </ol>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+          <a href="/live-coach/extension"><button type="button" class="primary">⬇ Download Chrome Extension (.zip)</button></a>
+          <button type="button" onclick="if(curSession){navigator.clipboard.writeText(curSession.id);showOk('Copied Session ID: '+curSession.id);}else{showErr('Start a session first.');}">Copy Session ID</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Session History & Auto Data Sync -->
+  <section id="sec_history" class="box" hidden>
+    <div class="title"><span>Persistent Session History</span><button type="button" onclick="loadSessions()">↻ Refresh</button></div>
+    <div style="overflow-x:auto;margin-bottom:14px">
+      <table><thead><tr><th>ID</th><th>Username</th><th>Format</th><th>ELO</th><th>Level</th><th>Turn</th><th>Status</th><th>Actions</th></tr></thead><tbody id="sessBody"></tbody></table>
+    </div>
+    <div class="title"><span>Automatic Competitive Data Synchronization</span><button type="button" onclick="runDataSync()">↻ Run Sync Now</button></div>
+    <div id="syncStatusBox" class="card">Loading sync status...</div>
+  </section>
+</main>
+
+<script>
+const ACTIVE_KEY = "pokemonpilot-ba-session-id";
+let curSession = null;
+
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function showErr(m){const e=document.getElementById("errBox");e.style.display=m?"block":"none";e.textContent=m||"";}
+function showOk(m){const e=document.getElementById("okBox");e.style.display=m?"block":"none";e.textContent=m||"";if(m)setTimeout(()=>e.style.display="none",3500);}
+function confBadge(c){const u=String(c||"UNKNOWN").toUpperCase();const cls=u==="CONFIRMED"?"b-conf":u==="INFERRED"?"b-inf":(u==="ESTIMATED"||u==="PARTIAL")?"b-est":"b-unk";return `<span class="badge ${cls}">${esc(u)}</span>`;}
+function switchTab(t){
+  document.querySelectorAll(".ba-tab").forEach(b=>b.classList.toggle("active",b.dataset.t===t));
+  ["setup","team","log","state","recs","damage","opponent","overlay","history"].forEach(id=>{
+    document.getElementById("sec_"+id).hidden = id!==t;
+  });
+  if(t==="history"){loadSessions();loadSyncStatus();}
+}
+
+function applySession(s){
+  curSession=s;
+  localStorage.setItem(ACTIVE_KEY, s.id);
+  document.getElementById("activeSessBadge").textContent=`Active: ${s.username} · ${s.format_id} · Turn ${s.turn} (${s.intelligence_level.toUpperCase()})`;
+  document.getElementById("baLevel").value=s.intelligence_level;
+  document.getElementById("resetLogBtn").disabled=false;
+  renderAll();
+}
+
+function renderAll(){
+  if(!curSession) return;
+  const team=curSession.team||[];
+  document.getElementById("myTeamBox").innerHTML=team.map(m=>`<div class="card"><b>${esc(m.name||m.species)}</b>${m.item?` @ ${esc(m.item)}`:""}<div style="font-size:11px;color:var(--ps-muted)">${esc(m.ability||"")} · ${esc(m.nature||"")}${m.tera?` · Tera ${esc(m.tera)}`:""}</div><div style="margin-top:4px">${(m.moves||[]).map(mv=>`<span class="chip">${esc(mv)}</span>`).join("")}</div></div>`).join("");
+
+  const st=curSession.last_state||{};
+  if(st.turn){
+    document.getElementById("stateBox").innerHTML=`<div class="grid2">
+      <div class="card"><b>Turn ${st.turn}</b> · Weather: ${esc(st.weather||"None")} · Terrain: ${esc(st.terrain||"None")}${st.trick_room?' · <span class="badge b-est">Trick Room</span>':""}
+        <div style="margin-top:6px"><b>Your Active:</b> ${(st.player_active||[]).map(a=>`${esc(a.species)} (${a.hp_pct}%)`).join(" + ")||"—"}</div>
+        <div><b>Opp Active:</b> ${(st.opp_active||[]).map(a=>`${esc(a.species)} (${a.hp_pct}%)`).join(" + ")||"—"}</div>
+        <div style="margin-top:6px">Remaining: You <b>${st.player_remaining}</b> / Opp <b>${st.opp_remaining}</b></div>
+      </div>
+      <div class="card"><b>Field & Recent Events</b>
+        <div>Your Hazards: ${esc((st.player_hazards||[]).join(", ")||"None")}</div>
+        <div>Opp Hazards: ${esc((st.opp_hazards||[]).join(", ")||"None")}</div>
+        <ul style="padding-left:18px;margin:6px 0">${(st.recent_events||[]).map(e=>`<li>${esc(e)}</li>`).join("")||"<li>—</li>"}</ul>
+      </div>
+    </div>`;
+  }
+
+  const r=curSession.last_recommendation||{};
+  if(r.best_move || r.best_switch){
+    document.getElementById("recLevelTag").innerHTML=`<span class="badge b-inf">Requested: ${esc(r.requested_level)}</span> <span class="badge b-conf">Active Engine: ${esc(r.effective_level)}</span>`;
+    document.getElementById("recsBox").innerHTML=`
+      <div class="rec-hero"><b>Reasoning:</b> ${esc(r.reasoning||"")}</div>
+      <div class="grid2">
+        <div class="card"><b>Best Move</b><div style="font-size:15px;color:#8ef0be;margin:4px 0">${r.best_move?`${esc(r.best_move.move)} (${r.best_move.score}/100)`:'—'}</div><small>${esc(r.best_move?.reasoning||"")}</small></div>
+        <div class="card"><b>Second-Best Move</b><div style="font-size:15px;margin:4px 0">${r.second_best_move?`${esc(r.second_best_move.move)} (${r.second_best_move.score}/100)`:'—'}</div><small>${esc(r.second_best_move?.reasoning||"")}</small></div>
+        <div class="card"><b>Best Switch</b><div style="font-size:15px;color:#9cc0f2;margin:4px 0">${r.best_switch?`${esc(r.best_switch.species)} (${r.best_switch.score}/100)`:'—'}</div><small>${esc(r.best_switch?.reasoning||"")}</small></div>
+        <div class="card"><b>Alternative Switch</b><div style="font-size:15px;margin:4px 0">${r.alternative_switch?`${esc(r.alternative_switch.species)} (${r.alternative_switch.score}/100)`:'—'}</div><small>${esc(r.alternative_switch?.reasoning||"")}</small></div>
+      </div>
+      <div class="card" style="margin-top:10px"><b>Opponent Response Analysis</b><ul style="padding-left:18px;margin:5px 0">${(r.opponent_response_analysis||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+    `;
+  }
+
+  const dmg=r.damage_prediction||[];
+  const ret=r.opponent_retaliation_calc||[];
+  if(dmg.length || ret.length){
+    const row=arr=>arr.map(x=>`<tr><td><b>${esc(x.move)}</b></td><td>${Number(x.minPercent||0).toFixed(1)}% – ${Number(x.maxPercent||0).toFixed(1)}%</td><td>${esc(x.koChance||"")}</td></tr>`).join("");
+    document.getElementById("dmgBox").innerHTML=`<div class="grid2">
+      <div class="card"><b>Your Attacks (@smogon/calc)</b><table><thead><tr><th>Move</th><th>Damage %</th><th>KO</th></tr></thead><tbody>${row(dmg)||"<tr><td colspan='3'>—</td></tr>"}</tbody></table></div>
+      <div class="card"><b>Opponent Retaliation (High/Expert)</b><table><thead><tr><th>Revealed Move</th><th>Damage %</th><th>KO</th></tr></thead><tbody>${row(ret)||"<tr><td colspan='3'>Switch to High/Expert or wait for revealed moves.</td></tr>"}</tbody></table></div>
+    </div>`;
+  }
+
+  const opp=r.opponent_intelligence?.pokemon||[];
+  if(opp.length){
+    document.getElementById("oppBox").innerHTML=`<div class="grid2">${opp.map(m=>`<div class="card"><b>${esc(m.species)}</b> Lv ${m.level} ${confBadge(m.level_confidence)}<div style="margin:4px 0">Item: ${esc(m.revealed_item||"UNKNOWN")} ${confBadge(m.item_confidence)} · Ability: ${esc(m.revealed_ability||"UNKNOWN")} ${confBadge(m.ability_confidence)}</div><div>Moves: ${esc((m.revealed_moves||[]).join(", ")||"None revealed yet")} ${confBadge(m.moves_confidence)}</div>${m.speed_range?`<div style="font-size:11px;color:var(--ps-muted);margin-top:3px">Speed ${confBadge("ESTIMATED")}: ${m.speed_range.min_possible}–${m.speed_range.max_possible} (Scarf ${m.speed_range.max_with_scarf})</div>`:""}</div>`).join("")}</div>`;
+  }
+}
+
+async function startSession(){
+  showErr(""); showOk("");
+  const res=await fetch("/api/battle-assistant/sessions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+    username:document.getElementById("baUser").value.trim(),
+    elo:Number(document.getElementById("baElo").value),
+    format:document.getElementById("baFormat").value,
+    team_paste:document.getElementById("baTeamPaste").value,
+    level:document.getElementById("baLevel").value,
+  })});
+  const d=await res.json();
+  if(!res.ok){showErr(d.error||"Session setup invalid.");return;}
+  applySession(d);
+  showOk(`Session ${d.id} started & validated (${d.intelligence_level.toUpperCase()}).`);
+  switchTab("log");
+}
+
+async function onLevelChange(){
+  if(!curSession) return;
+  const res=await fetch(`/api/battle-assistant/sessions/${encodeURIComponent(curSession.id)}/level`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({level:document.getElementById("baLevel").value})});
+  const d=await res.json();
+  if(res.ok){applySession(d);showOk(`Intelligence level switched to ${d.intelligence_level.toUpperCase()}.`);}
+}
+
+async function submitBattleLog(){
+  showErr("");
+  if(!curSession){showErr("Start a validated session first in Tab 1.");switchTab("setup");return;}
+  const res=await fetch(`/api/battle-assistant/sessions/${encodeURIComponent(curSession.id)}/log`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+    log:document.getElementById("baLogInput").value,
+    replace:document.getElementById("baReplaceCb").checked,
+  })});
+  const d=await res.json();
+  if(!res.ok){showErr(d.error||"Could not parse battle log.");return;}
+  applySession(d);
+  document.getElementById("logStatus").textContent=`Processed (+${d.lines_added||0} new lines) · Turn ${d.turn}`;
+  switchTab("recs");
+}
+
+async function resetSessionLog(){
+  if(!curSession || !confirm("Reset battle log for this session? Your team & setup stay saved.")) return;
+  const res=await fetch(`/api/battle-assistant/sessions/${encodeURIComponent(curSession.id)}/reset`,{method:"POST"});
+  const d=await res.json();
+  if(res.ok){applySession(d);showOk("Battle log reset.");}
+}
+
+async function loadFromLib(id){
+  if(!id || !window.PokemonPilotLib) return;
+  try{
+    const d=await window.PokemonPilotLib.loadTeam(id);
+    document.getElementById("baTeamPaste").value=window.PokemonPilotLib.toShowdownPaste(d.team||[], d.format);
+    document.getElementById("baFormat").value=d.format;
+  }catch(e){showErr(e.message);}
+}
+async function loadSampleTeam(){
+  const fmt=document.getElementById("baFormat").value;
+  try{
+    const res=await fetch(`/api/team/random-sample?format=${encodeURIComponent(fmt)}`);
+    const d=await res.json();
+    if(res.ok && d.team && window.PokemonPilotLib){
+      document.getElementById("baTeamPaste").value=window.PokemonPilotLib.toShowdownPaste(d.team, fmt);
+      showOk(`Loaded random legal sample "${d.name}".`);
+    }
+  }catch(e){showErr(e.message);}
+}
+function loadSampleLog(){
+  const u=document.getElementById("baUser").value.trim()||"PilotPlayer";
+  document.getElementById("baUser").value=u;
+  document.getElementById("baLogInput").value=[`|player|p1|${u}|`,`|player|p2|Opponent|`,`|tier|[Gen 9] OU`,`|start`,`|switch|p1a: Great Tusk|Great Tusk|100/100`,`|switch|p2a: Kingambit|Kingambit|100/100`,`|turn|1`,`|move|p2a: Kingambit|Swords Dance|p2a: Kingambit`,`|-boost|p2a: Kingambit|atk|2`].join("\n");
+}
+async function loadSessions(){
+  const d=await (await fetch("/api/battle-assistant/sessions")).json();
+  document.getElementById("sessBody").innerHTML=(d.sessions||[]).map(s=>`<tr><td><code>${esc(s.id)}</code></td><td>${esc(s.username)}</td><td>${esc(s.format_id)}</td><td>${s.elo}</td><td>${esc(s.intelligence_level)}</td><td>${s.turn}</td><td>${esc(s.status)}</td><td><button onclick="resumeSess('${esc(s.id)}')" style="padding:3px 7px;font-size:10.5px">Resume</button> <button class="danger" onclick="delSess('${esc(s.id)}')" style="padding:3px 7px;font-size:10.5px">Del</button></td></tr>`).join("")||"<tr><td colspan='8'>No saved sessions yet.</td></tr>";
+}
+async function resumeSess(id){
+  const res=await fetch(`/api/battle-assistant/sessions/${encodeURIComponent(id)}`);
+  if(res.ok){applySession(await res.json());switchTab("recs");showOk(`Resumed session ${id}.`);}
+}
+async function delSess(id){
+  if(!confirm(`Delete session ${id}?`)) return;
+  await fetch(`/api/battle-assistant/sessions/${encodeURIComponent(id)}`,{method:"DELETE"});
+  loadSessions();
+}
+async function loadSyncStatus(){
+  const d=await (await fetch("/api/battle-assistant/data-sync/status")).json();
+  const last=d.last_successful_update;
+  document.getElementById("syncStatusBox").innerHTML=`<b>Source:</b> ${esc(d.source)} · <b>Running:</b> ${d.running?"Yes":"No"}<br><b>Last Successful Update:</b> ${last?`${esc(last.created_at)} (${esc(last.format_id)} ${esc(last.dataset)})`:"No sync run recorded yet"}`;
+}
+async function runDataSync(){
+  const r=await fetch("/api/battle-assistant/data-sync/run",{method:"POST"});
+  const d=await r.json();
+  showOk(d.message||"Sync triggered.");
+  setTimeout(loadSyncStatus, 1500);
+}
+
+(async()=>{
+  if(window.PokemonPilotLib) window.PokemonPilotLib.populateSelect(document.getElementById("baLibSel"),{placeholder:"Load Saved Library Team…"});
+  const savedId=localStorage.getItem(ACTIVE_KEY);
+  if(savedId){
+    const r=await fetch(`/api/battle-assistant/sessions/${encodeURIComponent(savedId)}`);
+    if(r.ok) applySession(await r.json());
+  }
+})();
+window.addEventListener("pp:formats-ready",()=>{
+  const sel=document.getElementById("baFormat");
+  if(window.PPFormats && sel) window.PPFormats.populateFormatSelect(sel,{selectedId:sel.value||window.PPFormats.getActiveFormatId()});
+});
+window.addEventListener("pp:format-change",e=>{
+  const sel=document.getElementById("baFormat");
+  if(sel && e.detail?.id && [...sel.options].some(o=>o.value===e.detail.id)) sel.value=e.detail.id;
+});
+</script>
+</body>
+</html>

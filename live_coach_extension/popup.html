@@ -3,30 +3,46 @@
 <head>
 <meta charset="UTF-8">
 <style>
-body{margin:0;padding:12px;width:250px;background:#1d222b;color:#eef3fa;font:12px/1.4 Verdana,Arial,sans-serif}
-h3{margin:0 0 6px;font-size:13px;color:#fff}
-.sub{font-size:10.5px;color:#9eb5d4;margin-bottom:8px}
-.row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
-button{flex:1;padding:6px 8px;border-radius:4px;border:1px solid #556a8a;background:#2f3c50;color:#fff;font-weight:bold;cursor:pointer;font-size:11px}
-button.primary{background:#4e78b5;border-color:#7ea6e0}
+body{margin:0;padding:12px;width:272px;background:#131c2e;color:#eef3fa;font:12px/1.4 Verdana,Arial,sans-serif}
+h3{margin:0 0 4px;font-size:13.5px;color:#fff}
+.sub{font-size:10.5px;color:#93c5fd;margin-bottom:9px}
+label.fld{display:block;font-size:10px;color:#cbd5e1;margin:6px 0 2px;text-transform:uppercase}
+select,input[type=text]{width:100%;box-sizing:border-box;padding:5px 7px;border-radius:4px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:11.5px}
+.row{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 7px}
+button{flex:1;padding:6px 7px;border-radius:4px;border:1px solid #556a8a;background:#2f3c50;color:#fff;font-weight:bold;cursor:pointer;font-size:10.5px}
+button.primary{background:#2563eb;border-color:#60a5fa}
 button.stop{background:#662d35;border-color:#c96570}
-label{display:flex;align-items:center;gap:6px;font-size:11px;margin-bottom:5px;cursor:pointer}
+label.chk{display:flex;align-items:center;gap:6px;font-size:11px;margin-bottom:4px;cursor:pointer}
 a{color:#7cc4ff;font-size:11px;text-decoration:none}
-#status{font-size:10.5px;color:#8cf0be;margin-top:6px}
+#status{font-size:10.5px;color:#8cf0be;margin-top:7px}
 </style>
 </head>
 <body>
-  <h3>⚡ PokémonPilot Live Coach</h3>
-  <div class="sub">Strictly Read-Only · Turn OFF "Allow spectators" in Showdown settings.</div>
+  <h3>⚡ PokémonPilot Overlay</h3>
+  <div class="sub">Chrome MV3 · Strictly Read-Only · Turn OFF "Allow spectators" in Showdown.</div>
+
+  <label class="fld" for="apiBase">PokémonPilot Server</label>
+  <select id="apiBase">
+    <option value="http://127.0.0.1:5000">Local (http://127.0.0.1:5000)</option>
+    <option value="http://localhost:5000">Localhost (http://localhost:5000)</option>
+    <option value="https://pokemonpilot.onrender.com">Live (pokemonpilot.onrender.com)</option>
+  </select>
+
+  <label class="fld" for="baSessionId">Battle Assistant Session ID (Optional)</label>
+  <input id="baSessionId" type="text" placeholder="e.g. ba_a1b2c3d4e5f6">
+
   <div class="row">
     <button class="primary" id="startBtn">START</button>
     <button id="pauseBtn">PAUSE</button>
     <button id="resumeBtn">RESUME</button>
     <button class="stop" id="stopBtn">STOP</button>
   </div>
-  <label><input type="checkbox" id="ovToggle" checked> Floating Overlay</label>
-  <label><input type="checkbox" id="nfToggle" checked> Browser Notifications</label>
-  <a href="http://127.0.0.1:5000/live-coach" target="_blank">Open Full Setup & Report Page ↗</a>
+  <label class="chk"><input type="checkbox" id="ovToggle" checked> Floating Overlay on Showdown Tab</label>
+  <label class="chk"><input type="checkbox" id="nfToggle" checked> Chrome Browser Notifications</label>
+  <div class="row">
+    <button id="sidePanelBtn" type="button">Pin Chrome Side Panel</button>
+  </div>
+  <a id="openDashLink" href="http://127.0.0.1:5000/battle-assistant" target="_blank" rel="noopener">Open Battle Assistant Dashboard ↗</a>
   <div id="status">Idle — read-only</div>
   <script src="popup.js"></script>
 </body>

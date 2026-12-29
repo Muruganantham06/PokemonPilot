@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PokémonPilot — Showdown Live Coach (Private Read-Only)</title>
-<link rel="icon" type="image/jpeg" href="/static/sirfetchd-logo-3d.jpg">
+<link rel="icon" type="image/png" href="/static/art/captain-pikachu-art.png">
 <link rel="stylesheet" href="/static/theme.css">
 <script src="/static/theme.js"></script>
 <script src="/static/library.js"></script>
@@ -64,14 +64,14 @@ th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
 <body>
 <header>
   <div class="brand">
-    <div class="logo"><img src="/static/sirfetchd-logo-3d.jpg" alt="PokémonPilot"></div>
+    <div class="logo"><img src="/static/art/captain-pikachu-art.png" alt="PokémonPilot"></div>
     <div><h1>PokémonPilot</h1><small>Showdown Live Coach · Private Read-Only</small></div>
   </div>
   <nav>
     <a href="/">Home</a><a href="/generator">Generator</a><a href="/team">Team</a>
-    <a href="/calculator">Calc</a><a href="/evolution">Evolve</a><a href="/arena">Arena</a>
-    <a href="/history">History</a><a href="/analytics">Stats</a><a href="/battle">Live</a>
-    <a href="/live-coach" class="active">Coach</a><a href="/settings">⚙</a>
+    <a href="/calculator">Calc</a><a href="/arena">Arena</a>
+    <a href="/battle-assistant">Battle Assistant</a>
+    <a href="/replay-analyzer">Replay Analyzer</a><a href="/analytics">Stats</a><a href="/settings">⚙</a>
   </nav>
 </header>
 
@@ -453,7 +453,17 @@ function renderLiveObservation(d){
   const alt = rec.alternative;
   const rev = rec.opponent_revealed_only || {};
 
+  const doublesHtml = (st.is_doubles && st.active_slots) ? `
+    <div style="margin-bottom:8px;padding:7px 9px;border-radius:5px;background:#1b273a;border:1px solid #41597d;font-size:11.5px">
+      <div style="font-weight:bold;color:#9cc0f2;margin-bottom:4px">Doubles / VGC 4-Slot Active Field</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <div><b style="color:#8cf0be">Your Side:</b> ${(st.active_slots.player||[]).map(s=>`<div>${esc(s.slot.toUpperCase())} ${esc(s.species)} — ${s.fainted?"FNT":s.hp_pct+"%"}${s.status?" ["+esc(s.status.toUpperCase())+"]":""}</div>`).join("")||"—"}</div>
+        <div><b style="color:#ffadb9">Opponent:</b> ${(st.active_slots.opponent||[]).map(s=>`<div>${esc(s.slot.toUpperCase())} ${esc(s.species)} — ${s.fainted?"FNT":s.hp_pct+"%"}${s.status?" ["+esc(s.status.toUpperCase())+"]":""}</div>`).join("")||"—"}</div>
+      </div>
+    </div>` : "";
+
   area.innerHTML = `
+    ${doublesHtml}
     <div class="rec-hero">
       <div class="rec-title">Best: ${esc(b.label)} (${b.score}/100)</div>
       <div style="color:#ffd08a;margin-top:3px">${esc(b.damage_range||"")} ${b.ko_note?`· <b>${esc(b.ko_note)}</b>`:""}</div>
@@ -505,6 +515,22 @@ function renderCompletionReport(r){
 
 wireDraggableOverlay();
 loadInitial();
+
+window.addEventListener("pp:formats-ready", () => {
+  const sel = document.getElementById("formatId");
+  if (window.PPFormats && sel) {
+    const cur = sel.value || window.PPFormats.getActiveFormatId();
+    window.PPFormats.populateFormatSelect(sel, { selectedId: cur });
+  }
+});
+window.addEventListener("pp:format-change", e => {
+  const sel = document.getElementById("formatId");
+  if (sel && e.detail?.id && [...sel.options].some(o => o.value === e.detail.id)) {
+    sel.value = e.detail.id;
+    const genEl = document.getElementById("generation");
+    if (genEl && e.detail.gen) genEl.value = String(e.detail.gen);
+  }
+});
 </script>
 </body>
 </html>

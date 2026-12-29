@@ -24,17 +24,24 @@ _SESSIONS: Dict[str, dict] = {}
 _BATTLE_TO_TAB: Dict[str, str] = {}
 
 SUPPORTED_FORMATS = [
-    {"id": "gen9ou", "label": "Gen 9 OU", "gen": 9, "engine_format": "gen9ou"},
-    {"id": "gen9ubers", "label": "Gen 9 Ubers", "gen": 9, "engine_format": "gen9ou"},
-    {"id": "gen9uu", "label": "Gen 9 UU", "gen": 9, "engine_format": "gen9ou"},
-    {"id": "gen9ru", "label": "Gen 9 RU", "gen": 9, "engine_format": "gen9ou"},
-    {"id": "gen9nu", "label": "Gen 9 NU", "gen": 9, "engine_format": "gen9ou"},
-    {"id": "gen9pu", "label": "Gen 9 PU", "gen": 9, "engine_format": "gen9ou"},
-    {"id": "gen9lc", "label": "Gen 9 LC", "gen": 9, "engine_format": "gen9ou"},
-    {"id": "gen9nationaldex", "label": "National Dex OU", "gen": 9, "engine_format": "gen9nationaldex"},
-    {"id": "gen8ou", "label": "Gen 8 OU", "gen": 8, "engine_format": "gen9ou"},
-    {"id": "gen7ou", "label": "Gen 7 OU", "gen": 7, "engine_format": "gen9ou"},
-    {"id": "gen6ou", "label": "Gen 6 OU", "gen": 6, "engine_format": "gen9ou"},
+    {"id": "gen9ou", "label": "Gen 9 OU", "gen": 9, "engine_format": "gen9ou", "game_type": "singles"},
+    {"id": "gen9ubers", "label": "Gen 9 Ubers", "gen": 9, "engine_format": "gen9ou", "game_type": "singles"},
+    {"id": "gen9uu", "label": "Gen 9 UU", "gen": 9, "engine_format": "gen9ou", "game_type": "singles"},
+    {"id": "gen9ru", "label": "Gen 9 RU", "gen": 9, "engine_format": "gen9ou", "game_type": "singles"},
+    {"id": "gen9nu", "label": "Gen 9 NU", "gen": 9, "engine_format": "gen9ou", "game_type": "singles"},
+    {"id": "gen9pu", "label": "Gen 9 PU", "gen": 9, "engine_format": "gen9ou", "game_type": "singles"},
+    {"id": "gen9lc", "label": "Gen 9 LC", "gen": 9, "engine_format": "gen9ou", "game_type": "singles"},
+    {"id": "gen9nationaldex", "label": "National Dex OU", "gen": 9, "engine_format": "gen9nationaldex", "game_type": "singles"},
+    {"id": "gen9doublesou", "label": "Gen 9 Doubles OU", "gen": 9, "engine_format": "gen9ou", "game_type": "doubles"},
+    {"id": "gen9doublesuu", "label": "Gen 9 Doubles UU", "gen": 9, "engine_format": "gen9ou", "game_type": "doubles"},
+    {"id": "gen9doublesubers", "label": "Gen 9 Doubles Ubers", "gen": 9, "engine_format": "gen9ou", "game_type": "doubles"},
+    {"id": "gen9nationaldexdoubles", "label": "Gen 9 National Dex Doubles", "gen": 9, "engine_format": "gen9nationaldex", "game_type": "doubles"},
+    {"id": "gen9championsou", "label": "[Champions] OU", "gen": 9, "engine_format": "gen9ou", "game_type": "singles"},
+    {"id": "gen9championsvgc2026regma", "label": "[Champions] VGC 2026 Reg M-A", "gen": 9, "engine_format": "gen9ou", "game_type": "doubles"},
+    {"id": "gen9championsvgc2026regmb", "label": "[Champions] VGC 2026 Reg M-B", "gen": 9, "engine_format": "gen9ou", "game_type": "doubles"},
+    {"id": "gen8ou", "label": "Gen 8 OU", "gen": 8, "engine_format": "gen9ou", "game_type": "singles"},
+    {"id": "gen7ou", "label": "Gen 7 OU", "gen": 7, "engine_format": "gen9ou", "game_type": "singles"},
+    {"id": "gen6ou", "label": "Gen 6 OU", "gen": 6, "engine_format": "gen9ou", "game_type": "singles"},
 ]
 
 FORMAT_MAP = {f["id"]: f for f in SUPPORTED_FORMATS}
@@ -328,6 +335,9 @@ def _parse_extended_state(log_text, player_side="p1", username=""):
     nick_to_species = {}
     recent_messages = []
     seen_team = {side: set(), opp_side: set()}
+    active_slots = {}
+    saw_doubles_slot = False
+    is_doubles_tier = bool(re.search(r"doubles|vgc|2v2|triples", str(detected_format or base.get("format") or ""), re.I))
 
     dex_index = _get_dex_index()
 
@@ -335,6 +345,10 @@ def _parse_extended_state(log_text, player_side="p1", username=""):
         clean = str(sp or "").split(",")[0].strip()
         info = dex_index.get(_normalize_key(clean))
         return info["name"] if info else clean
+
+    def _slot_key(ident):
+        tok = str(ident or "").split(":", 1)[0].strip().lower()
+        return tok if re.fullmatch(r"p[12][ab]", tok) else ""
 
     for ln in lines:
         if not ln.startswith("|"):
@@ -345,6 +359,9 @@ def _parse_extended_state(log_text, player_side="p1", username=""):
         if tag in ("switch", "drag", "replace") and len(parts) >= 5:
             ident = parts[2]
             s = ident[:2]
+            slot = _slot_key(ident)
+            if slot.endswith("b"):
+                saw_doubles_slot = True
             if s in (side, opp_side):
                 sp = canonical(parts[3])
                 seen_team[s].add(sp)
@@ -352,14 +369,34 @@ def _parse_extended_state(log_text, player_side="p1", username=""):
                 nick_to_species[f"{s}:{nick}"] = sp
                 boosts[s][sp] = {}
                 hp_tok = parts[4].strip()
+                hp_val = _parse_hp_pct(hp_tok)
+                st_val = ""
                 if "fnt" in hp_tok.lower():
                     fainted[s].add(sp)
+                    hp_val = 0
                 else:
                     for st in ("brn", "par", "psn", "tox", "slp", "frz"):
                         if f" {st}" in hp_tok.lower():
                             statuses[s][sp] = st
+                            st_val = st
+                if slot:
+                    active_slots[slot] = {
+                        "slot": slot,
+                        "side": "player" if s == side else "opponent",
+                        "species": sp,
+                        "hp_pct": hp_val,
+                        "status": st_val,
+                        "fainted": "fnt" in hp_tok.lower(),
+                    }
                 if tag == "switch" and base.get("turn", 0) > 0:
                     recent_messages.append(f"{'You' if s == side else 'Opponent'} sent out {sp}.")
+
+        elif tag in ("-damage", "-heal") and len(parts) >= 4:
+            slot = _slot_key(parts[2])
+            if slot and slot in active_slots:
+                hp_tok = parts[3].strip()
+                active_slots[slot]["hp_pct"] = 0 if "fnt" in hp_tok.lower() else _parse_hp_pct(hp_tok)
+                active_slots[slot]["fainted"] = "fnt" in hp_tok.lower()
 
         elif tag == "poke" and len(parts) >= 4:
             s = parts[2].strip()
@@ -411,8 +448,12 @@ def _parse_extended_state(log_text, player_side="p1", username=""):
         elif tag == "faint" and len(parts) >= 3:
             ident = parts[2]
             s = ident[:2]
+            slot = _slot_key(ident)
             nick = ident.split(":", 1)[1].strip() if ":" in ident else ""
             sp = nick_to_species.get(f"{s}:{nick}", canonical(nick))
+            if slot and slot in active_slots:
+                active_slots[slot]["hp_pct"] = 0
+                active_slots[slot]["fainted"] = True
             if s in fainted:
                 fainted[s].add(sp)
                 recent_messages.append(f"{sp} fainted!")
@@ -497,6 +538,11 @@ def _parse_extended_state(log_text, player_side="p1", username=""):
         "player_seen_team": sorted(seen_team[side]),
         "opp_seen_team": sorted(seen_team[opp_side]),
         "recent_messages": recent_messages[-8:],
+        "is_doubles": bool(saw_doubles_slot or is_doubles_tier),
+        "active_slots": {
+            "player": [active_slots[k] for k in (f"{side}a", f"{side}b") if k in active_slots],
+            "opponent": [active_slots[k] for k in (f"{opp_side}a", f"{opp_side}b") if k in active_slots],
+        },
     }
 
 
@@ -776,6 +822,8 @@ def observe_battle(tab_id, payload):
             "weather": parsed.get("weather", ""),
             "terrain": parsed.get("terrain", ""),
             "recent_messages": ext["recent_messages"],
+            "is_doubles": ext["is_doubles"] or FORMAT_MAP.get(session["format_id"], {}).get("game_type") == "doubles",
+            "active_slots": ext["active_slots"],
             "ended": ext["ended"],
             "winner": ext["winner"],
         }

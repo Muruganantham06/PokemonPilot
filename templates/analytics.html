@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PokémonPilot — Competitive Analytics & AI Coach</title>
-<link rel="icon" type="image/jpeg" href="/static/sirfetchd-logo-3d.jpg">
+<link rel="icon" type="image/png" href="/static/art/captain-pikachu-art.png">
 <link rel="stylesheet" href="/static/theme.css">
 <script src="/static/theme.js"></script>
 <style>
@@ -63,7 +63,7 @@ td img{width:34px;height:30px;object-fit:contain;image-rendering:pixelated;verti
 <body>
 <header>
   <div class="brand">
-    <div class="logo"><img src="/static/sirfetchd-logo-3d.jpg" alt="PokémonPilot"></div>
+    <div class="logo"><img src="/static/art/captain-pikachu-art.png" alt="PokémonPilot"></div>
     <div><h1>PokémonPilot</h1><small>Competitive Analytics & Unified AI Coach</small></div>
   </div>
   <nav>
@@ -71,11 +71,10 @@ td img{width:34px;height:30px;object-fit:contain;image-rendering:pixelated;verti
     <a href="/generator">Generator</a>
     <a href="/team">Team</a>
     <a href="/calculator">Calc</a>
-    <a href="/evolution">Evolve</a>
     <a href="/arena">Arena</a>
-    <a href="/history">History</a>
+    <a href="/battle-assistant">Battle Assistant</a>
+    <a href="/replay-analyzer">Replay Analyzer</a>
     <a href="/analytics" class="active">Stats</a>
-    <a href="/battle">Live</a>
     <a href="/settings">⚙</a>
   </nav>
 </header>
@@ -88,6 +87,9 @@ td img{width:34px;height:30px;object-fit:contain;image-rendering:pixelated;verti
         <select id="formatSelect" onchange="loadAnalytics()">
           <option value="gen9ou">Gen 9 OU</option>
           <option value="gen9nationaldex">National Dex OU</option>
+          <option value="gen9ubers">Gen 9 Ubers</option>
+          <option value="gen9uu">Gen 9 UU</option>
+          <option value="gen9doublesou">Gen 9 Doubles OU</option>
         </select>
         <button onclick="loadAnalytics()">↻ Reload</button>
       </div>
@@ -145,7 +147,14 @@ function switchTab(t) {
 
 async function loadAnalytics() {
   const fmt = document.getElementById("formatSelect").value;
-  const d = await (await fetch(`/api/analytics/${encodeURIComponent(fmt)}`)).json();
+  let res = await fetch(`/api/analytics/${encodeURIComponent(fmt)}`);
+  if (!res.ok) res = await fetch(`/api/stats/${encodeURIComponent(fmt)}`);
+  const d = await res.json();
+  if (!res.ok) {
+    document.getElementById("metaStrip").innerHTML = `<span class="stale">${esc(d.error || "No stats available for this format.")}</span>`;
+    document.getElementById("usageBody").innerHTML = "";
+    return;
+  }
   const staleTag = d.freshness?.stale ? ` <span class="stale">(May be outdated)</span>` : "";
   document.getElementById("metaStrip").innerHTML = `
     <span>Format: <b>${esc(d.label)}</b></span>
@@ -153,7 +162,7 @@ async function loadAnalytics() {
     <span>Battles: <b>${Number(d.battles||0).toLocaleString()}</b></span>
     <span>Updated: <b>${esc(d.freshness?.label||"N/A")}</b>${staleTag}</span>
   `;
-  const showTera = fmt !== "gen9nationaldex";
+  const showTera = d.allow_tera !== undefined ? Boolean(d.allow_tera) : (fmt !== "gen9nationaldex");
   document.getElementById("teraColHead").style.display = showTera ? "" : "none";
   document.getElementById("usageBody").innerHTML = (d.usage_rankings||[]).map(r => `
     <tr>
@@ -218,6 +227,23 @@ document.getElementById("coachInput").addEventListener("keydown", e => { if (e.k
   try { itemSprites = await (await fetch("/api/item-sprites")).json(); } catch {}
   loadAnalytics();
 })();
+window.addEventListener("pp:formats-ready", () => {
+  const sel = document.getElementById("formatSelect");
+  if (!window.PPFormats || !sel) return;
+  const cur = sel.value || window.PPFormats.getActiveFormatId();
+  window.PPFormats.populateFormatSelect(sel, {
+    filterFn: f => Boolean(f.hasCompetitiveStats),
+    selectedId: cur,
+    groupByCategory: false,
+  });
+});
+window.addEventListener("pp:format-change", e => {
+  const sel = document.getElementById("formatSelect");
+  if (sel && e.detail?.id && [...sel.options].some(o => o.value === e.detail.id)) {
+    sel.value = e.detail.id;
+    loadAnalytics();
+  }
+});
 </script>
 </body>
 </html>

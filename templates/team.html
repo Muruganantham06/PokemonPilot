@@ -4,9 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PokémonPilot — Showdown Teambuilder</title>
-<link rel="icon" type="image/jpeg" href="/static/sirfetchd-logo-3d.jpg">
+<link rel="icon" type="image/png" href="/static/art/captain-pikachu-art.png">
 <link rel="stylesheet" href="/static/theme.css">
 <script src="/static/theme.js"></script>
+<script src="/static/fuzzy-suggest.js"></script>
 <script src="/static/library.js"></script>
 <style>
 :root{
@@ -286,12 +287,179 @@ button:disabled{opacity:.55;cursor:not-allowed}
   .search-bar input,.field input,.field select,textarea{font-size:16px}
   .ev-slider-row input[type=range]{height:28px}
 }
+
+/* ===== Showdown-Style Teambuilder Hub (All Teams + Format Folders) ===== */
+.tb-view-tabs{
+  display:flex;align-items:center;gap:4px;padding:6px 16px 0;
+  background:#20252e;border-bottom:1px solid var(--ps-border);
+}
+.tb-tab{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 14px;
+  background:#2b323e;border:1px solid #49566c;border-bottom:none;
+  border-radius:6px 6px 0 0;color:#b8c7dc;font-size:12.5px;font-weight:bold;
+  cursor:pointer;position:relative;top:1px;
+}
+.tb-tab:hover{background:#354052;color:#fff}
+.tb-tab.active{
+  background:var(--ps-bg);border-color:#6f95cc;color:#fff;
+  box-shadow:0 -1px 0 #6f95cc inset;
+}
+.tb-tab .tb-pill{
+  font-size:10px;padding:1px 6px;border-radius:99px;background:#3a4b66;color:#d6e6ff;
+}
+.tb-hub{
+  max-width:1380px;margin:0 auto;padding:14px;
+  display:grid;grid-template-columns:235px 1fr;gap:14px;align-items:start;
+}
+.tb-sidebar{
+  background:var(--ps-surface);border:1px solid var(--ps-border);border-radius:6px;
+  padding:10px;display:flex;flex-direction:column;gap:4px;position:sticky;top:68px;
+  max-height:calc(100vh - 90px);overflow-y:auto;
+}
+.tb-folder{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;padding:6px 9px;border-radius:4px;
+  background:transparent;border:1px solid transparent;color:#dce6f5;
+  font-size:12px;font-weight:normal;cursor:pointer;
+}
+.tb-folder:hover{background:#333c4c;border-color:#4d5c75}
+.tb-folder.active{
+  background:#344866;border-color:#7ba4de;color:#fff;font-weight:bold;
+}
+.tb-folder .f-left{display:flex;align-items:center;gap:6px;min-width:0}
+.tb-folder .f-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-folder .f-cnt{font-size:10.5px;color:var(--ps-muted);flex-shrink:0}
+.tb-folder.active .f-cnt{color:#c9e0ff}
+.tb-group-title{
+  font-size:10.5px;font-weight:bold;text-transform:uppercase;letter-spacing:.5px;
+  color:#8eaad4;margin:8px 4px 2px;padding-top:6px;border-top:1px solid #3c4657;
+}
+.tb-add-folder{
+  display:flex;align-items:center;gap:5px;width:100%;text-align:left;
+  padding:5px 8px;margin-top:3px;border-radius:4px;background:transparent;
+  border:1px dashed #4f5e78;color:#9bb6de;font-size:11.5px;font-weight:normal;font-style:italic;
+}
+.tb-add-folder:hover{background:#2d394b;border-color:#7ba4de;color:#fff}
+.tb-main{
+  background:var(--ps-surface);border:1px solid var(--ps-border);border-radius:6px;
+  padding:16px 18px;min-width:0;
+}
+.tb-main-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.tb-main-head h2{margin:0;font-size:20px;color:#fff;display:flex;align-items:center;gap:8px}
+.tb-main-head h2 span{font-size:14px;color:var(--ps-muted);font-weight:normal}
+.tb-actions-row{
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:12px;
+}
+.tb-actions-row input[type=search]{
+  flex:1;min-width:190px;max-width:340px;padding:6px 10px;font-size:12.5px;
+}
+.tb-team-list{display:grid;gap:8px;margin-bottom:14px}
+.tb-team-row{
+  display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;
+}
+.tb-team-card{
+  background:linear-gradient(180deg,#303746,#272d39);border:1px solid #4c5970;
+  border-radius:6px;padding:9px 14px;cursor:pointer;text-align:left;
+  transition:border-color .12s, background .12s, transform .1s;min-width:0;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+}
+.tb-team-card:hover{
+  background:linear-gradient(180deg,#3a4559,#2f3848);border-color:#7ba4de;
+}
+.tb-team-card.draft{border-style:dashed;border-color:#6892cf;background:#243144}
+.tb-card-title{
+  font-size:13px;color:#f0f5fc;display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  justify-content:center;max-width:100%;
+}
+.tb-card-fmt{
+  font-size:11px;font-weight:bold;color:#8cc4ff;
+  font-family:Consolas,monospace;
+}
+.tb-card-sprites{
+  display:flex;align-items:center;justify-content:center;gap:4px;min-height:34px;flex-wrap:wrap;
+}
+.tb-card-sprites img{
+  width:40px;height:32px;object-fit:contain;image-rendering:pixelated;
+}
+.tb-card-empty{font-size:11.5px;font-style:italic;color:var(--ps-muted);padding:6px 0}
+.tb-card-actions{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.tb-icon-btn{
+  padding:6px 9px;font-size:12px;background:#2b3342;border:1px solid #4d5c75;
+  color:#dce6f5;border-radius:4px;display:inline-flex;align-items:center;gap:4px;
+}
+.tb-icon-btn:hover{background:#3a465c;border-color:#84ace6}
+.tb-icon-btn.fav{color:#f5c542;border-color:#c99c35;background:#3a3118}
+.tb-icon-btn.del{color:#ff9aa3;border-color:#704047}
+.tb-icon-btn.del:hover{background:#4a2329;border-color:#eb6c78}
+.tb-backup-panel{
+  margin-top:16px;padding-top:12px;border-top:1px solid var(--ps-border);
+  font-size:12px;color:#b8c7dc;
+}
+.tb-backup-panel p{margin:6px 0}
+.tb-backup-panel code{background:#1b2028;border:1px solid #414c60;border-radius:3px;padding:1px 5px;color:#dce8ff}
+.tb-empty-hub{
+  text-align:center;padding:30px 16px;border:1px dashed var(--ps-border);
+  border-radius:6px;color:var(--ps-muted);
+}
+
+/* Badges for Full Pokemon & Item Browsers */
+.sug-tier-badge{
+  font-size:9.5px;font-weight:bold;padding:1px 5px;border-radius:3px;margin-left:5px;
+  background:#374256;border:1px solid #566785;color:#cfe0f7;vertical-align:1px;
+}
+.sug-tier-badge.low{background:#3d352a;border-color:#8a7248;color:#f3d296}
+.sug-tier-badge.nonstd{background:#3d2b4a;border-color:#8d63ad;color:#e6caff}
+.sug-num{font-size:10.5px;color:#8ea2bf;font-family:Consolas,monospace;margin-right:4px}
+.item-badge-restrict{
+  font-size:9.5px;font-weight:bold;padding:1px 5px;border-radius:3px;
+  background:#422328;border:1px solid #a84d59;color:#ffb4bd;flex-shrink:0;
+}
+.item-badge-restrict.ok{
+  background:#283b52;border-color:#5b82b5;color:#b8dcff;
+}
+.dex-filter-bar{
+  display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0 8px;
+}
+.dex-filter-bar input[type=text],.dex-filter-bar input[type=search]{flex:1;min-width:170px}
+.dex-list-wrap{
+  max-height:60vh;overflow-y:auto;border:1px solid var(--ps-border);
+  border-radius:5px;background:#1a1f27;
+}
+.dex-row{
+  display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;
+  padding:6px 10px;border-bottom:1px solid #2b323f;cursor:pointer;
+}
+.dex-row:hover{background:#2d3c52}
+.dex-row img{width:40px;height:36px;object-fit:contain;image-rendering:pixelated}
+.dex-stats-mini{font-size:10.5px;color:var(--ps-muted);font-family:Consolas,monospace;text-align:right;white-space:nowrap}
+.item-browse-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:6px;
+  padding:8px;
+}
+.item-browse-card{
+  display:flex;align-items:flex-start;gap:8px;padding:7px 9px;cursor:pointer;
+  background:#252b36;border:1px solid #3f4a5e;border-radius:5px;text-align:left;
+}
+.item-browse-card:hover{background:#314057;border-color:#7ba4de}
+.item-browse-card .ib-desc{font-size:10.5px;color:var(--ps-muted);line-height:1.25;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:860px){
+  .tb-hub{grid-template-columns:1fr}
+  .tb-sidebar{position:static;max-height:none;flex-direction:row;flex-wrap:wrap;gap:5px}
+  .tb-group-title{width:100%;margin:4px 0 0}
+  .tb-folder,.tb-add-folder{width:auto}
+  .tb-team-row{grid-template-columns:1fr}
+  .tb-card-actions{justify-content:flex-end}
+  .dex-stats-mini{display:none}
+}
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
-    <div class="brand-logo"><img src="/static/sirfetchd-logo-3d.jpg" alt="PokémonPilot 3D Sirfetch'd"></div>
+    <div class="brand-logo"><img src="/static/art/captain-pikachu-art.png" alt="PokémonPilot 3D Sirfetch'd"></div>
     <div>
       <h1>PokémonPilot</h1>
       <span>Showdown Teambuilder</span>
@@ -302,30 +470,94 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <a href="/generator">Generator</a>
     <a href="/team" class="active">Team</a>
     <a href="/calculator">Calc</a>
-    <a href="/evolution">Evolve</a>
     <a href="/arena">Arena</a>
-    <a href="/history">History</a>
+    <a href="/battle-assistant">Battle Assistant</a>
+    <a href="/replay-analyzer">Replay Analyzer</a>
     <a href="/analytics">Stats</a>
-    <a href="/battle">Live</a>
     <a href="/settings">⚙</a>
   </nav>
 </header>
 
+<!-- Showdown-Style Teambuilder View Tabs -->
+<div class="tb-view-tabs" role="tablist">
+  <button type="button" class="tb-tab active" id="tabAllTeams" role="tab" aria-selected="true" onclick="switchBuilderView('hub')">
+    📁 All Teams <span class="tb-pill" id="hubTabCount">0</span>
+  </button>
+  <button type="button" class="tb-tab" id="tabEditor" role="tab" aria-selected="false" onclick="switchBuilderView('editor')">
+    ✎ <span id="editorTabLabel">Team Editor</span> <span class="tb-pill" id="editorTabSlotCount">0/6</span>
+  </button>
+</div>
+
+<!-- Showdown-Style All Teams Hub (Format Folders + Team Cards) -->
+<section id="teamsHub" class="tb-hub" aria-label="Saved Teams Hub">
+  <aside class="tb-sidebar" id="hubSidebar">
+    <button type="button" class="tb-folder active" data-folder="__all__" onclick="selectHubFolder('__all__')">
+      <span class="f-left"><span class="f-name">(all)</span></span>
+      <span class="f-cnt" id="folderAllCnt">0</span>
+    </button>
+    <div id="hubFolderGroups"></div>
+    <button type="button" class="tb-add-folder" onclick="promptAddFormatFolder()">+ (add format folder)</button>
+    <button type="button" class="tb-add-folder" onclick="promptAddCustomFolder()">+ (add folder)</button>
+  </aside>
+
+  <div class="tb-main">
+    <div class="tb-main-head">
+      <h2 id="hubHeading">All teams <span id="hubHeadingCount">(0)</span></h2>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" onclick="openAllPokemonModal()" title="Browse all 1,517 Pokémon species and forms">📋 All Pokémon</button>
+        <button type="button" onclick="openAllItemsModal()" title="Browse all 583 held items with icons">🎒 All Items</button>
+      </div>
+    </div>
+
+    <div class="tb-actions-row">
+      <button type="button" class="btn-primary" onclick="startNewTeamInEditor()">⊕ New Team</button>
+      <button type="button" onclick="openImportModal()">↑ Import Paste</button>
+      <button type="button" onclick="loadRandomSampleTeam();switchBuilderView('editor')">🎲 Random Sample</button>
+      <input type="search" id="hubSearch" placeholder="search teams" oninput="scheduleHubRefresh()">
+    </div>
+
+    <div id="hubUndoBar" class="lib-undo-bar" hidden>
+      <span id="hubUndoText"></span>
+      <button type="button" onclick="undoLibraryDelete()">↶ Undo Delete</button>
+    </div>
+
+    <div id="hubDraftSlot"></div>
+    <div id="hubTeamList" class="tb-team-list"></div>
+
+    <div class="tb-actions-row" style="margin-top:8px">
+      <button type="button" onclick="startNewTeamInEditor()">⊕ New Team</button>
+      <button type="button" onclick="openLibraryModal()">📚 Save / Organize Teams</button>
+    </div>
+
+    <div class="tb-backup-panel">
+      <p><b>Your saved teams</b> are stored in PokémonPilot's database, and your active unsaved draft is cached in <code>localStorage</code>.</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">
+        <button type="button" onclick="exportLibraryBackup()">⇪ Backup all teams (.json)</button>
+        <button type="button" onclick="document.getElementById('hubImportFile').click()">⇩ Restore teams (.json)</button>
+        <input type="file" id="hubImportFile" accept=".json,application/json" hidden onchange="importLibraryBackup(this)">
+      </div>
+      <p style="color:var(--ps-muted)">Clearing browser cookies or <code>localStorage</code> removes unsaved drafts — use Backup/Restore to keep a local copy anytime.</p>
+    </div>
+  </div>
+</section>
+
+<div id="editorView" hidden>
 <div class="toolbar">
+  <button type="button" onclick="switchBuilderView('hub')" title="Back to All Teams list">← All Teams</button>
   <select id="format">
     <option value="gen9ou">Gen 9 OU</option>
     <option value="gen9nationaldex">National Dex OU</option>
   </select>
   <a href="/generator"><button type="button" class="btn-primary">⚡ Generate Team</button></a>
   <button type="button" onclick="loadRandomSampleTeam()" title="Load a random competitive 6-Pokémon sample team">🎲 Random Sample</button>
-  <button type="button" onclick="openLibraryModal()">📚 Teams</button>
+  <button type="button" onclick="openLibraryModal()">📚 Save / Load</button>
   <button type="button" onclick="openImportModal()">↑ Import</button>
   <a href="/compare"><button type="button">⚖ Compare</button></a>
   <button onclick="validateTeam()">✓ Validate</button>
   <button onclick="copyShowdownTeam()">Copy Showdown</button>
   <button onclick="exportPokepasteBuilder()" id="pokepasteBtn" class="btn-primary">↗ PokéPaste</button>
   <button onclick="exportTeam()">↓ .txt</button>
-  <button onclick="saveTeam()">Save</button>
+  <button onclick="saveTeam()">Save Draft</button>
   <button type="button" id="undoToolbarBtn" onclick="undoDelete()" disabled title="Undo deleted Pokémon (Ctrl+Z)">↶ Undo</button>
   <button onclick="clearTeam()" class="btn-danger">Clear</button>
   <span class="author-wrap">
@@ -340,7 +572,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <div class="search-bar">
     <label for="pokemonSearch">Add Pokémon:</label>
     <div class="search-input-wrap">
-      <input id="pokemonSearch" placeholder="Search Pokémon to add..." autocomplete="off">
+      <input id="pokemonSearch" placeholder="Search ALL 1,517 Pokémon, forms, or #Dex number (e.g. Sirfetch'd, Sunkern, Magikarp, 865)..." autocomplete="off">
       <div id="suggestions" hidden></div>
     </div>
     <select id="filterType" title="Filter by Type" style="font-size:12px;padding:6px">
@@ -349,6 +581,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <select id="filterTier" title="Filter by Competitive Tier" style="font-size:12px;padding:6px">
       <option value="">All Tiers</option>
     </select>
+    <button type="button" onclick="openAllPokemonModal()" title="Browse every single Pokémon including LC, PU, ZU, NFE, Past & CAP">📋 Browse All</button>
     <span style="font-size:11px;color:var(--ps-muted)">Lv <b>100</b></span>
   </div>
 
@@ -379,12 +612,15 @@ button:disabled{opacity:.55;cursor:not-allowed}
         </div>
         <div class="field-grid">
           <div class="field" style="position:relative">
-            <label>Held Item</label>
+            <label style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+              <span>Held Item</span>
+              <button type="button" onclick="openAllItemsModal()" style="padding:1px 6px;font-size:10px;font-weight:bold" title="Browse all 583 held items with icons">All 583</button>
+            </label>
             <div style="display:flex;align-items:center;gap:6px">
               <span id="itemIconPreview" style="width:24px;height:24px;display:none;flex-shrink:0"></span>
-              <input id="item" placeholder="Search held item..." autocomplete="off" style="flex:1;min-width:0">
+              <input id="item" placeholder="Search all 583 items..." autocomplete="off" style="flex:1;min-width:0">
             </div>
-            <div id="itemDropdown" hidden style="position:absolute;z-index:45;top:100%;left:0;right:0;margin-top:2px;background:#1f242e;border:1px solid #6b88b3;border-radius:4px;max-height:240px;overflow-y:auto;box-shadow:0 10px 24px #000a"></div>
+            <div id="itemDropdown" hidden style="position:absolute;z-index:45;top:100%;left:0;right:0;margin-top:2px;background:#1f242e;border:1px solid #6b88b3;border-radius:4px;max-height:310px;overflow-y:auto;box-shadow:0 10px 24px #000a"></div>
             <div id="itemLegalWarn" style="color:#ff8a96;font-size:11px;font-weight:bold;margin-top:3px;display:none"></div>
           </div>
           <div class="field">
@@ -493,12 +729,14 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
     <div class="actions-bar">
       <button class="btn-primary" onclick="saveCurrent()">Apply Changes</button>
+      <button type="button" onclick="openLibraryModal()">💾 Save to Teams</button>
       <button type="button" onclick="openInCalc()">Calculate Damage</button>
       <button type="button" id="undoEditorBtn" onclick="undoDelete()" disabled>↶ Undo Delete</button>
       <button class="btn-danger" onclick="removePokemon()">Delete Pokémon</button>
     </div>
   </div>
 </div>
+</div><!-- /#editorView -->
 
 <!-- Saved Teams Library Modal -->
 <div id="libraryModal" class="modal-backdrop" hidden>
@@ -568,6 +806,54 @@ button:disabled{opacity:.55;cursor:not-allowed}
   </div>
 </div>
 
+<!-- Browse All Pokémon Modal (All 1,517 species & forms) -->
+<div id="allPokemonModal" class="modal-backdrop" hidden onclick="if(event.target===this)closeAllPokemonModal()">
+  <div class="modal-card" style="max-width:860px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <h3 style="margin:0;color:#fff">All Pokémon Browser <span id="dexModalCount" style="font-size:13px;color:var(--ps-muted);font-weight:normal">Loading...</span></h3>
+      <button type="button" onclick="closeAllPokemonModal()">×</button>
+    </div>
+    <p style="margin:4px 0 0;font-size:11.5px;color:var(--ps-muted)">Every Pokémon species & form in Pokémon Showdown — including LC, NFE, PU, ZU, Past-gen, Regional, Mega, Gigantamax & CAP. Click any row to add it to your team.</p>
+    <div class="dex-filter-bar">
+      <input type="search" id="dexSearchInput" placeholder="Filter by name, form, or #Dex number..." oninput="renderAllPokemonList()">
+      <select id="dexTypeFilter" onchange="renderAllPokemonList()"><option value="">All Types</option></select>
+      <select id="dexTierFilter" onchange="renderAllPokemonList()"><option value="">All Tiers</option></select>
+      <select id="dexSortSelect" onchange="renderAllPokemonList()">
+        <option value="usage">Sort: Popularity</option>
+        <option value="num">Sort: #Dex</option>
+        <option value="name">Sort: A–Z</option>
+        <option value="bst">Sort: BST (High→Low)</option>
+        <option value="bst_asc">Sort: BST (Low→High)</option>
+        <option value="spe">Sort: Speed</option>
+      </select>
+    </div>
+    <div class="dex-list-wrap" id="dexModalList"></div>
+  </div>
+</div>
+
+<!-- Browse All Items Modal (All 583 held items with icons) -->
+<div id="allItemsModal" class="modal-backdrop" hidden onclick="if(event.target===this)closeAllItemsModal()">
+  <div class="modal-card" style="max-width:900px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <h3 style="margin:0;color:#fff">All Held Items <span id="itemsModalCount" style="font-size:13px;color:var(--ps-muted);font-weight:normal">Loading...</span></h3>
+      <button type="button" onclick="closeAllItemsModal()">×</button>
+    </div>
+    <p style="margin:4px 0 0;font-size:11.5px;color:var(--ps-muted)">Complete item database with icons — competitive items, berries, type boosters, Mega Stones, Z-Crystals & Past-gen items. Restricted items are badged, never hidden.</p>
+    <div class="dex-filter-bar">
+      <input type="search" id="itemModalSearch" placeholder="Search item name or effect..." oninput="renderAllItemsList()">
+      <select id="itemModalCategory" onchange="renderAllItemsList()">
+        <option value="all">All Categories</option>
+        <option value="legal">Legal in Current Format</option>
+        <option value="mega">Mega Stones</option>
+        <option value="zmove">Z-Crystals</option>
+        <option value="berry">Berries</option>
+        <option value="past">Past / Future / CAP</option>
+      </select>
+    </div>
+    <div class="dex-list-wrap"><div class="item-browse-grid" id="itemModalGrid"></div></div>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script>
@@ -595,6 +881,329 @@ let activeSavedTeamId = null;
 let activeSavedTeamName = "";
 let lastDeletedLibraryTeam = null;
 let libSearchTimer = null;
+
+/* ===== Showdown-Style Hub + Full Dex/Item Browser State ===== */
+let currentBuilderView = "hub";
+let allHubTeams = [];
+let hubActiveFolder = "__all__";
+let hubSearchTimer = null;
+let allPokemonCache = null;
+let allPokemonFiltered = [];
+let allItemsCache = null;
+
+const FOLDER_STORAGE_KEY = "pokemonpilot-custom-folders";
+function loadCustomFolders() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(FOLDER_STORAGE_KEY) || "null");
+    if (raw && typeof raw === "object") {
+      return {
+        formats: Array.isArray(raw.formats) ? raw.formats : [],
+        custom: Array.isArray(raw.custom) ? raw.custom : [],
+      };
+    }
+  } catch {}
+  return { formats: [], custom: [] };
+}
+function saveCustomFolders(cf) {
+  try { localStorage.setItem(FOLDER_STORAGE_KEY, JSON.stringify(cf)); } catch {}
+}
+let customFolders = loadCustomFolders();
+
+function formatDisplayLabel(fmt) {
+  const id = String(fmt || "gen9ou").toLowerCase();
+  if (window.PPFormats) {
+    const info = window.PPFormats.getFormat(id);
+    if (info && info.name) return info.name;
+  }
+  if (id === "gen9nationaldex" || id === "nationaldex") return "NatDex OU";
+  if (id === "gen9ou") return "Gen 9 OU";
+  return id;
+}
+
+function formatGroupName(fmt) {
+  const id = String(fmt || "gen9ou").toLowerCase();
+  if (id.includes("nationaldex")) return "National Dex";
+  if (id.endsWith("lc")) return "Little Cup";
+  const m = id.match(/^gen(\d+)/);
+  if (m) return `Gen ${m[1]}`;
+  if (id.includes("champions")) return "Champions";
+  return "Other Formats";
+}
+
+function switchBuilderView(view) {
+  currentBuilderView = view === "editor" ? "editor" : "hub";
+  const hub = document.getElementById("teamsHub");
+  const ed = document.getElementById("editorView");
+  const tHub = document.getElementById("tabAllTeams");
+  const tEd = document.getElementById("tabEditor");
+  if (hub) hub.hidden = currentBuilderView !== "hub";
+  if (ed) ed.hidden = currentBuilderView !== "editor";
+  if (tHub) { tHub.classList.toggle("active", currentBuilderView === "hub"); tHub.setAttribute("aria-selected", String(currentBuilderView === "hub")); }
+  if (tEd) { tEd.classList.toggle("active", currentBuilderView === "editor"); tEd.setAttribute("aria-selected", String(currentBuilderView === "editor")); }
+  updateBuilderTabBadges();
+  if (currentBuilderView === "hub") {
+    loadHubTeams();
+  } else {
+    render();
+  }
+}
+
+function updateBuilderTabBadges() {
+  const hc = document.getElementById("hubTabCount");
+  if (hc) hc.textContent = String(allHubTeams.length);
+  const sc = document.getElementById("editorTabSlotCount");
+  if (sc) sc.textContent = `${team.length}/6`;
+  const lbl = document.getElementById("editorTabLabel");
+  if (lbl) lbl.textContent = activeSavedTeamName ? activeSavedTeamName.slice(0, 22) : (team.length ? "Current Draft" : "New Team");
+}
+
+function startNewTeamInEditor() {
+  if (team.length && !activeSavedTeamId) {
+    // Allow user to clear or edit? Start fresh only after confirming if unsaved draft exists
+    if (!confirm("Start a brand new empty team? Your current unsaved draft will be replaced.")) return;
+  }
+  const folderFmt = hubActiveFolder.startsWith("fmt:") ? hubActiveFolder.slice(4) : "";
+  team = [];
+  selected = -1;
+  undoStack = [];
+  activeSavedTeamId = null;
+  activeSavedTeamName = "";
+  const fmtSel = document.getElementById("format");
+  if (folderFmt && fmtSel) {
+    if (![...fmtSel.options].some(o => o.value === folderFmt)) {
+      const opt = document.createElement("option");
+      opt.value = folderFmt; opt.textContent = formatDisplayLabel(folderFmt);
+      fmtSel.appendChild(opt);
+    }
+    fmtSel.value = folderFmt;
+  }
+  localStorage.removeItem("pokemonpilot-team");
+  updateUndoButtons();
+  switchBuilderView("editor");
+  setTimeout(() => document.getElementById("pokemonSearch")?.focus(), 80);
+}
+
+function scheduleHubRefresh() {
+  clearTimeout(hubSearchTimer);
+  hubSearchTimer = setTimeout(renderHubView, 120);
+}
+
+function selectHubFolder(folderKey) {
+  hubActiveFolder = folderKey;
+  renderHubView();
+}
+
+function promptAddFormatFolder() {
+  const raw = prompt("Enter a format ID to pin as a folder (e.g. gen9ou, gen9nationaldex, gen9uu, gen9lc, gen4lc, gen9ubers, gen8ou):");
+  if (!raw) return;
+  const id = raw.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (!id) return;
+  if (!customFolders.formats.includes(id)) {
+    customFolders.formats.push(id);
+    saveCustomFolders(customFolders);
+  }
+  hubActiveFolder = "fmt:" + id;
+  renderHubView();
+  toast(`Added format folder "${id}"!`);
+}
+
+function promptAddCustomFolder() {
+  const raw = prompt("Enter a custom folder/tag name (e.g. tournament, laddering, sun, stall):");
+  if (!raw) return;
+  const tag = raw.trim().toLowerCase().slice(0, 24);
+  if (!tag) return;
+  if (!customFolders.custom.includes(tag)) {
+    customFolders.custom.push(tag);
+    saveCustomFolders(customFolders);
+  }
+  hubActiveFolder = "tag:" + tag;
+  renderHubView();
+  toast(`Added folder "${tag}"!`);
+}
+
+async function loadHubTeams() {
+  try {
+    const res = await fetch("/api/teams");
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Could not load teams.");
+    allHubTeams = Array.isArray(data.teams) ? data.teams : [];
+  } catch (err) {
+    allHubTeams = [];
+  }
+  renderHubView();
+  updateBuilderTabBadges();
+}
+
+function renderHubView() {
+  const allBtn = document.querySelector('#hubSidebar .tb-folder[data-folder="__all__"]');
+  if (allBtn) allBtn.classList.toggle("active", hubActiveFolder === "__all__");
+  const allCnt = document.getElementById("folderAllCnt");
+  if (allCnt) allCnt.textContent = String(allHubTeams.length);
+
+  // Build format folder counts grouped by generation/category
+  const fmtCounts = {};
+  const tagCounts = {};
+  let uncatCount = 0;
+  allHubTeams.forEach(t => {
+    const fid = String(t.format || "gen9ou").toLowerCase();
+    fmtCounts[fid] = (fmtCounts[fid] || 0) + 1;
+    const tgs = t.tags || [];
+    if (!tgs.length) uncatCount++;
+    tgs.forEach(tg => { tagCounts[tg] = (tagCounts[tg] || 0) + 1; });
+  });
+  customFolders.formats.forEach(fid => { if (!(fid in fmtCounts)) fmtCounts[fid] = 0; });
+  customFolders.custom.forEach(tg => { if (!(tg in tagCounts)) tagCounts[tg] = 0; });
+
+  const groups = {};
+  Object.keys(fmtCounts).sort().forEach(fid => {
+    const g = formatGroupName(fid);
+    (groups[g] = groups[g] || []).push(fid);
+  });
+
+  const groupOrder = ["Gen 9", "National Dex", "Little Cup", "Champions", "Gen 8", "Gen 7", "Gen 6", "Gen 5", "Gen 4", "Gen 3", "Gen 2", "Gen 1", "Other Formats"];
+  const sortedGroups = Object.keys(groups).sort((a, b) => {
+    const ia = groupOrder.indexOf(a), ib = groupOrder.indexOf(b);
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || a.localeCompare(b);
+  });
+
+  const groupsEl = document.getElementById("hubFolderGroups");
+  if (groupsEl) {
+    let html = "";
+    sortedGroups.forEach(g => {
+      html += `<div class="tb-group-title">${escapeHTML(g)}</div>`;
+      groups[g].forEach(fid => {
+        const key = "fmt:" + fid;
+        const shortName = fid.replace(/^gen\d+/, "") || fid;
+        html += `<button type="button" class="tb-folder ${hubActiveFolder === key ? "active" : ""}" onclick="selectHubFolder(${JSON.stringify(key).replace(/"/g, "&quot;")})" title="${escapeHTML(formatDisplayLabel(fid))}">
+          <span class="f-left">📁 <span class="f-name">${escapeHTML(shortName)}</span></span>
+          <span class="f-cnt">${fmtCounts[fid]}</span>
+        </button>`;
+      });
+    });
+
+    const tagKeys = Object.keys(tagCounts).sort();
+    if (tagKeys.length || uncatCount > 0) {
+      html += `<div class="tb-group-title">Folders / Tags</div>`;
+      if (tagKeys.includes("favorites") || allHubTeams.some(t => t.is_favorite)) {
+        const favCount = allHubTeams.filter(t => t.is_favorite).length;
+        html += `<button type="button" class="tb-folder ${hubActiveFolder === "__fav__" ? "active" : ""}" onclick="selectHubFolder('__fav__')">
+          <span class="f-left">★ <span class="f-name">Favorites</span></span>
+          <span class="f-cnt">${favCount}</span>
+        </button>`;
+      }
+      tagKeys.forEach(tg => {
+        const key = "tag:" + tg;
+        html += `<button type="button" class="tb-folder ${hubActiveFolder === key ? "active" : ""}" onclick="selectHubFolder(${JSON.stringify(key).replace(/"/g, "&quot;")})">
+          <span class="f-left">🏷 <span class="f-name">${escapeHTML(tg)}</span></span>
+          <span class="f-cnt">${tagCounts[tg]}</span>
+        </button>`;
+      });
+      html += `<button type="button" class="tb-folder ${hubActiveFolder === "__uncat__" ? "active" : ""}" onclick="selectHubFolder('__uncat__')">
+        <span class="f-left">📂 <span class="f-name">(uncategorized)</span></span>
+        <span class="f-cnt">${uncatCount}</span>
+      </button>`;
+    }
+    groupsEl.innerHTML = html;
+  }
+
+  // Filter visible teams
+  const q = (document.getElementById("hubSearch")?.value || "").trim().toLowerCase();
+  const filtered = allHubTeams.filter(t => {
+    if (hubActiveFolder === "__fav__" && !t.is_favorite) return false;
+    if (hubActiveFolder === "__uncat__" && (t.tags || []).length > 0) return false;
+    if (hubActiveFolder.startsWith("fmt:") && String(t.format || "").toLowerCase() !== hubActiveFolder.slice(4)) return false;
+    if (hubActiveFolder.startsWith("tag:") && !(t.tags || []).includes(hubActiveFolder.slice(4))) return false;
+    if (q) {
+      const hay = [
+        t.name || "",
+        t.format || "",
+        formatDisplayLabel(t.format),
+        (t.tags || []).join(" "),
+        (t.preview || []).map(p => p.name).join(" "),
+        t.notes || "",
+      ].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  // Heading
+  let headingText = "All teams";
+  if (hubActiveFolder === "__fav__") headingText = "★ Favorite teams";
+  else if (hubActiveFolder === "__uncat__") headingText = "(uncategorized)";
+  else if (hubActiveFolder.startsWith("fmt:")) headingText = formatDisplayLabel(hubActiveFolder.slice(4));
+  else if (hubActiveFolder.startsWith("tag:")) headingText = `Folder: ${hubActiveFolder.slice(4)}`;
+
+  const hEl = document.getElementById("hubHeading");
+  if (hEl) hEl.innerHTML = `${escapeHTML(headingText)} <span id="hubHeadingCount">(${filtered.length})</span>`;
+
+  // Active browser draft banner card
+  const draftEl = document.getElementById("hubDraftSlot");
+  if (draftEl) {
+    if (team.length && activeSavedTeamId === null && hubActiveFolder === "__all__" && !q) {
+      const curFmt = document.getElementById("format")?.value || "gen9ou";
+      const sprites = team.slice(0, 6).map(m =>
+        `<img src="${spriteURL(getSpriteSlug(m.name, m.sprite))}" alt="${escapeHTML(m.name)}" title="${escapeHTML(m.name)}" onerror="this.style.visibility='hidden'">`
+      ).join("");
+      draftEl.innerHTML = `
+        <div class="tb-team-row" style="margin-bottom:8px">
+          <div class="tb-team-card draft" onclick="switchBuilderView('editor')">
+            <div class="tb-card-title">
+              <span class="tb-card-fmt">[${escapeHTML(curFmt)}]</span>
+              <b>${escapeHTML(activeSavedTeamName || "Active Unsaved Draft")}</b>
+              <span style="font-size:10px;padding:1px 6px;border-radius:3px;background:#2f4c75;color:#cbe2ff">DRAFT</span>
+            </div>
+            <div class="tb-card-sprites">${sprites}</div>
+          </div>
+          <div class="tb-card-actions">
+            <button type="button" class="tb-icon-btn" onclick="switchBuilderView('editor')" title="Continue editing draft">✎ Edit</button>
+            <button type="button" class="tb-icon-btn" onclick="openLibraryModal()" title="Save draft to database">💾 Save</button>
+          </div>
+        </div>`;
+    } else {
+      draftEl.innerHTML = "";
+    }
+  }
+
+  // Team cards (strictly NO Duplicate button!)
+  const listEl = document.getElementById("hubTeamList");
+  if (!listEl) return;
+  if (!filtered.length) {
+    listEl.innerHTML = `<div class="tb-empty-hub">
+      <div style="font-size:14px;color:#dce6f5;font-weight:bold;margin-bottom:4px">${allHubTeams.length ? "No teams match this folder/search" : "No saved teams yet"}</div>
+      <div style="font-size:12px;margin-bottom:10px">Click <b>⊕ New Team</b> to build from scratch with all 1,517 Pokémon & 583 items, or import a Showdown paste!</div>
+      <button type="button" class="btn-primary" onclick="startNewTeamInEditor()">⊕ New Team</button>
+    </div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(t => {
+    const fid = String(t.format || "gen9ou").toLowerCase();
+    const preview = t.preview || [];
+    const spritesHTML = preview.length
+      ? preview.map(m => `<img src="${spriteURL(getSpriteSlug(m.name, m.sprite))}" alt="${escapeHTML(m.name)}" title="${escapeHTML(m.name)}" onerror="this.style.visibility='hidden'">`).join("")
+      : `<div class="tb-card-empty">(empty team)</div>`;
+    const tagChips = (t.tags || []).map(tg => `<span class="lib-tag">#${escapeHTML(tg)}</span>`).join("");
+    const safeNameArg = JSON.stringify(t.name).replace(/"/g, "&quot;");
+    return `
+      <div class="tb-team-row">
+        <div class="tb-team-card" onclick="loadFromLibrary(${t.id}, true)">
+          <div class="tb-card-title">
+            <span class="tb-card-fmt">[${escapeHTML(fid)}]</span>
+            <b>${escapeHTML(t.name)}</b>
+            ${tagChips}
+          </div>
+          <div class="tb-card-sprites">${spritesHTML}</div>
+        </div>
+        <div class="tb-card-actions">
+          <button type="button" class="tb-icon-btn ${t.is_favorite ? "fav" : ""}" title="${t.is_favorite ? "Unfavorite" : "Favorite"}" onclick="toggleLibraryFavorite(${t.id}, ${t.is_favorite ? "false" : "true"})">${t.is_favorite ? "★" : "☆"}</button>
+          <button type="button" class="tb-icon-btn" title="Edit team" onclick="loadFromLibrary(${t.id}, true)">✎ Edit</button>
+          <button type="button" class="tb-icon-btn" title="Copy Showdown paste" onclick="copyLibraryPaste(${t.id})">📋</button>
+          <button type="button" class="tb-icon-btn del" title="Delete team" onclick="deleteFromLibrary(${t.id}, ${safeNameArg})">🗑 Delete</button>
+        </div>
+      </div>`;
+  }).join("");
+}
 
 function scheduleLibraryRefresh() {
   clearTimeout(libSearchTimer);
@@ -641,6 +1250,8 @@ async function refreshLibraryList() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Failed to load saved teams.");
     const teams = data.teams || [];
+    allHubTeams = teams.length || (!fmt && !q && !selectedTag && !favOnly) ? teams : allHubTeams;
+    if (!fmt && !q && !selectedTag && !favOnly) renderHubView();
     const allTags = data.tags || [];
     if (tagSel) {
       tagSel.innerHTML = `<option value="">All Tags</option>` + allTags.map(tg =>
@@ -653,8 +1264,8 @@ async function refreshLibraryList() {
       return;
     }
     listEl.innerHTML = teams.map(t => {
-      const fmtLabel = t.format === "gen9nationaldex" ? "NatDex OU" : "Gen 9 OU";
-      const fmtCls = t.format === "gen9nationaldex" ? "lib-fmt natdex" : "lib-fmt";
+      const fmtLabel = formatDisplayLabel(t.format);
+      const fmtCls = String(t.format || "").includes("nationaldex") ? "lib-fmt natdex" : "lib-fmt";
       const updated = t.updated_at ? new Date(t.updated_at).toLocaleString() : "";
       const sprites = (t.preview || []).map(m =>
         `<img src="${spriteURL(getSpriteSlug(m.name, m.sprite))}" alt="${escapeHTML(m.name)}" title="${escapeHTML(m.name)}" onerror="this.style.visibility='hidden'">`
@@ -725,6 +1336,7 @@ async function saveToLibrary(overwriteExisting=false) {
     activeSavedTeamName = saved.name;
     const updBtn = document.getElementById("libUpdateBtn");
     if (updBtn) updBtn.hidden = false;
+    await loadHubTeams();
     await refreshLibraryList();
     toast(overwriteExisting ? `Updated "${saved.name}"!` : `Saved "${saved.name}" to library!`);
   } catch (err) {
@@ -741,6 +1353,7 @@ async function toggleLibraryFavorite(teamId, nextFav) {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Could not update favorite.");
+    await loadHubTeams();
     await refreshLibraryList();
   } catch (err) {
     toast(err.message, true);
@@ -792,6 +1405,7 @@ async function importLibraryBackup(inputEl) {
     });
     const result = await res.json();
     if (!res.ok) throw new Error(result.error || "Import failed.");
+    await loadHubTeams();
     await refreshLibraryList();
     toast(`Restored ${result.imported} team(s)${result.skipped ? ` (${result.skipped} skipped)` : ""}!`);
   } catch (err) {
@@ -801,20 +1415,28 @@ async function importLibraryBackup(inputEl) {
   }
 }
 
-async function loadFromLibrary(teamId) {
+async function loadFromLibrary(teamId, openEditor=true) {
   try {
     const res = await fetch(`/api/teams/${teamId}`);
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Could not load team.");
     const fmt = data.format === "nationaldex" ? "gen9nationaldex" : (data.format || "gen9ou");
-    document.getElementById("format").value = fmt;
+    const fmtSel = document.getElementById("format");
+    if (fmtSel) {
+      if (![...fmtSel.options].some(o => o.value === fmt)) {
+        const opt = document.createElement("option");
+        opt.value = fmt; opt.textContent = formatDisplayLabel(fmt);
+        fmtSel.appendChild(opt);
+      }
+      fmtSel.value = fmt;
+    }
     team = (data.team || []).map(p => ({
       ...p,
       name: p.name || p.species || "Unknown",
       species: p.species || p.name || "Unknown",
       sprite: getSpriteSlug(p.name || p.species, p.sprite),
       level: p.level || 100,
-      tera: fmt === "gen9nationaldex" ? "" : (p.tera || p.teraType || ""),
+      tera: String(fmt).includes("nationaldex") ? "" : (p.tera || p.teraType || ""),
       moves: [...(p.moves || []), "", "", "", ""].slice(0, 4),
       evs: {hp:0,atk:0,def:0,spa:0,spd:0,spe:0, ...(p.evs || {})},
       ivs: {hp:31,atk:31,def:31,spa:31,spd:31,spe:31, ...(p.ivs || {})}
@@ -835,7 +1457,8 @@ async function loadFromLibrary(teamId) {
     localStorage.setItem("pokemonpilot-team", JSON.stringify({format: fmt, team}));
     closeLibraryModal();
     applyFormatRulesUI();
-    render();
+    if (openEditor) switchBuilderView("editor");
+    else render();
     toast(`Loaded "${data.name}" (${team.length}/6)!`);
   } catch (err) {
     toast(err.message, true);
@@ -886,6 +1509,13 @@ async function deleteFromLibrary(teamId, name) {
       txt.textContent = `Deleted "${lastDeletedLibraryTeam.name}".`;
       bar.hidden = false;
     }
+    const hBar = document.getElementById("hubUndoBar");
+    const hTxt = document.getElementById("hubUndoText");
+    if (hBar && hTxt && lastDeletedLibraryTeam) {
+      hTxt.textContent = `Deleted "${lastDeletedLibraryTeam.name}".`;
+      hBar.hidden = false;
+    }
+    await loadHubTeams();
     await refreshLibraryList();
     toast(`Deleted "${name}".`);
   } catch (err) {
@@ -912,6 +1542,9 @@ async function undoLibraryDelete() {
     lastDeletedLibraryTeam = null;
     const bar = document.getElementById("libUndoBar");
     if (bar) bar.hidden = true;
+    const hBar = document.getElementById("hubUndoBar");
+    if (hBar) hBar.hidden = true;
+    await loadHubTeams();
     await refreshLibraryList();
     toast(`Restored "${restored.name}"!`);
   } catch (err) {
@@ -1077,7 +1710,12 @@ let searchTimer;
 let legalityTimer;
 
 function isNatDex() {
-  return document.getElementById("format").value === "gen9nationaldex";
+  const val = document.getElementById("format").value;
+  if (window.PPFormats) {
+    const info = window.PPFormats.getFormat(val);
+    if (info) return !info.allowTera;
+  }
+  return val === "gen9nationaldex" || val.includes("nationaldex");
 }
 
 function applyFormatRulesUI() {
@@ -1301,14 +1939,29 @@ async function initData() {
     if (fType) fType.innerHTML = `<option value="">All Types</option>` + types.map(t => `<option value="${t}">${t}</option>`).join("");
     if (mvType) mvType.innerHTML = `<option value="">All Types</option>` + (tierData.types || types).map(t => `<option value="${t}">${t}</option>`).join("");
     const fTier = document.getElementById("filterTier");
-    if (fTier) fTier.innerHTML = `<option value="">All Tiers</option>` + (tierData.tiers || []).map(t => `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`).join("");
+    const allTierList = [...(tierData.tiers || [])];
+    ["CAP", "CAP NFE", "CAP LC", "Illegal"].forEach(t => { if (!allTierList.includes(t)) allTierList.push(t); });
+    if (fTier) fTier.innerHTML = `<option value="">All Tiers</option>` + allTierList.map(t => `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`).join("");
+    const dType = document.getElementById("dexTypeFilter");
+    if (dType) dType.innerHTML = `<option value="">All Types</option>` + types.map(t => `<option value="${t}">${t}</option>`).join("");
+    const dTier = document.getElementById("dexTierFilter");
+    if (dTier) dTier.innerHTML = `<option value="">All Tiers</option>` + allTierList.map(t => `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`).join("");
     fillSelect("nature", options.natures);
   } catch {
     toast("Could not load Showdown database.", true);
   }
   loadSavedTeam();
   applyFormatRulesUI();
-  render();
+  await loadHubTeams();
+  const params = new URLSearchParams(window.location.search);
+  const startInEditor = params.get("edit") === "1" || window.location.hash === "#editor";
+  switchBuilderView(startInEditor ? "editor" : "hub");
+}
+
+function tierBadgeClass(tier, nonstd) {
+  if (nonstd === "CAP" || nonstd === "Custom" || String(tier || "").startsWith("CAP")) return "sug-tier-badge nonstd";
+  if (["PU","PUBL","ZU","ZUBL","NFE","LC","NU","NUBL","Illegal"].includes(tier)) return "sug-tier-badge low";
+  return "sug-tier-badge";
 }
 
 function searchPokemon() {
@@ -1320,21 +1973,30 @@ function searchPokemon() {
   if (!query && !typeVal && !tierVal) { box.hidden = true; box.innerHTML = ""; return; }
   searchTimer = setTimeout(async () => {
     try {
-      const params = new URLSearchParams({q: query, type: typeVal, tier: tierVal, limit: "30"});
+      const params = new URLSearchParams({q: query, type: typeVal, tier: tierVal, include_all: "1", limit: "250"});
       const res = await fetch("/api/species?" + params.toString());
       speciesResults = await res.json();
       if (!speciesResults.length) {
         box.innerHTML = '<div class="suggestion">No Pokémon found</div>';
       } else {
-        box.innerHTML = speciesResults.map((p, i) => {
+        const hdr = `<div style="position:sticky;top:0;z-index:2;padding:4px 10px;background:#263246;border-bottom:1px solid #4c6485;font-size:10.5px;color:#b8d0f2;display:flex;justify-content:space-between;align-items:center">
+          <span>Showing <b>${speciesResults.length}</b> Pokémon (all tiers & forms included)</span>
+          <a href="javascript:void(0)" onclick="openAllPokemonModal()" style="color:#8cc4ff;font-weight:bold;text-decoration:none">Browse All 1,517 ↗</a>
+        </div>`;
+        box.innerHTML = hdr + speciesResults.map((p, i) => {
           const slug = getSpriteSlug(p.name, p.sprite);
           const bs = p.baseStats || {};
           const bst = statNames.reduce((a,s) => a + (bs[s]||0), 0);
+          const tier = p.tier || "";
+          const nonstd = p.isNonstandard || "";
+          const tierTag = tier ? `<span class="${tierBadgeClass(tier, nonstd)}">${escapeHTML(tier)}</span>` : "";
+          const nsTag = nonstd && !String(tier).startsWith(nonstd) ? `<span class="sug-tier-badge nonstd">${escapeHTML(nonstd)}</span>` : "";
+          const numTag = p.num ? `<span class="sug-num">#${p.num}</span>` : "";
           return `
             <div class="suggestion" data-idx="${i}">
-              <img src="${spriteURL(slug)}" alt="" onerror="this.style.visibility='hidden'">
+              <img src="${spriteURL(slug)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
               <div class="sug-main">
-                <div><span class="sug-name">${escapeHTML(p.name)}</span><span class="sug-types">${(p.types||[]).map(typeBadgeHTML).join("")}</span></div>
+                <div>${numTag}<span class="sug-name">${escapeHTML(p.name)}</span>${tierTag}${nsTag}<span class="sug-types">${(p.types||[]).map(typeBadgeHTML).join("")}</span></div>
                 <div class="sug-stats">HP ${bs.hp||0} · Atk ${bs.atk||0} · Def ${bs.def||0} · SpA ${bs.spa||0} · SpD ${bs.spd||0} · Spe ${bs.spe||0} · BST ${bst}</div>
               </div>
             </div>
@@ -1352,7 +2014,210 @@ function searchPokemon() {
       box.innerHTML = '<div class="suggestion">Search failed</div>';
       box.hidden = false;
     }
-  }, 120);
+  }, 110);
+}
+
+/* ===== Browse All 1,517 Pokémon Modal ===== */
+async function ensureAllPokemonLoaded() {
+  if (allPokemonCache) return allPokemonCache;
+  const listEl = document.getElementById("dexModalList");
+  if (listEl) listEl.innerHTML = `<div style="padding:20px;text-align:center;color:var(--ps-muted)">Loading all 1,517 Pokémon & forms...</div>`;
+  const res = await fetch("/api/species?all=1&include_all=1&limit=2000");
+  allPokemonCache = await res.json();
+  return allPokemonCache;
+}
+
+async function openAllPokemonModal() {
+  const modal = document.getElementById("allPokemonModal");
+  if (!modal) return;
+  modal.hidden = false;
+  try {
+    await ensureAllPokemonLoaded();
+    renderAllPokemonList();
+    document.getElementById("dexSearchInput")?.focus();
+  } catch {
+    const listEl = document.getElementById("dexModalList");
+    if (listEl) listEl.innerHTML = `<div style="padding:20px;color:#ff9aa3">Failed to load Pokémon database.</div>`;
+  }
+}
+
+function closeAllPokemonModal() {
+  const modal = document.getElementById("allPokemonModal");
+  if (modal) modal.hidden = true;
+}
+
+function renderAllPokemonList() {
+  if (!allPokemonCache) return;
+  const qRaw = (document.getElementById("dexSearchInput")?.value || "").replace(/[\u2018\u2019\u02bc]/g, "'").trim().toLowerCase();
+  const qNorm = qRaw.replace(/[^a-z0-9]/g, "");
+  const qNum = /^\d+$/.test(qRaw.replace(/^#/, "")) ? Number(qRaw.replace(/^#/, "")) : null;
+  const tVal = (document.getElementById("dexTypeFilter")?.value || "").toLowerCase();
+  const trVal = (document.getElementById("dexTierFilter")?.value || "").toLowerCase();
+  const sortMode = document.getElementById("dexSortSelect")?.value || "usage";
+
+  let rows = allPokemonCache.map(sp => {
+    if (tVal && !(sp.types || []).some(t => t.toLowerCase() === tVal)) return null;
+    if (trVal && String(sp.tier || "").toLowerCase() !== trVal) return null;
+    if (!qRaw) return { sp, _tier: 0, _sim: 1 };
+    if (qNum !== null) return sp.num === qNum ? { sp, _tier: 0, _sim: 1 } : null;
+    const fr = window.PPFuzzy
+      ? window.PPFuzzy.scoreMatch(qRaw, sp.name || "", sp.id || "")
+      : (String(sp.name || "").toLowerCase().includes(qRaw) ? { tier: 1, sim: 0.9 } : null);
+    return fr ? { sp, _tier: fr.tier, _sim: fr.sim } : null;
+  }).filter(Boolean);
+
+  const bstOf = sp => statNames.reduce((a, s) => a + (sp.baseStats?.[s] || 0), 0);
+  rows.sort((aWrap, bWrap) => {
+    const a = aWrap.sp, b = bWrap.sp;
+    if (qRaw && aWrap._tier !== bWrap._tier) return aWrap._tier - bWrap._tier;
+    if (qRaw && aWrap._tier >= 2 && bWrap._sim !== aWrap._sim) return bWrap._sim - aWrap._sim;
+    if (sortMode === "num") return (a.num || 9999) - (b.num || 9999) || a.name.localeCompare(b.name);
+    if (sortMode === "name") return a.name.localeCompare(b.name);
+    if (sortMode === "bst") return bstOf(b) - bstOf(a) || a.name.localeCompare(b.name);
+    if (sortMode === "bst_asc") return bstOf(a) - bstOf(b) || a.name.localeCompare(b.name);
+    if (sortMode === "spe") return (b.baseStats?.spe || 0) - (a.baseStats?.spe || 0) || a.name.localeCompare(b.name);
+    return (b.usage || 0) - (a.usage || 0) || (a.num || 9999) - (b.num || 9999) || a.name.localeCompare(b.name);
+  });
+  rows = rows.map(w => w.sp);
+
+  allPokemonFiltered = rows;
+  const cnt = document.getElementById("dexModalCount");
+  if (cnt) cnt.textContent = `(${rows.length} / ${allPokemonCache.length})`;
+  const listEl = document.getElementById("dexModalList");
+  if (!listEl) return;
+  if (!rows.length) {
+    listEl.innerHTML = `<div style="padding:20px;text-align:center;color:var(--ps-muted)">No Pokémon match your filters.</div>`;
+    return;
+  }
+  listEl.innerHTML = rows.map((p, i) => {
+    const slug = getSpriteSlug(p.name, p.sprite);
+    const bs = p.baseStats || {};
+    const bst = bstOf(p);
+    const tier = p.tier || "";
+    const nonstd = p.isNonstandard || "";
+    const tierTag = tier ? `<span class="${tierBadgeClass(tier, nonstd)}">${escapeHTML(tier)}</span>` : "";
+    const nsTag = nonstd && !String(tier).startsWith(nonstd) ? `<span class="sug-tier-badge nonstd">${escapeHTML(nonstd)}</span>` : "";
+    return `
+      <div class="dex-row" onclick="addPokemonFromModal(${i})">
+        <img src="${spriteURL(slug)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+        <div style="min-width:0">
+          <div><span class="sug-num">#${p.num || "?"}</span><b style="color:#fff">${escapeHTML(p.name)}</b>${tierTag}${nsTag} <span class="sug-types">${(p.types||[]).map(typeBadgeHTML).join("")}</span></div>
+          <div style="font-size:10.5px;color:var(--ps-muted)">${Object.values(p.abilities||{}).join(" / ")}</div>
+        </div>
+        <div class="dex-stats-mini">${bs.hp||0}/${bs.atk||0}/${bs.def||0}/${bs.spa||0}/${bs.spd||0}/${bs.spe||0} · <b>${bst}</b></div>
+      </div>`;
+  }).join("");
+}
+
+function addPokemonFromModal(idx) {
+  const pokemon = allPokemonFiltered[idx];
+  if (!pokemon) return;
+  if (team.length >= 6) { toast("Your team already has 6 Pokémon!", true); return; }
+  speciesResults = [pokemon];
+  closeAllPokemonModal();
+  switchBuilderView("editor");
+  addPokemon(0);
+  toast(`Added ${pokemon.name}!`);
+}
+
+/* ===== Complete Held Item Classification + Browse All 583 Modal ===== */
+function classifyItem(itemObjOrName) {
+  const name = labelOf(itemObjOrName);
+  const low = name.toLowerCase();
+  const fl = itemFlags[low] || {};
+  const ns = fl.nonstandard || (typeof itemObjOrName === "object" ? itemObjOrName?.isNonstandard : "") || "";
+  const isMega = Boolean(fl.megaStone || (typeof itemObjOrName === "object" && itemObjOrName?.megaStone));
+  const isZ = Boolean(fl.zMove || (typeof itemObjOrName === "object" && itemObjOrName?.zMove));
+  const isBerry = low.endsWith(" berry");
+
+  const fmt = document.getElementById("format")?.value || "gen9ou";
+  const info = window.PPFormats ? window.PPFormats.getFormat(fmt) : null;
+  const allowMega = info ? Boolean(info.allowMega) : isNatDex();
+  const allowZ = info ? Boolean(info.allowZ) : isNatDex();
+  const allowPast = isNatDex() || !fmt.startsWith("gen9");
+
+  let badge = "";
+  let restricted = false;
+  if (isMega) { badge = "Mega"; restricted = !allowMega; }
+  else if (isZ) { badge = "Z-Move"; restricted = !allowZ; }
+  else if (ns === "CAP") { badge = "CAP"; restricted = !fmt.includes("cap"); }
+  else if (ns === "Future") { badge = "Future"; restricted = true; }
+  else if (ns === "Unobtainable") { badge = "Unobt"; restricted = true; }
+  else if (ns === "Past") { badge = "Past"; restricted = !allowPast; }
+
+  return { name, isMega, isZ, isBerry, nonstandard: ns, badge, restricted };
+}
+
+async function openAllItemsModal() {
+  const modal = document.getElementById("allItemsModal");
+  if (!modal) return;
+  modal.hidden = false;
+  if (!allItemsCache) {
+    allItemsCache = (options.items || []).filter(Boolean).map(it => typeof it === "object" ? it : { name: String(it), shortDesc: "" });
+  }
+  renderAllItemsList();
+  document.getElementById("itemModalSearch")?.focus();
+}
+
+function closeAllItemsModal() {
+  const modal = document.getElementById("allItemsModal");
+  if (modal) modal.hidden = true;
+}
+
+function renderAllItemsList() {
+  const grid = document.getElementById("itemModalGrid");
+  const cnt = document.getElementById("itemsModalCount");
+  if (!grid) return;
+  const source = allItemsCache || [];
+  const q = (document.getElementById("itemModalSearch")?.value || "").trim().toLowerCase();
+  const cat = document.getElementById("itemModalCategory")?.value || "all";
+
+  let items = source.map(it => ({ ...it, meta: classifyItem(it) })).filter(it => {
+    if (q) {
+      const hay = `${it.meta.name} ${it.shortDesc || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    if (cat === "legal" && it.meta.restricted) return false;
+    if (cat === "mega" && !it.meta.isMega) return false;
+    if (cat === "zmove" && !it.meta.isZ) return false;
+    if (cat === "berry" && !it.meta.isBerry) return false;
+    if (cat === "past" && !["Past", "Future", "CAP", "Unobtainable"].includes(it.meta.nonstandard)) return false;
+    return true;
+  });
+  items.sort((a, b) => Number(a.meta.restricted) - Number(b.meta.restricted) || a.meta.name.localeCompare(b.meta.name));
+
+  if (cnt) cnt.textContent = `(${items.length} / ${source.length})`;
+  if (!items.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;padding:20px;text-align:center;color:var(--ps-muted)">No items match your search.</div>`;
+    return;
+  }
+  grid.innerHTML = items.map(it => {
+    const m = it.meta;
+    const badge = m.badge ? `<span class="item-badge-restrict ${m.restricted ? "" : "ok"}">${escapeHTML(m.badge)}</span>` : "";
+    const safeArg = JSON.stringify(m.name).replace(/"/g, "&quot;");
+    return `
+      <button type="button" class="item-browse-card" onclick="pickItemFromModal(${safeArg})">
+        ${itemIconHTML(m.name, 24) || `<span style="width:24px;height:24px;display:grid;place-items:center;font-size:14px;color:#8fa2bf;flex-shrink:0">◆</span>`}
+        <div style="min-width:0;flex:1">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+            <b style="color:#fff;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHTML(m.name)}</b>
+            ${badge}
+          </div>
+          ${it.shortDesc ? `<div class="ib-desc">${escapeHTML(it.shortDesc)}</div>` : ""}
+        </div>
+      </button>`;
+  }).join("");
+}
+
+function pickItemFromModal(name) {
+  closeAllItemsModal();
+  if (selected < 0 || !team[selected]) {
+    toast(`Selected "${name}" — add a Pokémon first to equip it.`);
+    return;
+  }
+  switchBuilderView("editor");
+  pickItem(name);
+  toast(`Equipped ${name}!`);
 }
 
 function addPokemon(index) {
@@ -1618,6 +2483,7 @@ function setIV(stat, rawVal) {
 
 function render() {
   renderSlots();
+  updateBuilderTabBadges();
   document.getElementById("empty").hidden = team.length > 0;
   document.getElementById("editor").hidden = team.length === 0;
   if (team.length && selected >= 0) {
@@ -1851,42 +2717,50 @@ function showItemDropdown(query) {
   const usageMap = {};
   (sugData?.items || []).forEach(it => { usageMap[it.name.toLowerCase()] = it.pct; });
 
-  const allItems = (options.items || []).map(labelOf).filter(Boolean);
-  let matches = allItems.filter(n => {
-    if (q && !n.toLowerCase().includes(q)) return false;
-    // Filter out Z-Crystals, Mega Stones, and Past-gen items in Gen 9 OU
-    if (!isNatDex()) {
-      const fl = itemFlags[n.toLowerCase()];
-      if (fl && (fl.zMove || fl.megaStone || fl.nonstandard === "Past" || fl.nonstandard === "Unobtainable")) {
-        return false;
-      }
-    }
-    return true;
-  });
+  // Show ALL items (583 total) — typo-tolerant via PPFuzzy, never silently hiding Mega/Z/Past/Future/CAP!
+  const allItems = (options.items || []).filter(Boolean).map(it => typeof it === "object" ? it : { name: String(it) });
+  let matches = allItems.map(it => {
+    const meta = classifyItem(it);
+    if (!q) return { ...meta, _tier: 0, _sim: 1, _fuzzy: false };
+    const fr = window.PPFuzzy ? window.PPFuzzy.scoreMatch(q, meta.name, "") : (meta.name.toLowerCase().includes(q) ? { tier: 1, sim: 0.9, fuzzy: false } : null);
+    if (!fr) return null;
+    return { ...meta, _tier: fr.tier, _sim: fr.sim, _fuzzy: fr.fuzzy };
+  }).filter(Boolean);
+
   matches.sort((a, b) => {
-    const ua = usageMap[a.toLowerCase()] || 0;
-    const ub = usageMap[b.toLowerCase()] || 0;
+    const ua = usageMap[a.name.toLowerCase()] || 0;
+    const ub = usageMap[b.name.toLowerCase()] || 0;
+    if (!q && ub !== ua) return ub - ua;
+    if (q && a._tier !== b._tier) return a._tier - b._tier;
+    if (q && a._fuzzy && b._fuzzy && b._sim !== a._sim) return b._sim - a._sim;
     if (ub !== ua) return ub - ua;
-    const sa = q && a.toLowerCase().startsWith(q) ? 0 : 1;
-    const sb = q && b.toLowerCase().startsWith(q) ? 0 : 1;
-    if (sa !== sb) return sa - sb;
-    return a.localeCompare(b);
+    const ra = a.restricted ? 1 : 0;
+    const rb = b.restricted ? 1 : 0;
+    if (ra !== rb) return ra - rb;
+    return a.name.localeCompare(b.name);
   });
-  matches = matches.slice(0, 20);
 
   if (!matches.length) {
     box.innerHTML = `<div style="padding:8px 10px;color:var(--ps-muted);font-size:12px">No items found</div>`;
   } else {
-    box.innerHTML = matches.map(name => {
-      const pct = usageMap[name.toLowerCase()];
+    const hdr = `<div style="position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:4px 10px;background:#263246;border-bottom:1px solid #4c6485;font-size:10.5px;color:#b8d0f2">
+      <span><b>${matches.length}</b> / ${allItems.length} items</span>
+      <a href="javascript:void(0)" onmousedown="event.preventDefault();openAllItemsModal()" style="color:#8cc4ff;font-weight:bold;text-decoration:none">Grid View ↗</a>
+    </div>`;
+    box.innerHTML = hdr + matches.map(m => {
+      const pct = usageMap[m.name.toLowerCase()];
+      const badge = m.badge ? `<span class="item-badge-restrict ${m.restricted ? "" : "ok"}">${escapeHTML(m.badge)}</span>` : "";
       return `
-        <div data-item="${escapeHTML(name)}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;cursor:pointer;border-bottom:1px solid #303745;font-size:12.5px"
+        <div data-item="${escapeHTML(m.name)}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;cursor:pointer;border-bottom:1px solid #303745;font-size:12.5px;${m.restricted ? "opacity:.78" : ""}"
              onmouseover="this.style.background='#324259'" onmouseout="this.style.background=''">
           <span style="display:flex;align-items:center;gap:7px;min-width:0">
-            ${itemIconHTML(name, 20)}
-            <b style="color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHTML(name)}</b>
+            ${itemIconHTML(m.name, 20) || `<span style="width:20px;text-align:center;color:#8fa2bf">◆</span>`}
+            <b style="color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHTML(m.name)}</b>
           </span>
-          ${pct ? `<span style="font-size:10.5px;color:#8cc4ff;font-weight:bold;flex-shrink:0">${pct}%</span>` : ""}
+          <span style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+            ${badge}
+            ${pct ? `<span style="font-size:10.5px;color:#8cc4ff;font-weight:bold">${pct}%</span>` : ""}
+          </span>
         </div>`;
     }).join("");
     box.querySelectorAll("div[data-item]").forEach(el => {
@@ -1974,6 +2848,44 @@ document.addEventListener("keydown", e => {
 });
 
 initData();
+
+window.addEventListener("pp:formats-ready", () => {
+  const sel = document.getElementById("format");
+  if (window.PPFormats && sel) {
+    const cur = sel.value || window.PPFormats.getActiveFormatId();
+    window.PPFormats.populateFormatSelect(sel, {
+      filterFn: f => !f.isRandom,
+      selectedId: cur,
+    });
+    const libFmt = document.getElementById("libFormatFilter");
+    if (libFmt) {
+      const prev = libFmt.value;
+      window.PPFormats.populateFormatSelect(libFmt, {
+        filterFn: f => !f.isRandom,
+        selectedId: prev || "",
+      });
+      const allOpt = document.createElement("option");
+      allOpt.value = "";
+      allOpt.textContent = "All Formats";
+      libFmt.insertBefore(allOpt, libFmt.firstChild);
+      libFmt.value = prev || "";
+    }
+    applyFormatRulesUI();
+    renderHubView();
+  }
+});
+window.addEventListener("pp:format-change", e => {
+  const sel = document.getElementById("format");
+  if (sel && e.detail?.id && [...sel.options].some(o => o.value === e.detail.id)) {
+    sel.value = e.detail.id;
+    applyFormatRulesUI();
+    if (selected >= 0 && team[selected]) {
+      loadSuggestions(team[selected].name);
+      loadMoveTable();
+      scheduleLegalityCheck();
+    }
+  }
+});
 </script>
 </body>
 </html>

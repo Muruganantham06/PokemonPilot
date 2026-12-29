@@ -1,3 +1,172 @@
+/* =====================================================================
+ * PokémonPilot — Unified Showdown Lobby Design Language (All Pages)
+ * Matches the Home Page: Light Showdown top bar + Captain Pikachu logo
+ * + subtle Arceus/Mewtwo cosmic backdrop + frosted dark-glass panels
+ * ===================================================================== */
+
+body.pp-unified-ui {
+  background:
+    radial-gradient(ellipse 60% 70% at 78% 22%, rgba(168, 85, 247, 0.2), transparent 68%),
+    radial-gradient(ellipse 52% 60% at 88% 72%, rgba(250, 204, 21, 0.14), transparent 62%),
+    linear-gradient(135deg, #070d1f 0%, #101c3d 52%, #191038 100%) fixed !important;
+  position: relative;
+}
+
+#pp-global-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+#pp-global-backdrop .pp-bg-art {
+  position: fixed;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+  opacity: 0.14;
+  filter: blur(0.5px) drop-shadow(0 0 36px rgba(125, 211, 252, 0.25));
+}
+#pp-global-backdrop .pp-bg-a {
+  right: -3%;
+  top: 6%;
+  width: min(38vw, 460px);
+}
+#pp-global-backdrop .pp-bg-b {
+  left: -4%;
+  bottom: -4%;
+  width: min(34vw, 410px);
+  opacity: 0.11;
+}
+
+/* Keep main page content strictly above the decorative backdrop */
+body.pp-unified-ui > main,
+body.pp-unified-ui > .wrap,
+body.pp-unified-ui > .container,
+body.pp-unified-ui > .toolbar,
+body.pp-unified-ui > .banner {
+  position: relative;
+  z-index: 2;
+}
+
+/* Unified Classic Showdown Light Top Bar across ALL inner pages */
+body.pp-unified-ui > header {
+  background: linear-gradient(180deg, #e7f1fa 0%, #cfe0f0 100%) !important;
+  border-bottom: 2px solid #8ca9c9 !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35) !important;
+  padding: 6px 16px !important;
+  z-index: 60 !important;
+}
+body.pp-unified-ui > header .brand-logo,
+body.pp-unified-ui > header .logo {
+  background: transparent !important;
+  border: none !important;
+  overflow: visible !important;
+  width: 48px !important;
+  height: 48px !important;
+}
+body.pp-unified-ui > header .brand-logo img,
+body.pp-unified-ui > header .logo img {
+  object-fit: contain !important;
+  filter: drop-shadow(0 3px 6px rgba(15, 30, 70, 0.42)) !important;
+}
+body.pp-unified-ui > header .brand h1 {
+  color: #1b4f8c !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.3px !important;
+  text-shadow: 0 1px 0 #fff !important;
+}
+body.pp-unified-ui > header .brand span,
+body.pp-unified-ui > header .brand small {
+  color: #3d5d82 !important;
+  font-weight: bold !important;
+}
+
+/* Showdown Tab Navigation */
+body.pp-unified-ui > header nav {
+  align-items: flex-end;
+  gap: 4px;
+}
+body.pp-unified-ui > header nav a {
+  color: #1e3a5f !important;
+  background: linear-gradient(180deg, #f5f9fd, #d9e6f3) !important;
+  border: 1px solid #9ab4d1 !important;
+  border-radius: 6px 6px 0 0 !important;
+  padding: 6px 11px !important;
+  font-size: 11.5px !important;
+  font-weight: bold !important;
+  transition: filter 0.12s, background 0.12s;
+}
+body.pp-unified-ui > header nav a:hover {
+  background: #eef5fc !important;
+  filter: brightness(1.03);
+}
+body.pp-unified-ui > header nav a.active {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #7d9fc4 !important;
+  border-bottom-color: #ffffff !important;
+  margin-bottom: -2px;
+  padding-bottom: 8px !important;
+}
+@media (max-width: 640px) {
+  body.pp-unified-ui > header nav a {
+    border-radius: 5px !important;
+  }
+  body.pp-unified-ui > header nav a.active {
+    margin-bottom: 0 !important;
+    padding-bottom: 6px !important;
+  }
+}
+
+#themeQuickBtn {
+  margin-left: 3px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  background: linear-gradient(180deg, #475569, #1e293b);
+  color: #f8fafc;
+  border: 1px solid #334155;
+  flex-shrink: 0;
+}
+
+/* Frosted Dark-Glass Panels & Toolbar matching Home Lobby */
+body.pp-unified-ui .toolbar {
+  background: rgba(15, 23, 42, 0.72) !important;
+  border-bottom: 1px solid rgba(125, 175, 235, 0.28) !important;
+  backdrop-filter: blur(8px);
+}
+body.pp-unified-ui .box,
+body.pp-unified-ui .card,
+body.pp-unified-ui .deck-box,
+body.pp-unified-ui .editor-sheet,
+body.pp-unified-ui .search-bar,
+body.pp-unified-ui .empty-state,
+body.pp-unified-ui .mon-panel,
+body.pp-unified-ui .cond-box,
+body.pp-unified-ui .team-card {
+  background: rgba(15, 23, 42, 0.78) !important;
+  border-color: rgba(125, 175, 235, 0.3) !important;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(8px);
+}
+
+/* Glossy Showdown-Style Primary Buttons */
+body.pp-unified-ui button.primary,
+body.pp-unified-ui button.btn-primary {
+  background: linear-gradient(180deg, #60a5fa 0%, #2563eb 55%, #1d4ed8 100%) !important;
+  border: 1.5px solid #1e40af !important;
+  color: #fff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+body.pp-unified-ui button.primary:hover:not(:disabled),
+body.pp-unified-ui button.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
 /* PokémonPilot — Showdown Classic Light Theme Overrides */
 html[data-theme="light"]{
   --bg:#e9edf2;
@@ -190,8 +359,33 @@ html[data-theme="light"] .toast{
   background:#2f4769;
   color:#fff;
 }
+html[data-theme="light"] body.pp-unified-ui {
+  background:
+    radial-gradient(ellipse 60% 70% at 78% 22%, rgba(56, 189, 248, 0.16), transparent 68%),
+    linear-gradient(135deg, #e8eff8 0%, #dce7f5 100%) fixed !important;
+}
+html[data-theme="light"] #pp-global-backdrop .pp-bg-art {
+  opacity: 0.09;
+}
+html[data-theme="light"] body.pp-unified-ui .box,
+html[data-theme="light"] body.pp-unified-ui .card,
+html[data-theme="light"] body.pp-unified-ui .deck-box,
+html[data-theme="light"] body.pp-unified-ui .editor-sheet,
+html[data-theme="light"] body.pp-unified-ui .search-bar,
+html[data-theme="light"] body.pp-unified-ui .empty-state,
+html[data-theme="light"] body.pp-unified-ui .mon-panel,
+html[data-theme="light"] body.pp-unified-ui .cond-box,
+html[data-theme="light"] body.pp-unified-ui .team-card {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border-color: #b6c6db !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+html[data-theme="light"] body.pp-unified-ui .toolbar {
+  background: rgba(221, 228, 238, 0.9) !important;
+  border-color: #b6c6db !important;
+}
 html[data-theme="light"] #themeQuickBtn{
-  background:#263242;
+  background:linear-gradient(180deg,#1e293b,#0f172a);
   color:#fff;
-  border-color:#6888b5;
+  border-color:#334155;
 }

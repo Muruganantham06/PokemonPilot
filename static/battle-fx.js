@@ -1,29 +1,150 @@
 (() => {
   const TYPE_COLORS = {
-    Normal: "#c6c6a7", Fire: "#ff6b35", Water: "#4f9cff", Electric: "#ffde2e",
-    Grass: "#5ce064", Ice: "#7ce8ff", Fighting: "#d94136", Poison: "#c85ae0",
-    Ground: "#d9a94e", Flying: "#9e94ff", Psychic: "#ff5ca8", Bug: "#a8c72a",
-    Rock: "#bfa35c", Ghost: "#8b66c4", Dragon: "#7c4dff", Dark: "#806652",
-    Steel: "#a8b2c4", Fairy: "#ff8fd1", Stellar: "#b8f2ff",
+    Normal: "#9ca3af", Fire: "#f97316", Water: "#3b82f6", Electric: "#eab308",
+    Grass: "#22c55e", Ice: "#06b6d4", Fighting: "#dc2626", Poison: "#a855f7",
+    Ground: "#ca8a04", Flying: "#818cf8", Psychic: "#ec4899", Bug: "#84cc16",
+    Rock: "#a16207", Ghost: "#7c3aed", Dragon: "#6366f1", Dark: "#78716c",
+    Steel: "#64748b", Fairy: "#f472b6", Stellar: "#38bdf8",
   };
+
+  const BACKGROUNDS = [
+    // Painted Arenas (Original AI Art inspired by Pokémon & Myuu regions)
+    { id: "stadium", label: "Pokémon Stadium", group: "Competitive", desc: "Futuristic competitive blue arena (default)" },
+    { id: "champion", label: "Champion League", group: "Painted Arenas", desc: "Royal marble & gold hall with spotlights", img: "/static/art/bg/champion.jpg" },
+    { id: "volcano", label: "Volcano Crater", group: "Painted Arenas", desc: "Molten magma & basalt cliffs (Hoenn/Stark Mt.)", img: "/static/art/bg/volcano.jpg" },
+    { id: "cave", label: "Crystal Cavern", group: "Painted Arenas", desc: "Glowing underground crystal cave", img: "/static/art/bg/cave.jpg" },
+    { id: "beach", label: "Tropical Beach", group: "Painted Arenas", desc: "Sunny Alola-style coast & golden sand", img: "/static/art/bg/beach.jpg" },
+    { id: "sky", label: "Sky Pillar", group: "Painted Arenas", desc: "Floating marble arena above sunset clouds", img: "/static/art/bg/sky.jpg" },
+    { id: "ruins", label: "Ancient Ruins", group: "Painted Arenas", desc: "Overgrown mossy pillars & mystic runes", img: "/static/art/bg/ruins.jpg" },
+    // Regional & Classic Themes (Myuu / Showdown inspired)
+    { id: "grass", label: "Grass Field", group: "Environments", desc: "Sunlit emerald meadow & turf" },
+    { id: "forest", label: "Forest Clearing", group: "Environments", desc: "Deep woodland canopy & mossy floor" },
+    { id: "rocky", label: "Rocky Canyon", group: "Environments", desc: "Canyon stone terrace & slate cliffs" },
+    { id: "desert", label: "Golden Desert", group: "Environments", desc: "Warm sand dunes & sunlit horizon" },
+    { id: "snow", label: "Snow Summit", group: "Environments", desc: "Alpine frost peaks & icy ring" },
+    { id: "water", label: "Open Ocean", group: "Environments", desc: "Deep sea surface & sparkling waves" },
+    { id: "night", label: "Moonlit Night", group: "Environments", desc: "Starry midnight courtyard" },
+    { id: "sakura", label: "Johto Sakura", group: "Regional (Myuu)", desc: "Traditional blossom shrine courtyard" },
+    { id: "dojo", label: "Kanto Dojo Gym", group: "Regional (Myuu)", desc: "Wooden martial arts gym arena" },
+    { id: "city", label: "Unova Neon City", group: "Regional (Myuu)", desc: "Modern skyline & glowing lights" },
+    { id: "space", label: "Ultra Space", group: "Regional (Myuu)", desc: "Cosmic nebula & warp rings" },
+    { id: "dark", label: "Dark Competitive", group: "Competitive", desc: "Sleek obsidian tournament floor" },
+    { id: "classic", label: "Classic Showdown", group: "Competitive", desc: "Clean sky-blue & grass-oval style" },
+  ];
 
   const STAT_LABELS = { atk: "Atk", def: "Def", spa: "SpA", spd: "SpD", spe: "Spe", accuracy: "Acc", evasion: "Eva" };
   const STORE_KEY = "pokemonpilot-battle-fx";
+  const SETTINGS_KEY = "pokemonpilot-battle-settings";
 
-  let fxEnabled = true;
+  const DEFAULT_SETTINGS = {
+    fxEnabled: true,
+    speed: 1.0, // 0.6 fast, 1.0 normal, 1.5 slow
+    reducedMotion: false,
+    soundEnabled: false,
+    background: "stadium",
+    spriteStyle: "animated", // "animated" | "gen5"
+  };
+
+  let settings = { ...DEFAULT_SETTINGS };
   try {
-    const saved = localStorage.getItem(STORE_KEY);
-    if (saved === "0") fxEnabled = false;
+    const legacy = localStorage.getItem(STORE_KEY);
+    if (legacy === "0") settings.fxEnabled = false;
+    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
+    if (saved && typeof saved === "object") {
+      settings = { ...DEFAULT_SETTINGS, ...saved };
+    }
+    if (!BACKGROUNDS.some(b => b.id === settings.background)) settings.background = "stadium";
   } catch {}
 
-  function isEnabled() {
-    return fxEnabled;
+  let queueToken = 0;
+  let activeTimers = [];
+  let audioCtx = null;
+
+  function saveSettings() {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      localStorage.setItem(STORE_KEY, settings.fxEnabled ? "1" : "0");
+    } catch {}
   }
 
-  function setEnabled(val) {
-    fxEnabled = Boolean(val);
-    try { localStorage.setItem(STORE_KEY, fxEnabled ? "1" : "0"); } catch {}
-    return fxEnabled;
+  function getSettings() { return { ...settings }; }
+  function updateSettings(patch = {}) {
+    settings = { ...settings, ...patch };
+    if (!BACKGROUNDS.some(b => b.id === settings.background)) settings.background = "stadium";
+    settings.speed = Math.max(0.35, Math.min(2.0, Number(settings.speed) || 1.0));
+    saveSettings();
+    return getSettings();
+  }
+  function resetSettings() {
+    settings = { ...DEFAULT_SETTINGS };
+    saveSettings();
+    return getSettings();
+  }
+  function getBackgrounds() { return BACKGROUNDS.map(b => ({ ...b })); }
+  function isEnabled() { return Boolean(settings.fxEnabled); }
+  function setEnabled(val) { return updateSettings({ fxEnabled: Boolean(val) }).fxEnabled; }
+
+  function playTone(freq = 440, dur = 0.09, type = "sine", vol = 0.05) {
+    if (!settings.soundEnabled || !settings.fxEnabled) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch {}
+  }
+
+  function clearPendingFX(stageEl) {
+    queueToken += 1;
+    while (activeTimers.length) clearTimeout(activeTimers.pop());
+    if (stageEl) {
+      stageEl.classList.remove("anim-screen-shake");
+      const fxLayer = stageEl.querySelector(".bfx-fx-layer");
+      if (fxLayer) fxLayer.innerHTML = "";
+    }
+  }
+
+  function animMs(baseMs) {
+    if (!settings.fxEnabled) return 0;
+    if (settings.reducedMotion) return Math.min(180, Math.round(baseMs * 0.35));
+    return Math.round(baseMs * (Number(settings.speed) || 1.0));
+  }
+
+  function later(fn, baseMs) {
+    const ms = animMs(baseMs);
+    const id = setTimeout(() => {
+      activeTimers = activeTimers.filter(t => t !== id);
+      fn();
+    }, ms);
+    activeTimers.push(id);
+    return id;
+  }
+
+  function wait(ms, token) {
+    const scaled = animMs(ms);
+    return new Promise(resolve => {
+      if (!settings.fxEnabled || scaled <= 0 || token !== queueToken) return resolve(false);
+      const id = setTimeout(() => {
+        activeTimers = activeTimers.filter(t => t !== id);
+        resolve(token === queueToken);
+      }, scaled);
+      activeTimers.push(id);
+    });
+  }
+
+  function escapeHTML(v) {
+    return String(v ?? "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
   }
 
   function weatherKey(w) {
@@ -44,8 +165,49 @@
     return "";
   }
 
+  function animatedSpriteURL(slug, isBack = false, shiny = false) {
+    if (!slug) return "";
+    if (settings.spriteStyle === "gen5") {
+      const folder = isBack
+        ? (shiny ? "gen5-back-shiny" : "gen5-back")
+        : (shiny ? "gen5-shiny" : "gen5");
+      return `https://play.pokemonshowdown.com/sprites/${folder}/${encodeURIComponent(slug)}.png`;
+    }
+    const folder = isBack
+      ? (shiny ? "ani-back-shiny" : "ani-back")
+      : (shiny ? "ani-shiny" : "ani");
+    return `https://play.pokemonshowdown.com/sprites/${folder}/${encodeURIComponent(slug)}.gif`;
+  }
+
+  function handleSpriteError(img, slug, isBack = false, shiny = false) {
+    if (!img || !slug) return;
+    const step = Number(img.dataset.fbStep || "0");
+    if (step === 0 && isBack) {
+      img.dataset.fbStep = "1";
+      img.src = `https://play.pokemonshowdown.com/sprites/${shiny ? "ani-shiny" : "ani"}/${encodeURIComponent(slug)}.gif`;
+    } else if (step <= 1) {
+      img.dataset.fbStep = "2";
+      img.classList.add("pixel-fallback");
+      img.src = `https://play.pokemonshowdown.com/sprites/${shiny ? "gen5-shiny" : "gen5"}/${encodeURIComponent(slug)}.png`;
+    } else {
+      img.style.visibility = "hidden";
+    }
+  }
+
+  function buildPartyBallsHTML(partyList, totalSlots = 6) {
+    const html = [];
+    for (let i = 0; i < totalSlots; i++) {
+      const pk = partyList && partyList[i];
+      if (!pk) html.push(`<span class="bfx-ball unknown" title="Unrevealed"></span>`);
+      else if (pk.pct <= 0 || pk.status === "fnt" || pk.fainted) html.push(`<span class="bfx-ball fainted" title="${escapeHTML(pk.species || "Fainted")} (Fainted)"></span>`);
+      else if (pk.status) html.push(`<span class="bfx-ball status" title="${escapeHTML(pk.species || "")} (${escapeHTML(pk.status.toUpperCase())})"></span>`);
+      else html.push(`<span class="bfx-ball" title="${escapeHTML(pk.species || "Healthy")}"></span>`);
+    }
+    return `<div class="bfx-balls">${html.join("")}</div>`;
+  }
+
   function buildWeatherParticles(wKey) {
-    if (!wKey || !fxEnabled) return "";
+    if (!wKey || !settings.fxEnabled || settings.reducedMotion) return "";
     if (wKey === "rain") {
       return Array.from({ length: 24 }, (_, i) => {
         const left = (i * 4.3 + (i % 3) * 1.4) % 100;
@@ -76,8 +238,7 @@
   }
 
   function buildScreensHTML(sideEffects) {
-    const arr = sideEffects || [];
-    const low = arr.map(s => String(s || "").toLowerCase());
+    const low = (sideEffects || []).map(s => String(s || "").toLowerCase());
     let html = "";
     if (low.some(s => s.includes("reflect"))) html += `<span class="bfx-screen reflect" title="Reflect"></span>`;
     if (low.some(s => s.includes("light screen"))) html += `<span class="bfx-screen lightscreen" title="Light Screen"></span>`;
@@ -87,8 +248,7 @@
   }
 
   function buildHazardsHTML(sideEffects) {
-    const arr = sideEffects || [];
-    const low = arr.map(s => String(s || "").toLowerCase());
+    const low = (sideEffects || []).map(s => String(s || "").toLowerCase());
     let html = "";
     if (low.some(s => s.includes("stealth rock"))) {
       html += `<span class="bfx-rock" style="animation-delay:0s"></span><span class="bfx-rock" style="animation-delay:.4s"></span><span class="bfx-rock" style="animation-delay:.8s"></span>`;
@@ -119,6 +279,16 @@
     return `<span class="bfx-status-pill ${s}">${s}</span>`;
   }
 
+  function buildVolatilesHTML(volatiles) {
+    if (!Array.isArray(volatiles) || !volatiles.length) return "";
+    return volatiles
+      .filter(v => !String(v).endsWith("(used)"))
+      .map(v => {
+        const isBooster = /quark drive|protosynthesis/i.test(v);
+        return `<span class="bfx-vol-pill ${isBooster ? "booster" : ""}">${escapeHTML(v)}</span>`;
+      }).join("");
+  }
+
   function buildFieldChipsHTML(state) {
     const chips = [];
     if (state.weather) chips.push(`<span class="bfx-chip weather">Weather: ${escapeHTML(state.weather)}</span>`);
@@ -135,43 +305,243 @@
     return chips.join("") || `<span class="bfx-chip">Clear Stadium</span>`;
   }
 
-  function escapeHTML(v) {
-    return String(v ?? "").replace(/[&<>"']/g, c => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[c]));
-  }
-
   function spriteCenter(stageEl, spriteEl) {
     const sr = stageEl.getBoundingClientRect();
-    const mr = spriteEl.getBoundingClientRect();
-    return {
-      x: mr.left - sr.left + mr.width / 2,
-      y: mr.top - sr.top + mr.height / 2,
-    };
+    const target = (spriteEl.parentElement && spriteEl.getBoundingClientRect().width < 4)
+      ? spriteEl.parentElement
+      : spriteEl;
+    const mr = target.getBoundingClientRect();
+    return { x: mr.left - sr.left + mr.width / 2, y: mr.top - sr.top + mr.height / 2 };
   }
 
-  function triggerSpriteAnim(el, cls, ms = 500) {
-    if (!el || !fxEnabled) return;
+  function triggerSpriteAnim(el, cls, ms = 480) {
+    if (!el || !settings.fxEnabled) return;
     el.classList.remove(cls);
     void el.offsetWidth;
     el.classList.add(cls);
-    setTimeout(() => el.classList.remove(cls), ms);
+    const id = setTimeout(() => {
+      activeTimers = activeTimers.filter(t => t !== id);
+      el.classList.remove(cls);
+    }, animMs(ms));
+    activeTimers.push(id);
   }
 
-  function spawnCallout(fxLayer, x, y, text, color = "#fff") {
-    if (!fxLayer || !fxEnabled) return;
+  function spawnCallout(fxLayer, x, y, text, color = "#fff", isDmg = false) {
+    if (!fxLayer || !settings.fxEnabled) return;
     const el = document.createElement("div");
-    el.className = "bfx-callout";
+    el.className = isDmg ? "bfx-dmg-float" : "bfx-callout";
     el.style.left = `${x}px`;
     el.style.top = `${y}px`;
     el.style.color = color;
     el.textContent = text;
     fxLayer.appendChild(el);
-    setTimeout(() => el.remove(), 1200);
+    later(() => el.remove(), isDmg ? 1400 : 1650);
   }
 
-  function playMoveEffect(stageEl, attackerSide, moveType = "Normal", category = "Physical", moveName = "") {
-    if (!stageEl || !fxEnabled) return;
+  function spawnEventBanner(fxLayer, side, label, subtext = "", variant = "ability") {
+    if (!fxLayer || !settings.fxEnabled) return;
+    const el = document.createElement("div");
+    el.className = `bfx-event-banner ${side} ${variant}`;
+    el.innerHTML = `<b>${escapeHTML(label)}</b>${subtext ? `<span>${escapeHTML(subtext)}</span>` : ""}`;
+    fxLayer.appendChild(el);
+    later(() => el.remove(), 2500);
+  }
+
+  function spawnSparks(fxLayer, x, y, color = "#fde047", count = 8) {
+    if (!fxLayer || !settings.fxEnabled || settings.reducedMotion) return;
+    for (let i = 0; i < count; i++) {
+      const sp = document.createElement("div");
+      sp.className = "bfx-spark";
+      const angle = (Math.PI * 2 * i) / count + (i % 2) * 0.25;
+      const dist = 34 + (i % 3) * 18;
+      sp.style.left = `${x}px`;
+      sp.style.top = `${y}px`;
+      sp.style.color = color;
+      sp.style.setProperty("--dx", `${(Math.cos(angle) * dist).toFixed(1)}px`);
+      sp.style.setProperty("--dy", `${(Math.sin(angle) * dist).toFixed(1)}px`);
+      fxLayer.appendChild(sp);
+      const id = setTimeout(() => {
+        activeTimers = activeTimers.filter(t => t !== id);
+        sp.remove();
+      }, 520);
+      activeTimers.push(id);
+    }
+  }
+
+  function screenShake(stageEl, strong = false) {
+    if (!stageEl || !settings.fxEnabled || settings.reducedMotion) return;
+    stageEl.classList.remove("anim-screen-shake", "anim-screen-shake-strong");
+    void stageEl.offsetWidth;
+    stageEl.classList.add(strong ? "anim-screen-shake-strong" : "anim-screen-shake");
+    const id = setTimeout(() => {
+      activeTimers = activeTimers.filter(t => t !== id);
+      stageEl.classList.remove("anim-screen-shake", "anim-screen-shake-strong");
+    }, 420);
+    activeTimers.push(id);
+  }
+
+  function spawnBeam(fxLayer, start, end, color, thickness = 16, cls = "bfx-beam") {
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const dist = Math.hypot(dx, dy);
+    const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+    const el = document.createElement("div");
+    el.className = cls;
+    el.style.left = `${start.x}px`;
+    el.style.top = `${start.y}px`;
+    el.style.width = `${dist}px`;
+    el.style.height = `${thickness}px`;
+    el.style.color = color;
+    el.style.background = `linear-gradient(90deg, ${color}, #fff 50%, ${color})`;
+    el.style.transform = `translateY(-50%) rotate(${angle}deg)`;
+    fxLayer.appendChild(el);
+    later(() => el.remove(), 820);
+  }
+
+  /* ===== Individual Move Animation Resolver (Move ID → Archetype → Category Fallback) ===== */
+  const MOVE_STYLE_MAP = {
+    // Fire
+    flamethrower: "beam_fire",
+    fireblast: "blast_fire",
+    overheat: "eruption_fire",
+    willowisp: "wisp_flame",
+    flareblitz: "rush_fire",
+    heatwave: "blast_fire",
+    lavaplume: "eruption_fire",
+    sacredfire: "blast_fire",
+    pyroball: "orb_heavy",
+    // Water
+    hydropump: "beam_water",
+    surf: "wave_water",
+    waterfall: "cascade_water",
+    liquidation: "splash_phys",
+    scald: "beam_water",
+    flipturn: "pivot_water",
+    aquajet: "rush_phys",
+    // Electric
+    thunderbolt: "bolt_beam",
+    thunder: "sky_strike",
+    voltswitch: "pivot_elec",
+    wildcharge: "rush_elec",
+    discharge: "nova_ring",
+    thunderwave: "status_zap",
+    // Ghost
+    shadowball: "orb_ghost",
+    shadowsneak: "shadow_dash",
+    poltergeist: "poltergeist",
+    shadowclaw: "claw_slash",
+    hex: "orb_ghost",
+    phantomforce: "shadow_dash",
+    // Dragon
+    dracometeor: "meteor_shower",
+    dragonclaw: "claw_slash",
+    dragonpulse: "beam_energy",
+    outrage: "rush_phys",
+    dragondance: "boost_aura",
+    // Ground / Rock
+    earthquake: "quake",
+    headlongrush: "rush_phys",
+    earthpower: "eruption_ground",
+    stoneedge: "rock_pillars",
+    rockslide: "meteor_shower",
+    // Ice
+    icebeam: "beam_ice",
+    blizzard: "wave_ice",
+    icespinner: "slash_phys",
+    iceshard: "shard_burst",
+    // Grass / Drain
+    gigadrain: "drain_beam",
+    drainingkiss: "drain_beam",
+    drainpunch: "drain_phys",
+    leechlife: "drain_phys",
+    leafstorm: "wave_grass",
+    energyball: "orb_energy",
+    solarbeam: "beam_energy",
+    // Utility / Status / Healing / Hazards
+    stealthrock: "hazard_toss",
+    spikes: "hazard_toss",
+    toxicspikes: "hazard_toss",
+    stickyweb: "hazard_toss",
+    recover: "heal_pulse",
+    roost: "heal_pulse",
+    slackoff: "heal_pulse",
+    softboiled: "heal_pulse",
+    shoreup: "heal_pulse",
+    wish: "heal_pulse",
+    moonlight: "heal_pulse",
+    synthesis: "heal_pulse",
+    rest: "heal_pulse",
+    morningsun: "heal_pulse",
+    milkdrink: "heal_pulse",
+    strengthsap: "drain_beam",
+    swordsdance: "boost_aura",
+    nastyplot: "boost_aura",
+    calmmind: "boost_aura",
+    bulkup: "boost_aura",
+    quiverdance: "boost_aura",
+    shellsmash: "boost_aura",
+    agility: "boost_aura",
+    irondefense: "boost_aura",
+    protect: "shield_aura",
+    detect: "shield_aura",
+    spikyshield: "shield_aura",
+    kingsshield: "shield_aura",
+    uturn: "pivot_phys",
+    partingshot: "status_debuff",
+    knockoff: "slash_dark",
+    closecombat: "multi_slash",
+    machpunch: "rush_phys",
+    bulletpunch: "rush_phys",
+    extremespeed: "rush_phys",
+    suckerpunch: "shadow_dash",
+    makeitrain: "sparkle_storm",
+    moonblast: "orb_energy",
+    dazzlinggleam: "nova_ring",
+    darkpulse: "nova_ring",
+    sludgebomb: "orb_heavy",
+    hurricane: "wave_wind",
+    bravebird: "rush_phys",
+    rapidspin: "nova_ring",
+    defog: "wave_wind",
+    toxic: "status_debuff",
+    encore: "status_debuff",
+    taunt: "status_debuff",
+    glare: "status_zap",
+    spore: "status_spore",
+    sunnyday: "weather_cast",
+    raindance: "weather_cast",
+    sandstorm: "weather_cast",
+    snowscape: "weather_cast",
+    electricterrain: "terrain_cast",
+    grassyterrain: "terrain_cast",
+    psychicterrain: "terrain_cast",
+    mistyterrain: "terrain_cast",
+  };
+
+  function resolveMoveAnimProfile(moveInput) {
+    const isObj = moveInput && typeof moveInput === "object";
+    const name = isObj ? (moveInput.move || moveInput.name || "") : String(moveInput || "");
+    const id = (isObj && moveInput.id) ? String(moveInput.id).toLowerCase() : name.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const category = isObj ? (moveInput.category || "Physical") : "Physical";
+    const type = isObj ? (moveInput.type || "Normal") : "Normal";
+
+    if (MOVE_STYLE_MAP[id]) return { id, style: MOVE_STYLE_MAP[id], category, type, move: name };
+    if (isObj) {
+      if (moveInput.isHazard) return { id, style: "hazard_toss", category, type, move: name };
+      if (moveInput.heal) return { id, style: "heal_pulse", category, type, move: name };
+      if (moveInput.drain) return { id, style: category === "Physical" ? "drain_phys" : "drain_beam", category, type, move: name };
+      if (moveInput.weather) return { id, style: "weather_cast", category, type, move: name };
+      if (moveInput.terrain) return { id, style: "terrain_cast", category, type, move: name };
+      if (moveInput.isSetup) return { id, style: "boost_aura", category, type, move: name };
+      if (moveInput.selfSwitch) return { id, style: category === "Physical" ? "pivot_phys" : "pivot_elec", category, type, move: name };
+    }
+    if (category === "Status") return { id, style: "status_generic", category, type, move: name };
+    if (category === "Special") return { id, style: "orb_energy", category, type, move: name };
+    return { id, style: "slash_phys", category, type, move: name };
+  }
+
+  function playMoveEffect(stageEl, attackerSide, moveType = "Normal", category = "Physical", moveName = "", moveMeta = null) {
+    if (!stageEl || !settings.fxEnabled) return;
     const fxLayer = stageEl.querySelector(".bfx-fx-layer");
     const p1El = stageEl.querySelector(".bfx-sprite-p1");
     const p2El = stageEl.querySelector(".bfx-sprite-p2");
@@ -179,30 +549,274 @@
 
     const atkEl = attackerSide === "p1" ? p1El : p2El;
     const defEl = attackerSide === "p1" ? p2El : p1El;
-    const color = TYPE_COLORS[moveType] || "#ffffff";
+    const profile = resolveMoveAnimProfile(moveMeta || { move: moveName, type: moveType, category });
+    const color = TYPE_COLORS[profile.type] || TYPE_COLORS[moveType] || "#ffffff";
     const start = spriteCenter(stageEl, atkEl);
     const end = spriteCenter(stageEl, defEl);
 
-    if (moveName) {
-      spawnCallout(fxLayer, start.x, start.y - 34, moveName, color);
-    }
+    if (profile.move) spawnCallout(fxLayer, start.x, start.y - 38, profile.move, color);
+    const style = profile.style;
 
-    if (category === "Status") {
+    // --- Strictly NON-damaging Status / Heal / Boost / Hazard / Field animations ---
+    if (style === "heal_pulse") {
+      playTone(620, 0.2, "triangle", 0.05);
+      triggerSpriteAnim(atkEl, "anim-heal", animMs(900));
+      spawnSparks(fxLayer, start.x, start.y, "#4ade80", 12);
       const ring = document.createElement("div");
       ring.className = "bfx-ring";
-      ring.style.left = `${start.x}px`;
-      ring.style.top = `${start.y}px`;
-      ring.style.color = color;
+      ring.style.left = `${start.x}px`; ring.style.top = `${start.y}px`; ring.style.color = "#4ade80";
       fxLayer.appendChild(ring);
-      setTimeout(() => ring.remove(), 600);
+      later(() => ring.remove(), 860);
+      return;
+    }
+    if (style === "boost_aura") {
+      playTone(540, 0.18, "sine", 0.05);
+      triggerSpriteAnim(atkEl, "anim-boost-aura", animMs(880));
+      const ring = document.createElement("div");
+      ring.className = "bfx-ring";
+      ring.style.left = `${start.x}px`; ring.style.top = `${start.y}px`; ring.style.color = color;
+      fxLayer.appendChild(ring);
+      later(() => ring.remove(), 860);
+      return;
+    }
+    if (style === "shield_aura") {
+      const sh = document.createElement("div");
+      sh.className = "bfx-shield-bubble";
+      sh.style.left = `${start.x}px`; sh.style.top = `${start.y}px`;
+      fxLayer.appendChild(sh);
+      later(() => sh.remove(), 880);
+      return;
+    }
+    if (style === "hazard_toss") {
+      for (let i = 0; i < 4; i++) {
+        later(() => {
+          const rock = document.createElement("div");
+          rock.className = "bfx-projectile";
+          rock.style.width = "16px"; rock.style.height = "16px";
+          rock.style.color = color;
+          rock.style.background = color;
+          rock.style.setProperty("--sx", `${start.x}px`);
+          rock.style.setProperty("--sy", `${start.y}px`);
+          rock.style.setProperty("--tx", `${end.x + (i - 1.5) * 30}px`);
+          rock.style.setProperty("--ty", `${end.y + 42}px`);
+          fxLayer.appendChild(rock);
+          later(() => rock.remove(), 700);
+        }, i * 110);
+      }
+      return;
+    }
+    if (style === "status_zap" || style === "wisp_flame" || style === "status_debuff" || style === "status_spore") {
+      const orb = document.createElement("div");
+      orb.className = style === "wisp_flame" ? "bfx-wisp" : "bfx-projectile";
+      orb.style.color = style === "wisp_flame" ? "#c084fc" : color;
+      orb.style.background = style === "wisp_flame"
+        ? "radial-gradient(circle, #fff 10%, #a855f7 55%, #3b0764 90%)"
+        : `radial-gradient(circle, #fff 10%, ${color} 65%, transparent 90%)`;
+      orb.style.setProperty("--sx", `${start.x}px`);
+      orb.style.setProperty("--sy", `${start.y}px`);
+      orb.style.setProperty("--tx", `${end.x}px`);
+      orb.style.setProperty("--ty", `${end.y}px`);
+      fxLayer.appendChild(orb);
+      later(() => {
+        orb.remove();
+        spawnSparks(fxLayer, end.x, end.y, style === "wisp_flame" ? "#c084fc" : color, 8);
+      }, 640);
+      return;
+    }
+    if (style === "status_generic" || style === "weather_cast" || style === "terrain_cast") {
+      const ring = document.createElement("div");
+      ring.className = "bfx-ring";
+      ring.style.left = `${start.x}px`; ring.style.top = `${start.y}px`; ring.style.color = color;
+      fxLayer.appendChild(ring);
+      later(() => ring.remove(), 860);
       return;
     }
 
-    triggerSpriteAnim(atkEl, attackerSide === "p1" ? "anim-lunge-p1" : "anim-lunge-p2", 420);
+    // --- Damaging Bespoke Archetypes (speed-scaled Showdown pacing) ---
+    playTone(profile.category === "Special" ? 500 : 210, 0.1, profile.category === "Special" ? "triangle" : "square", 0.045);
 
-    // Projectile / beam from attacker to defender
+    if (style === "beam_fire" || style === "beam_water" || style === "beam_ice" || style === "beam_energy" || style === "bolt_beam" || style === "drain_beam") {
+      triggerSpriteAnim(atkEl, attackerSide === "p1" ? "anim-lunge-p1" : "anim-lunge-p2", animMs(560));
+      spawnBeam(fxLayer, start, end, color, style === "beam_water" ? 22 : (style === "bolt_beam" ? 13 : 17));
+      later(() => {
+        spawnSparks(fxLayer, end.x, end.y, color, 12);
+        triggerSpriteAnim(defEl, "anim-hit", animMs(620));
+        if (style === "drain_beam") {
+          spawnBeam(fxLayer, end, start, "#4ade80", 9);
+          triggerSpriteAnim(atkEl, "anim-heal", animMs(720));
+        }
+      }, 360);
+      return;
+    }
+
+    if (style === "blast_fire" || style === "eruption_fire" || style === "eruption_ground") {
+      spawnBeam(fxLayer, start, end, color, 15);
+      later(() => {
+        const blast = document.createElement("div");
+        blast.className = "bfx-blast";
+        blast.style.left = `${end.x}px`; blast.style.top = `${end.y}px`;
+        blast.style.color = color;
+        fxLayer.appendChild(blast);
+        later(() => blast.remove(), 900);
+        spawnSparks(fxLayer, end.x, end.y, "#fde047", 16);
+        screenShake(stageEl, style === "eruption_fire");
+        triggerSpriteAnim(defEl, "anim-hit", animMs(640));
+      }, 300);
+      return;
+    }
+
+    if (style === "wave_water" || style === "wave_ice" || style === "wave_grass" || style === "wave_wind" || style === "cascade_water") {
+      const wave = document.createElement("div");
+      wave.className = style === "cascade_water" ? "bfx-cascade" : "bfx-wave";
+      wave.style.color = color;
+      wave.style.background = `linear-gradient(180deg, rgba(255,255,255,0.78), ${color} 45%, transparent)`;
+      fxLayer.appendChild(wave);
+      later(() => {
+        wave.remove();
+        spawnSparks(fxLayer, end.x, end.y, color, 12);
+        triggerSpriteAnim(defEl, "anim-hit", animMs(620));
+      }, 820);
+      return;
+    }
+
+    if (style === "sky_strike") {
+      const bolt = document.createElement("div");
+      bolt.className = "bfx-lightning-strike";
+      bolt.style.left = `${end.x}px`;
+      fxLayer.appendChild(bolt);
+      screenShake(stageEl, true);
+      later(() => {
+        bolt.remove();
+        spawnSparks(fxLayer, end.x, end.y, "#fef08a", 16);
+        triggerSpriteAnim(defEl, "anim-hit", animMs(640));
+      }, 680);
+      return;
+    }
+
+    if (style === "meteor_shower") {
+      for (let i = 0; i < 4; i++) {
+        later(() => {
+          const met = document.createElement("div");
+          met.className = "bfx-meteor";
+          met.style.setProperty("--mx", `${end.x + (i - 1.5) * 32}px`);
+          met.style.setProperty("--my", `${end.y + (i % 2) * 14}px`);
+          met.style.color = color;
+          fxLayer.appendChild(met);
+          later(() => {
+            met.remove();
+            spawnSparks(fxLayer, end.x + (i - 1.5) * 20, end.y, color, 8);
+            if (i === 2) {
+              screenShake(stageEl, true);
+              triggerSpriteAnim(defEl, "anim-hit", animMs(640));
+            }
+          }, 560);
+        }, i * 160);
+      }
+      return;
+    }
+
+    if (style === "quake") {
+      screenShake(stageEl, true);
+      const wave = document.createElement("div");
+      wave.className = "bfx-quake-ring";
+      wave.style.left = `${end.x}px`; wave.style.top = `${end.y + 38}px`;
+      fxLayer.appendChild(wave);
+      later(() => wave.remove(), 880);
+      triggerSpriteAnim(defEl, "anim-hit", animMs(680));
+      return;
+    }
+
+    if (style === "rock_pillars") {
+      for (let i = 0; i < 3; i++) {
+        later(() => {
+          const p = document.createElement("div");
+          p.className = "bfx-pillar";
+          p.style.left = `${end.x + (i - 1) * 22}px`; p.style.top = `${end.y + 30}px`;
+          fxLayer.appendChild(p);
+          later(() => p.remove(), 680);
+        }, i * 110);
+      }
+      screenShake(stageEl);
+      triggerSpriteAnim(defEl, "anim-hit", animMs(620));
+      return;
+    }
+
+    if (style === "poltergeist") {
+      for (let i = 0; i < 3; i++) {
+        const g = document.createElement("div");
+        g.className = "bfx-wisp";
+        g.style.color = "#a855f7";
+        g.style.background = "radial-gradient(circle, #fff 10%, #7c3aed 65%, transparent 95%)";
+        g.style.setProperty("--sx", `${end.x + Math.cos(i * 2.1) * 65}px`);
+        g.style.setProperty("--sy", `${end.y + Math.sin(i * 2.1) * 50}px`);
+        g.style.setProperty("--tx", `${end.x}px`);
+        g.style.setProperty("--ty", `${end.y}px`);
+        fxLayer.appendChild(g);
+        later(() => g.remove(), 700);
+      }
+      later(() => triggerSpriteAnim(defEl, "anim-hit", animMs(620)), 380);
+      return;
+    }
+
+    if (style === "shadow_dash" || style === "rush_fire" || style === "rush_elec" || style === "rush_phys" || style === "pivot_phys" || style === "pivot_water" || style === "pivot_elec") {
+      triggerSpriteAnim(atkEl, attackerSide === "p1" ? "anim-lunge-p1" : "anim-lunge-p2", animMs(560));
+      const streak = document.createElement("div");
+      streak.className = "bfx-projectile";
+      streak.style.color = color;
+      streak.style.background = `radial-gradient(circle, #fff 12%, ${color} 60%, transparent 92%)`;
+      streak.style.setProperty("--sx", `${start.x}px`);
+      streak.style.setProperty("--sy", `${start.y}px`);
+      streak.style.setProperty("--tx", `${end.x}px`);
+      streak.style.setProperty("--ty", `${end.y}px`);
+      fxLayer.appendChild(streak);
+      later(() => {
+        streak.remove();
+        spawnSparks(fxLayer, end.x, end.y, color, 10);
+        triggerSpriteAnim(defEl, "anim-hit", animMs(600));
+        if (style.startsWith("pivot_")) triggerSpriteAnim(atkEl, "anim-switch-out", animMs(420));
+      }, 340);
+      return;
+    }
+
+    if (style === "claw_slash" || style === "slash_phys" || style === "slash_dark" || style === "multi_slash" || style === "drain_phys") {
+      triggerSpriteAnim(atkEl, attackerSide === "p1" ? "anim-lunge-p1" : "anim-lunge-p2", animMs(520));
+      const strikes = style === "multi_slash" ? 2 : 1;
+      for (let i = 0; i < strikes; i++) {
+        later(() => {
+          const hit = document.createElement("div");
+          hit.className = "bfx-slash";
+          hit.style.left = `${end.x + (i ? 14 : 0)}px`; hit.style.top = `${end.y - (i ? 10 : 0)}px`;
+          hit.style.color = color;
+          fxLayer.appendChild(hit);
+          later(() => hit.remove(), 680);
+          triggerSpriteAnim(defEl, "anim-hit", animMs(580));
+        }, 220 + i * 240);
+      }
+      if (style === "drain_phys") {
+        later(() => { spawnBeam(fxLayer, end, start, "#4ade80", 8); triggerSpriteAnim(atkEl, "anim-heal", animMs(720)); }, 480);
+      }
+      return;
+    }
+
+    if (style === "nova_ring" || style === "sparkle_storm") {
+      const ring = document.createElement("div");
+      ring.className = "bfx-ring";
+      ring.style.left = `${start.x}px`; ring.style.top = `${start.y}px`; ring.style.color = color;
+      fxLayer.appendChild(ring);
+      later(() => {
+        ring.remove();
+        spawnSparks(fxLayer, end.x, end.y, color, 14);
+        triggerSpriteAnim(defEl, "anim-hit", animMs(620));
+      }, 420);
+      return;
+    }
+
+    // Default projectile/orb for Special / Ghost / Heavy Orb moves
+    triggerSpriteAnim(atkEl, attackerSide === "p1" ? "anim-lunge-p1" : "anim-lunge-p2", animMs(540));
     const proj = document.createElement("div");
     proj.className = "bfx-projectile";
+    proj.style.width = style === "orb_heavy" || style === "orb_ghost" ? "38px" : "28px";
+    proj.style.height = style === "orb_heavy" || style === "orb_ghost" ? "38px" : "28px";
     proj.style.color = color;
     proj.style.background = `radial-gradient(circle, #fff 15%, ${color} 60%, transparent 90%)`;
     proj.style.setProperty("--sx", `${start.x}px`);
@@ -210,106 +824,162 @@
     proj.style.setProperty("--tx", `${end.x}px`);
     proj.style.setProperty("--ty", `${end.y}px`);
     fxLayer.appendChild(proj);
-    setTimeout(() => proj.remove(), 460);
-
-    setTimeout(() => {
+    later(() => proj.remove(), 680);
+    later(() => {
       const hit = document.createElement("div");
-      hit.className = category === "Physical" ? "bfx-slash" : "bfx-ring";
-      hit.style.left = `${end.x}px`;
-      hit.style.top = `${end.y}px`;
-      hit.style.color = color;
+      hit.className = profile.category === "Physical" ? "bfx-slash" : "bfx-ring";
+      hit.style.left = `${end.x}px`; hit.style.top = `${end.y}px`; hit.style.color = color;
       fxLayer.appendChild(hit);
-      setTimeout(() => hit.remove(), 580);
-      triggerSpriteAnim(defEl, "anim-hit", 460);
-    }, 220);
+      later(() => hit.remove(), 820);
+      triggerSpriteAnim(defEl, "anim-hit", animMs(620));
+    }, 360);
   }
 
-  function playEvents(stageEl, events) {
-    if (!stageEl || !fxEnabled || !Array.isArray(events) || !events.length) return;
+  /**
+   * Sequential Promise-based Animation Queue:
+   * Handles Move -> Impact/Sparks/Shake/Damage -> Booster Energy / Item / Ability banners -> Tera / Mega / Faint / Switch!
+   * ALWAYS syncs final fainted-out class to real active state so replacements never sink off-screen.
+   */
+  async function playEventQueue(stageEl, events, onStep = null) {
+    clearPendingFX(stageEl);
+    if (!stageEl || !settings.fxEnabled || !Array.isArray(events) || !events.length) {
+      if (onStep) onStep({ done: true });
+      return;
+    }
+    const token = queueToken;
     const fxLayer = stageEl.querySelector(".bfx-fx-layer");
     const p1El = stageEl.querySelector(".bfx-sprite-p1");
     const p2El = stageEl.querySelector(".bfx-sprite-p2");
     if (!fxLayer || !p1El || !p2El) return;
 
-    let delay = 0;
-    events.slice(-8).forEach(ev => {
+    const p1FaintedAtEnd = Boolean(stageEl.dataset.p1Fainted === "1");
+    const p2FaintedAtEnd = Boolean(stageEl.dataset.p2Fainted === "1");
+
+    for (const ev of events.slice(-18)) {
+      if (token !== queueToken || !stageEl.isConnected) return;
       const targetEl = ev.side === "p1" ? p1El : p2El;
-      setTimeout(() => {
-        const pt = spriteCenter(stageEl, targetEl);
-        if (ev.kind === "move") {
-          playMoveEffect(stageEl, ev.side, ev.type, ev.category, ev.move);
-        } else if (ev.kind === "supereffective") {
-          spawnCallout(fxLayer, pt.x, pt.y - 24, "SUPER EFFECTIVE!", "#ffde59");
-        } else if (ev.kind === "crit") {
-          spawnCallout(fxLayer, pt.x, pt.y - 44, "CRITICAL HIT!", "#ff7676");
-        } else if (ev.kind === "immune") {
-          spawnCallout(fxLayer, pt.x, pt.y - 24, "NO EFFECT!", "#b8c7dc");
-        } else if (ev.kind === "resisted") {
-          spawnCallout(fxLayer, pt.x, pt.y - 24, "Resisted", "#a8c7e8");
-        } else if (ev.kind === "boost") {
-          spawnCallout(fxLayer, pt.x, pt.y - 28, `+${ev.amt} ${STAT_LABELS[ev.stat] || ev.stat}`, "#66f2b0");
-        } else if (ev.kind === "unboost") {
-          spawnCallout(fxLayer, pt.x, pt.y - 28, `-${ev.amt} ${STAT_LABELS[ev.stat] || ev.stat}`, "#ff9aa3");
-        } else if (ev.kind === "status") {
-          spawnCallout(fxLayer, pt.x, pt.y - 26, String(ev.status || "").toUpperCase(), "#d99bff");
-        } else if (ev.kind === "heal") {
-          triggerSpriteAnim(targetEl, "anim-heal", 700);
-          spawnCallout(fxLayer, pt.x, pt.y - 26, "+HP", "#62ebac");
-        } else if (ev.kind === "tera") {
-          triggerSpriteAnim(targetEl, "anim-tera", 800);
-          spawnCallout(fxLayer, pt.x, pt.y - 34, `TERA ${String(ev.type || "").toUpperCase()}!`, "#8cf0ff");
-        } else if (ev.kind === "switch") {
-          triggerSpriteAnim(targetEl, "anim-switch", 460);
-        } else if (ev.kind === "faint") {
-          triggerSpriteAnim(targetEl, "anim-faint", 700);
-        }
-      }, delay);
-      if (ev.kind === "move") delay += 460;
-      else if (ev.kind === "switch" || ev.kind === "tera") delay += 260;
-      else delay += 110;
-    });
-  }
+      const pt = spriteCenter(stageEl, targetEl);
 
-  function animatedSpriteURL(slug, isBack = false, shiny = false) {
-    if (!slug) return "";
-    const folder = isBack
-      ? (shiny ? "ani-back-shiny" : "ani-back")
-      : (shiny ? "ani-shiny" : "ani");
-    return `https://play.pokemonshowdown.com/sprites/${folder}/${encodeURIComponent(slug)}.gif`;
-  }
-
-  function handleSpriteError(img, slug, isBack = false, shiny = false) {
-    if (!img || !slug) return;
-    const step = Number(img.dataset.fbStep || "0");
-    if (step === 0 && isBack) {
-      // Fallback 1: animated front GIF if back animation doesn't exist
-      img.dataset.fbStep = "1";
-      img.src = `https://play.pokemonshowdown.com/sprites/${shiny ? "ani-shiny" : "ani"}/${encodeURIComponent(slug)}.gif`;
-    } else if (step <= 1) {
-      // Fallback 2: Showdown Gen 5 PNG (covers 100% of species/forms)
-      img.dataset.fbStep = "2";
-      img.classList.add("pixel-fallback");
-      img.src = `https://play.pokemonshowdown.com/sprites/${shiny ? "gen5-shiny" : "gen5"}/${encodeURIComponent(slug)}.png`;
-    } else {
-      img.style.visibility = "hidden";
+      if (ev.kind === "move") {
+        playMoveEffect(stageEl, ev.side, ev.type, ev.category, ev.move, ev);
+        if (!(await wait(ev.category === "Status" ? 760 : 980, token))) return;
+      } else if (ev.kind === "damage") {
+        triggerSpriteAnim(targetEl, "anim-hit", animMs(620));
+        if (ev.deltaPct > 0) spawnCallout(fxLayer, pt.x, pt.y - 26, `-${ev.deltaPct}%`, "#f87171", true);
+        if (onStep) onStep(ev);
+        if (!(await wait(520, token))) return;
+      } else if (ev.kind === "heal") {
+        triggerSpriteAnim(targetEl, "anim-heal", animMs(780));
+        spawnCallout(fxLayer, pt.x, pt.y - 26, ev.deltaPct > 0 ? `+${ev.deltaPct}%` : "+HP", "#4ade80", true);
+        if (onStep) onStep(ev);
+        if (!(await wait(560, token))) return;
+      } else if (ev.kind === "supereffective") {
+        screenShake(stageEl);
+        spawnSparks(fxLayer, pt.x, pt.y, "#fde047", 12);
+        spawnCallout(fxLayer, pt.x, pt.y - 44, "SUPER EFFECTIVE!", "#fde047");
+        if (!(await wait(580, token))) return;
+      } else if (ev.kind === "crit") {
+        screenShake(stageEl, true);
+        spawnSparks(fxLayer, pt.x, pt.y, "#f87171", 12);
+        spawnCallout(fxLayer, pt.x, pt.y - 60, "CRITICAL HIT!", "#fca5a5");
+        if (!(await wait(580, token))) return;
+      } else if (ev.kind === "immune") {
+        spawnCallout(fxLayer, pt.x, pt.y - 28, "NO EFFECT!", "#cbd5e1");
+        if (!(await wait(540, token))) return;
+      } else if (ev.kind === "resisted") {
+        spawnCallout(fxLayer, pt.x, pt.y - 28, "Resisted", "#93c5fd");
+        if (!(await wait(440, token))) return;
+      } else if (ev.kind === "boost") {
+        spawnCallout(fxLayer, pt.x, pt.y - 30, `+${ev.amt} ${STAT_LABELS[ev.stat] || ev.stat}`, "#4ade80");
+        if (!(await wait(460, token))) return;
+      } else if (ev.kind === "unboost") {
+        spawnCallout(fxLayer, pt.x, pt.y - 30, `-${ev.amt} ${STAT_LABELS[ev.stat] || ev.stat}`, "#f87171");
+        if (!(await wait(460, token))) return;
+      } else if (ev.kind === "status") {
+        spawnCallout(fxLayer, pt.x, pt.y - 30, String(ev.status || "").toUpperCase(), "#d8b4fe");
+        if (!(await wait(480, token))) return;
+      } else if (ev.kind === "booster") {
+        playTone(720, 0.22, "sawtooth", 0.04);
+        triggerSpriteAnim(targetEl, "anim-boost-aura", animMs(920));
+        spawnSparks(fxLayer, pt.x, pt.y, "#38bdf8", 14);
+        spawnEventBanner(
+          fxLayer,
+          ev.side,
+          ev.fromBooster ? `Booster Energy · ${ev.ability}` : ev.ability,
+          `${ev.species} boosted ${ev.statLabel}!`,
+          "booster"
+        );
+        spawnCallout(fxLayer, pt.x, pt.y - 46, `${ev.statLabel} ↑`, "#38bdf8");
+        if (!(await wait(960, token))) return;
+      } else if (ev.kind === "ability") {
+        spawnEventBanner(fxLayer, ev.side, `${ev.species}'s ${ev.ability}`, "", "ability");
+        if (!(await wait(640, token))) return;
+      } else if (ev.kind === "enditem" || ev.kind === "item_effect" || ev.kind === "item") {
+        spawnEventBanner(fxLayer, ev.side, ev.item, `${ev.species}${ev.kind === "enditem" ? " consumed!" : ""}`, ev.isBooster ? "booster" : "item");
+        if (!(await wait(640, token))) return;
+      } else if (ev.kind === "mega") {
+        triggerSpriteAnim(targetEl, "anim-tera", animMs(980));
+        spawnSparks(fxLayer, pt.x, pt.y, "#f472b6", 16);
+        spawnEventBanner(fxLayer, ev.side, "MEGA EVOLUTION!", ev.item ? `${ev.species} · ${ev.item}` : ev.species, "tera");
+        if (!(await wait(980, token))) return;
+      } else if (ev.kind === "zmove") {
+        triggerSpriteAnim(targetEl, "anim-tera", animMs(920));
+        spawnSparks(fxLayer, pt.x, pt.y, "#facc15", 16);
+        spawnEventBanner(fxLayer, ev.side, "Z-POWER UNLEASHED!", ev.species, "booster");
+        if (!(await wait(920, token))) return;
+      } else if (ev.kind === "tera") {
+        playTone(880, 0.24, "triangle", 0.05);
+        triggerSpriteAnim(targetEl, "anim-tera", animMs(1020));
+        spawnSparks(fxLayer, pt.x, pt.y, "#67e8f9", 16);
+        spawnCallout(fxLayer, pt.x, pt.y - 40, `TERA ${String(ev.type || "").toUpperCase()}!`, "#67e8f9");
+        if (!(await wait(960, token))) return;
+      } else if (ev.kind === "switch" || ev.kind === "replace") {
+        const ball = document.createElement("div");
+        ball.className = "bfx-pokeball-flash";
+        ball.style.left = `${pt.x}px`; ball.style.top = `${pt.y}px`;
+        fxLayer.appendChild(ball);
+        later(() => ball.remove(), 680);
+        targetEl.classList.remove("fainted-out");
+        triggerSpriteAnim(targetEl, "anim-switch", animMs(680));
+        if (!(await wait(660, token))) return;
+      } else if (ev.kind === "faint") {
+        triggerSpriteAnim(targetEl, "anim-faint", animMs(880));
+        if (!(await wait(860, token))) return;
+        targetEl.classList.add("fainted-out");
+      }
     }
+
+    // Reconcile final fainted state so replacements NEVER remain hidden!
+    p1El.classList.toggle("fainted-out", p1FaintedAtEnd);
+    p2El.classList.toggle("fainted-out", p2FaintedAtEnd);
+    if (onStep) onStep({ done: true });
   }
 
   window.PokemonPilotFX = {
     TYPE_COLORS,
+    BACKGROUNDS,
+    getBackgrounds,
+    getSettings,
+    updateSettings,
+    resetSettings,
     isEnabled,
     setEnabled,
+    clearPendingFX,
     weatherKey,
     terrainKey,
     animatedSpriteURL,
     handleSpriteError,
+    buildPartyBallsHTML,
     buildWeatherParticles,
     buildScreensHTML,
     buildHazardsHTML,
     buildBoostsHTML,
     buildStatusHTML,
+    buildVolatilesHTML,
     buildFieldChipsHTML,
+    resolveMoveAnimProfile,
     playMoveEffect,
-    playEvents,
+    playEvents: playEventQueue,
+    playEventQueue,
   };
 })();

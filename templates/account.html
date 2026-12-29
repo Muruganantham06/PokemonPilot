@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PokémonPilot — Account & Discord Sync</title>
+<link rel="icon" type="image/png" href="/static/art/captain-pikachu-art.png">
+<link rel="stylesheet" href="/static/theme.css">
+<script src="/static/theme.js"></script>
+<style>
+:root{--ps-bg:#22262e;--ps-surface:#2c313c;--ps-panel:#252a33;--ps-border:#454f61;--ps-text:#e9eef5;--ps-muted:#9eacc2;--good:#42c88a;--bad:#eb6c78}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ps-bg);color:var(--ps-text);font-family:Verdana,Arial,sans-serif;font-size:12.5px}
+header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 16px;background:linear-gradient(180deg,#3d4f69,#2e3b4f);border-bottom:2px solid #5f82b0}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:50px;height:50px;border-radius:10px;overflow:hidden;flex-shrink:0}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.brand h1{margin:0;font-size:16px;color:#fff}.brand small{color:#c9d7eb;font-size:11px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#e0e8f5;text-decoration:none;background:#263242;border:1px solid #4c6485;border-radius:4px;padding:5px 8px;font-size:11.5px;font-weight:bold}
+.wrap{max-width:960px;margin:0 auto;padding:18px 16px 60px}
+.box{background:var(--ps-surface);border:1px solid var(--ps-border);border-radius:8px;padding:16px;margin-bottom:14px}
+.title{font-size:12px;font-weight:bold;text-transform:uppercase;color:#9cc0f2;margin-bottom:10px}
+button,input{font-family:inherit;font-size:12.5px;color:var(--ps-text);background:#1d2128;border:1px solid #505b70;border-radius:5px;padding:8px 12px}
+button{cursor:pointer;font-weight:bold;background:#374050}
+button.primary{background:linear-gradient(180deg,#5865f2,#4752c4);border-color:#7289da;color:#fff}
+button.danger{background:#5b2930;border-color:#9f4854;color:#ffd0d6}
+.note{font-size:11.5px;color:var(--ps-muted);margin-top:8px;line-height:1.5}
+.msg{margin-top:10px;padding:8px 10px;border-radius:5px;font-size:12px;display:none}
+.msg.ok{display:block;background:#163d2c;color:#8ef0be;border:1px solid #2ea06c}
+.msg.err{display:block;background:#472026;color:#ffadb9;border:1px solid #9f3e4c}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><img src="/static/art/captain-pikachu-art.png" alt="PokémonPilot"></div>
+    <div><h1>PokémonPilot</h1><small>Dual Account & Discord Bot Sync</small></div>
+  </div>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/generator">Generator</a>
+    <a href="/team">Team</a>
+    <a href="/calculator">Calc</a>
+    <a href="/arena">Arena</a>
+    <a href="/battle-assistant">Battle Assistant</a>
+    <a href="/replay-analyzer">Replay Analyzer</a>
+    <a href="/analytics">Stats</a>
+    <a href="/settings">⚙</a>
+  </nav>
+</header>
+<main class="wrap">
+  <section class="box">
+    <div class="title">Link Discord & PokémonPilot Website Account (OAuth 2.0 + PKCE)</div>
+    <p style="margin:0 0 12px">Use <b>Discord-only mode</b> directly in any public or private server without registering, OR securely link your PokémonPilot website account to synchronize saved teams, replays, and preferences.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <a href="/auth/discord/login"><button type="button" class="primary">🔗 Connect with Discord (OAuth 2.0)</button></a>
+      <input id="discordIdInput" placeholder="Discord User ID (for status/sync/unlink)">
+      <button type="button" onclick="checkStatus()">Check Status</button>
+      <button type="button" onclick="unlinkAcc(false)" class="danger">Unlink</button>
+      <button type="button" onclick="unlinkAcc(true)" class="danger">Revoke</button>
+    </div>
+    <div class="note">
+      🔒 <b>Security:</b> PokémonPilot uses OAuth 2.0 with single-use <code>state</code> and PKCE (<code>S256</code>) and minimal <code>identify</code> scope. We <b>never</b> ask for or store your Discord or website password. Unlinking preserves both accounts' saved teams and replay history intact.
+    </div>
+    <div id="statusMsg" class="msg"></div>
+  </section>
+
+  <section class="box">
+    <div class="title">Discord Bot Dual-Access Modes</div>
+    <ul style="margin:0;padding-left:18px;line-height:1.8">
+      <li><b>Public Mode:</b> Anyone can invite PokémonPilot and use <code>/team-build</code>, <code>/replay-analyze</code>, <code>/damage-calc</code>, <code>/counter-team</code>, and more.</li>
+      <li><b>Private Mode:</b> Admins restrict access via <code>/server-settings</code>, <code>/server-roles</code>, and <code>/server-commands</code> (server-side verified).</li>
+    </ul>
+  </section>
+</main>
+<script>
+function showMsg(txt, ok){
+  const el=document.getElementById("statusMsg");
+  el.className="msg "+(ok?"ok":"err");
+  el.textContent=txt;
+}
+async function checkStatus(){
+  const id=document.getElementById("discordIdInput").value.trim();
+  if(!id){showMsg("Enter your Discord User ID first.",false);return;}
+  const res=await fetch("/api/discord/identity/status",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({discord_user_id:id})});
+  const d=await res.json();
+  if(!res.ok){showMsg(d.error||"Could not fetch status.",false);return;}
+  showMsg(`Status: ${d.link_status} · Teams: ${d.saved_teams_count} · Replays: ${d.replays_count} · Last sync: ${d.last_sync_at||"Never"}`,true);
+}
+async function unlinkAcc(revoke){
+  const id=document.getElementById("discordIdInput").value.trim();
+  if(!id){showMsg("Enter your Discord User ID first.",false);return;}
+  const res=await fetch(revoke?"/auth/discord/revoke":"/auth/discord/unlink",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({discord_user_id:id})});
+  const d=await res.json();
+  if(!res.ok){showMsg(d.error||"Action failed.",false);return;}
+  showMsg(`Done! Account status is now "${d.link_status}". Both accounts' saved data remain preserved.`,true);
+}
+window.addEventListener("pp:format-change",()=>{});
+</script>
+</body>
+</html>

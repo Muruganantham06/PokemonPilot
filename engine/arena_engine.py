@@ -8,6 +8,7 @@ import uuid
 from pathlib import Path
 
 from engine.data_engine import parse_showdown_team_paste
+from engine.format_registry import get_format as reg_get_format, normalize_format_id as reg_norm_fmt
 from engine.generator_service import (
     SUPPORTED_FORMATS,
     _sanitize_pokemon_for_showdown,
@@ -101,13 +102,15 @@ def _resolve_team(format_id, source, custom_team=None, paste="", sample_index=0)
 
 
 class _ArenaWorker:
-    def __init__(self, session_id, format_id, bot_level, player_team, bot_team, bot_label):
+    def __init__(self, session_id, format_id, bot_level, player_team, bot_team, bot_label, is_random=False, team_preview=False):
         self.session_id = session_id
         self.format_id = format_id
         self.bot_level = bot_level
         self.player_team = player_team
         self.bot_team = bot_team
         self.bot_label = bot_label
+        self.is_random = bool(is_random)
+        self.team_preview = bool(team_preview)
         self.saved = False
         self.coaching = None
         self.battle_id = None
@@ -123,6 +126,8 @@ class _ArenaWorker:
             "cmd": "start",
             "format": format_id,
             "botLevel": bot_level,
+            "isRandom": self.is_random,
+            "teamPreview": self.team_preview,
             "playerName": "Player",
             "botName": f"Bot ({bot_level.title()})",
             "playerTeam": player_team,
@@ -214,7 +219,20 @@ class _ArenaWorker:
         for pk in st.get("p1Side", []):
             p1_side.append({**pk, "sprite": _sprite_slug(pk.get("species", ""))})
         p2_active = st.get("p2Active", "")
-        p2_info = st.get("p2Side", {}).get(p2_active, {"pct": 100, "status": ""})
+        p2_side_map = st.get("p2Side", {})
+        p2_info = p2_side_map.get(p2_active, {"pct": 100, "status": ""})
+        p2_party = [
+            {"species": sp, "sprite": _sprite_slug(sp), **p2_side_map.get(sp, {"pct": 100, "status": ""})}
+            for sp in st.get("p2TeamSeen", [])
+        ]
+        tp = st.get("teamPreview")
+        team_preview_out = None
+        if tp:
+            team_preview_out = {
+                "maxTeamSize": tp.get("maxTeamSize", 6),
+                "p1": [{**pk, "sprite": _sprite_slug(pk.get("species", ""))} for pk in tp.get("p1", [])],
+                "p2": [{**pk, "sprite": _sprite_slug(pk.get("species", ""))} for pk in tp.get("p2", [])],
+            }
         return {
             "session_id": self.session_id,
             "format": self.format_id,
@@ -232,18 +250,24 @@ class _ArenaWorker:
             "p2_boosts": st.get("p2Boosts", {}),
             "p1_tera": st.get("p1Tera", ""),
             "p2_tera": st.get("p2Tera", ""),
-            "events": st.get("events", [])[-20:],
+            "p1_used_tera": bool(st.get("p1UsedTera", False)),
+            "p2_used_tera": bool(st.get("p2UsedTera", False)),
+            "p1_active_meta": st.get("p1ActiveMeta"),
+            "p2_active_meta": st.get("p2ActiveMeta"),
+            "team_preview": team_preview_out,
+            "events": st.get("events", [])[-40:],
             "p1_active": st.get("p1Active", ""),
             "p1_sprite": _sprite_slug(st.get("p1Active", "")),
             "p2_active": p2_active,
             "p2_sprite": _sprite_slug(p2_active),
             "p2_hp": p2_info.get("pct", 100),
             "p2_status": p2_info.get("status", ""),
+            "p2_party": p2_party,
             "p2_team_seen": st.get("p2TeamSeen", []),
             "p1_side": p1_side,
             "request": st.get("p1Request"),
             "recommendation": st.get("recommendation"),
-            "log": st.get("log", [])[-40:],
+            "log": st.get("log", [])[-60:],
             "error": last_err,
             "coaching": self.coaching,
             "battle_id": self.battle_id,
@@ -265,28 +289,40 @@ class _ArenaWorker:
 
 
 def start_arena_battle(payload):
-    fmt = _validate_format_id(payload.get("format", "gen9ou"))
+    raw_fmt = reg_norm_fmt(payload.get("format", "gen9ou"))
+    fmt_info = reg_get_format(raw_fmt)
+    if fmt_info and fmt_info.get("gameType") == "singles":
+        fmt = fmt_info["id"]
+        is_random = bool(fmt_info.get("isRandom"))
+    else:
+        fmt = _validate_format_id(raw_fmt)
+        is_random = False
+
     bot_level = str(payload.get("bot_level", "balanced")).lower().strip()
     if bot_level not in BOT_LEVEL_IDS:
         bot_level = "balanced"
 
-    p_team, _ = _resolve_team(
-        fmt,
-        payload.get("player_source", "random"),
-        custom_team=payload.get("player_team"),
-        paste=payload.get("player_paste", ""),
-        sample_index=payload.get("player_sample_index", 0),
-    )
-    b_team, b_label = _resolve_team(
-        fmt,
-        payload.get("bot_source", "random"),
-        custom_team=payload.get("bot_team"),
-        paste=payload.get("bot_paste", ""),
-        sample_index=payload.get("bot_sample_index", 0),
-    )
+    if is_random:
+        p_team, b_team, b_label = [], [], f"Random ({fmt_info['shortName']})"
+    else:
+        p_team, _ = _resolve_team(
+            fmt if fmt in SUPPORTED_FORMATS else "gen9ou",
+            payload.get("player_source", "random"),
+            custom_team=payload.get("player_team"),
+            paste=payload.get("player_paste", ""),
+            sample_index=payload.get("player_sample_index", 0),
+        )
+        b_team, b_label = _resolve_team(
+            fmt if fmt in SUPPORTED_FORMATS else "gen9ou",
+            payload.get("bot_source", "random"),
+            custom_team=payload.get("bot_team"),
+            paste=payload.get("bot_paste", ""),
+            sample_index=payload.get("bot_sample_index", 0),
+        )
 
     session_id = str(uuid.uuid4())[:10]
-    worker = _ArenaWorker(session_id, fmt, bot_level, p_team, b_team, b_label)
+    want_preview = bool(payload.get("team_preview", False)) and not is_random
+    worker = _ArenaWorker(session_id, fmt, bot_level, p_team, b_team, b_label, is_random=is_random, team_preview=want_preview)
     with _SESSIONS_LOCK:
         # Clean up finished old sessions (keep memory low)
         stale = [sid for sid, w in _SESSIONS.items() if time.time() - w.created_at > 3600]

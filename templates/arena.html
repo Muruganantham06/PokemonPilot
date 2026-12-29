@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PokémonPilot — PvP Training Arena</title>
-<link rel="icon" type="image/jpeg" href="/static/sirfetchd-logo-3d.jpg">
+<link rel="icon" type="image/png" href="/static/art/captain-pikachu-art.png">
 <link rel="stylesheet" href="/static/theme.css">
 <link rel="stylesheet" href="/static/battle-fx.css">
 <script src="/static/theme.js"></script>
@@ -91,7 +91,7 @@ th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
 <body>
 <header>
   <div class="brand">
-    <div class="logo"><img src="/static/sirfetchd-logo-3d.jpg" alt="PokémonPilot"></div>
+    <div class="logo"><img src="/static/art/captain-pikachu-art.png" alt="PokémonPilot"></div>
     <div><h1>PokémonPilot</h1><small>PvP Training Arena & Post-Battle AI Coach</small></div>
   </div>
   <nav>
@@ -99,12 +99,10 @@ th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
     <a href="/generator">Generator</a>
     <a href="/team">Team</a>
     <a href="/calculator">Calc</a>
-    <a href="/evolution">Evolve</a>
     <a href="/arena" class="active">Arena</a>
-    <a href="/history">History</a>
+    <a href="/battle-assistant">Battle Assistant</a>
+    <a href="/replay-analyzer">Replay Analyzer</a>
     <a href="/analytics">Stats</a>
-    <a href="/battle">Live</a>
-    <a href="/live-coach">Coach</a>
     <a href="/settings">⚙</a>
   </nav>
 </header>
@@ -118,7 +116,10 @@ th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
     <div style="font-size:11px;font-weight:bold;color:#b2c4de;margin-bottom:5px">Bot Intelligence Level</div>
     <div class="iq-grid" id="iqGrid"></div>
 
-    <div class="setup-grid">
+    <div id="randomBattleNotice" hidden style="margin-bottom:10px;padding:9px 12px;border-radius:5px;border:1px solid #4e78b5;background:#1d2b40;color:#cfe4ff;font-size:12px">
+      🎲 <b>Random Battle Mode</b> — Official Pokémon Showdown automatically generates balanced randomized teams for both sides. Just pick a Bot IQ and click <b>Start Training Battle</b>!
+    </div>
+    <div class="setup-grid" id="teamSetupGrid">
       <div class="box" style="background:var(--ps-panel);margin:0">
         <div class="title"><span>Your Team (Player 1)</span></div>
         <div class="field"><label>Source</label><select id="pSrc" onchange="toggleSrc('p')"></select></div>
@@ -137,46 +138,37 @@ th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
 
     <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <button class="primary" style="padding:11px 22px;font-size:14px" onclick="startBattle()">⚔ Start Training Battle</button>
-      <button type="button" onclick="useRandomSampleForArena()">🎲 Random Sample Team</button>
+      <button type="button" id="randomSampleBtn" onclick="useRandomSampleForArena()">🎲 Random Sample Team</button>
+      <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#cfe2ff;cursor:pointer"><input type="checkbox" id="useTeamPreview" checked style="accent-color:#5f82b0"> Show Team Preview</label>
       <span id="savedStatus" style="font-size:11.5px;color:var(--ps-muted)"></span>
     </div>
   </section>
+
+  <!-- Showdown-Style Team Preview Panel -->
+  <section id="teamPreviewPanel" class="box" style="display:none"></section>
 
   <!-- Active Battle Arena -->
   <section id="arenaPanel" style="display:none">
     <div class="arena-layout">
       <div>
         <div id="fieldStage" class="bfx-stage"></div>
-        <div class="bfx-demo-bar">
-          <b style="color:#9cc0f2">Battle FX:</b>
-          <button type="button" id="fxToggleBtn" onclick="toggleBattleFX()">FX: ON</button>
-          <span style="color:var(--ps-muted)">Preview:</span>
-          <button type="button" onclick="previewWeather('RainDance')">Rain</button>
-          <button type="button" onclick="previewWeather('SunnyDay')">Sun</button>
-          <button type="button" onclick="previewWeather('Sandstorm')">Sand</button>
-          <button type="button" onclick="previewWeather('Snow')">Snow</button>
-          <button type="button" onclick="previewTerrain('Electric Terrain')">Electric</button>
-          <button type="button" onclick="previewTerrain('Grassy Terrain')">Grassy</button>
-          <button type="button" onclick="previewTerrain('Psychic Terrain')">Psychic</button>
-          <button type="button" onclick="previewTerrain('Misty Terrain')">Misty</button>
-          <button type="button" onclick="previewScreens()">Screens</button>
-          <button type="button" onclick="previewHazards()">Hazards</button>
-          <button type="button" onclick="previewTrickRoom()">Trick Room</button>
-          <button type="button" onclick="previewMove('Fire','Special','Fire Blast')">Fire Blast</button>
-          <button type="button" onclick="previewMove('Electric','Physical','Wild Charge')">Wild Charge</button>
-          <button type="button" onclick="previewClear()">Clear</button>
-        </div>
-        <div class="box" style="margin-top:12px">
-          <div class="title">
+        <div class="deck-box">
+          <div id="queueBanner" class="queue-banner" hidden>
+            <span id="queueText">Waiting for opponent...</span>
+            <button type="button" onclick="cancelPendingAction()" style="padding:3px 10px;font-size:11px">Cancel</button>
+          </div>
+          <div class="title" style="margin-bottom:8px">
             <span id="actionHeading">Choose Your Move</span>
-            <span style="display:flex;gap:8px;align-items:center">
+            <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <span style="font-size:10px;color:var(--ps-muted);font-weight:normal;text-transform:none">Keys: 1–4 Moves · Q–Y Switch</span>
               <label id="teraWrap" style="display:none;font-size:11.5px;cursor:pointer"><input type="checkbox" id="useTera"> Terastallize</label>
-              <button class="danger" onclick="sendAct('forfeit')" style="padding:4px 9px;font-size:11px">Forfeit</button>
+              <button class="danger" id="forfeitBtn" onclick="sendAct('forfeit')" style="padding:4px 9px;font-size:11px">Forfeit</button>
+              <button class="primary" id="newBattleTopBtn" onclick="location.reload()" style="display:none;padding:4px 10px;font-size:11px">New Battle</button>
             </span>
           </div>
-          <div class="moves-grid" id="movesBox"></div>
-          <div style="font-size:11px;font-weight:bold;color:#a9bcd6;margin-top:10px">Switch Pokémon</div>
-          <div class="switch-grid" id="switchBox"></div>
+          <div class="moves-deck" id="movesBox"></div>
+          <div style="font-size:10.5px;font-weight:bold;color:#a9bcd6;margin-top:10px;text-transform:uppercase;letter-spacing:.4px">Switch Pokémon (Hover for Ability, Item, Stats & Moves)</div>
+          <div class="party-strip" id="switchBox"></div>
         </div>
       </div>
       <div class="box">
@@ -190,13 +182,232 @@ th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
   <section id="coachPanel" style="display:none"></section>
 </main>
 
+<!-- Visual Battle Background Gallery Modal (20 Themes: Painted + Myuu Regional + Showdown) -->
+<div id="bgGalleryModal" class="bg-gallery-backdrop" hidden onclick="if(event.target===this)closeBgGallery()">
+  <div class="bg-gallery-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <div>
+        <h3 style="margin:0;color:#fff;font-size:16px">Battle Backgrounds Gallery <span style="font-size:12px;color:#93c5fd;font-weight:normal">(20 Arenas)</span></h3>
+        <div style="font-size:11.5px;color:#9eacc2;margin-top:2px">Click any arena to apply live during battle — inspired by Pokémon Showdown & Myuu Bot regional themes. Saved automatically.</div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button type="button" onclick="applyBattleSetting({background:'stadium'});renderBgGallery()">Restore Default</button>
+        <button type="button" onclick="closeBgGallery()">×</button>
+      </div>
+    </div>
+    <div id="bgGalleryGrid" class="bg-gallery-grid"></div>
+  </div>
+</div>
+
 <script>
 let opts = {bot_levels:[],team_sources:[],samples:{}};
 let botLevel = "balanced";
 let savedTeam = [];
 let sessionId = null;
 let lastArenaState = null;
+let isSendingAction = false;
+let pendingAbort = null;
+let fxDrawerOpen = false;
+let autoSampleLoaded = false;
 let fxPreview = { weather: null, terrain: null, trickRoom: false, screens: false, hazards: false };
+let previewOrder = [];
+
+const TYPE_BADGE_BG = {
+  Normal:"#9ca3af",Fire:"#f97316",Water:"#3b82f6",Electric:"#eab308",Grass:"#22c55e",
+  Ice:"#06b6d4",Fighting:"#dc2626",Poison:"#a855f7",Ground:"#ca8a04",Flying:"#818cf8",
+  Psychic:"#ec4899",Bug:"#84cc16",Rock:"#a16207",Ghost:"#7c3aed",Dragon:"#6366f1",
+  Dark:"#78716c",Steel:"#64748b",Fairy:"#f472b6",Stellar:"#38bdf8"
+};
+function typeChipMini(t) {
+  return `<span style="display:inline-block;font-size:9px;font-weight:bold;padding:1px 5px;border-radius:3px;color:#fff;background:${TYPE_BADGE_BG[t]||"#475569"};margin:0 1px">${esc(t)}</span>`;
+}
+
+function renderTeamPreview(d) {
+  const panel = document.getElementById("teamPreviewPanel");
+  const tp = d.team_preview;
+  if (!panel || !tp) return;
+  const p1 = tp.p1 || [];
+  const p2 = tp.p2 || [];
+  const maxPick = Math.min(tp.maxTeamSize || p1.length || 6, p1.length || 6);
+  if (!previewOrder.length || previewOrder.length !== p1.length) {
+    previewOrder = p1.map((_, i) => i + 1);
+  }
+  const leadSlot = previewOrder[0];
+  panel.style.display = "block";
+  panel.innerHTML = `
+    <div class="title">
+      <span>Team Preview — Choose Your Lead (${esc(d.format.toUpperCase())})</span>
+      <span style="font-size:11px;color:var(--ps-muted);font-weight:normal;text-transform:none">Click a Pokémon to send it out first${maxPick < p1.length ? ` · Pick ${maxPick}` : ""}</span>
+    </div>
+    <div class="tp-grid">
+      <div class="tp-col">
+        <b style="color:#86efac;font-size:12px">Your Team (${p1.length})</b>
+        <div class="tp-cards">
+          ${p1.map((pk, i) => {
+            const slot = i + 1;
+            const pos = previewOrder.indexOf(slot);
+            const isLead = slot === leadSlot;
+            return `<button type="button" class="tp-card ${isLead ? "selected" : ""}" onclick="pickPreviewLead(${slot})">
+              ${isLead ? `<span class="tp-lead-badge">LEAD #1</span>` : `<span style="font-size:9px;color:#94a3b8">#${pos + 1}</span>`}
+              <img src="${sprite(pk.sprite)}" alt="${esc(pk.species)}" onerror="this.style.visibility='hidden'">
+              <b style="font-size:11px;color:#fff">${esc(pk.species)}</b>
+              <span style="font-size:9.5px;color:#94a3b8">Lv.${pk.level || 100}${pk.gender ? " " + esc(pk.gender) : ""}</span>
+              <div>${(pk.types || []).map(typeChipMini).join("")}</div>
+            </button>`;
+          }).join("")}
+        </div>
+      </div>
+      <div class="tp-col">
+        <b style="color:#fca5a5;font-size:12px">Opponent's Team (${p2.length || "Hidden"})</b>
+        <div class="tp-cards">
+          ${p2.length ? p2.map(pk => `
+            <div class="tp-card opp">
+              <span style="font-size:9px;color:#94a3b8">Revealed</span>
+              <img src="${sprite(pk.sprite)}" alt="${esc(pk.species)}" onerror="this.style.visibility='hidden'">
+              <b style="font-size:11px;color:#fff">${esc(pk.species)}</b>
+              <span style="font-size:9.5px;color:#94a3b8">Lv.${pk.level || 100}${pk.gender ? " " + esc(pk.gender) : ""}</span>
+              <div>${(pk.types || []).map(typeChipMini).join("")}</div>
+            </div>`).join("") : `<div style="grid-column:1/-1;color:var(--ps-muted);font-size:11.5px;padding:14px">Opponent team is hidden by format rules.</div>`}
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button type="button" class="primary" style="padding:10px 20px;font-size:13.5px" onclick="confirmTeamPreview()">⚔ Lead ${esc(p1[leadSlot - 1]?.species || "Slot 1")} & Start Battle</button>
+      <button type="button" onclick="sendAct('default')">Use Default Order</button>
+      <button type="button" class="danger" onclick="location.reload()">Cancel</button>
+    </div>
+  `;
+}
+
+function pickPreviewLead(slot) {
+  const rest = previewOrder.filter(s => s !== slot);
+  previewOrder = [slot, ...rest];
+  if (lastArenaState && lastArenaState.status === "preview") {
+    renderTeamPreview(lastArenaState);
+  }
+}
+
+function confirmTeamPreview() {
+  const maxPick = Math.min(lastArenaState?.team_preview?.maxTeamSize || 6, previewOrder.length || 6);
+  const orderStr = previewOrder.slice(0, maxPick).join("");
+  sendAct(`team ${orderStr}`);
+}
+
+function applyBattleSetting(patch) {
+  if (!window.PokemonPilotFX) return;
+  window.PokemonPilotFX.updateSettings(patch);
+  syncFXBtn();
+  if (lastArenaState && lastArenaState.status !== "preview") renderState(lastArenaState, false);
+}
+function restoreDefaultBattleSettings() {
+  if (!window.PokemonPilotFX) return;
+  window.PokemonPilotFX.resetSettings();
+  fxPreview = { weather: null, terrain: null, trickRoom: false, screens: false, hazards: false };
+  syncFXBtn();
+  if (lastArenaState && lastArenaState.status !== "preview") renderState(lastArenaState, false);
+}
+function openBgGallery() {
+  const modal = document.getElementById("bgGalleryModal");
+  if (!modal) return;
+  renderBgGallery();
+  modal.hidden = false;
+}
+function closeBgGallery() {
+  const modal = document.getElementById("bgGalleryModal");
+  if (modal) modal.hidden = true;
+}
+function renderBgGallery() {
+  const grid = document.getElementById("bgGalleryGrid");
+  const fx = window.PokemonPilotFX;
+  if (!grid || !fx) return;
+  const curBg = fx.getSettings().background || "stadium";
+  const bgs = fx.getBackgrounds();
+  const cssPreview = {
+    stadium: "linear-gradient(180deg,#0b1130 0%,#17214d 44%,#0c3d7c 45%,#13519e 100%)",
+    grass: "linear-gradient(180deg,#4da6e8 0%,#9ee0ff 44%,#3ea34a 45%,#1e6026 100%)",
+    forest: "linear-gradient(180deg,#1c5933 0%,#3d8b52 44%,#2d6f32 45%,#123615 100%)",
+    rocky: "linear-gradient(180deg,#47586c 0%,#8ea0b2 44%,#8f7a62 45%,#4a3e31 100%)",
+    desert: "linear-gradient(180deg,#de8b3c 0%,#f9cf7e 44%,#e2b45d 45%,#9f6d26 100%)",
+    snow: "linear-gradient(180deg,#5d97c9 0%,#cfe8fa 44%,#eaf6ff 45%,#96b9d4 100%)",
+    water: "linear-gradient(180deg,#0ea5e9 0%,#a5e3fc 44%,#0369a1 45%,#073854 100%)",
+    night: "linear-gradient(180deg,#050816 0%,#171e46 44%,#1b2442 45%,#0c1122 100%)",
+    sakura: "linear-gradient(180deg,#f472b6 0%,#fdf2f8 44%,#d6a98a 45%,#7c4e3d 100%)",
+    dojo: "linear-gradient(180deg,#5c280a 0%,#92400e 44%,#d99b52 45%,#78481d 100%)",
+    city: "linear-gradient(180deg,#090d22 0%,#312e81 42%,#06b6d4 44%,#111827 100%)",
+    space: "linear-gradient(180deg,#03010a 0%,#3b0764 44%,#241046 45%,#090317 100%)",
+    dark: "linear-gradient(180deg,#070a0f 0%,#141a28 44%,#151c29 45%,#090c13 100%)",
+    classic: "linear-gradient(180deg,#7fbbe6 0%,#e1f3fc 44%,#b8d39f 45%,#6f9459 100%)",
+  };
+  grid.innerHTML = bgs.map(b => {
+    const style = b.img
+      ? `background-image:url('${b.img}')`
+      : `background:${cssPreview[b.id] || cssPreview.stadium}`;
+    const isAct = curBg === b.id;
+    return `
+      <button type="button" class="bg-thumb ${isAct ? "active" : ""}" onclick="applyBattleSetting({background:'${b.id}'});renderBgGallery()">
+        <div class="bg-thumb-art" style="${style}">
+          ${b.img ? `<span style="position:absolute;top:5px;right:5px;font-size:9px;font-weight:bold;padding:1px 5px;border-radius:3px;background:rgba(15,23,42,.82);border:1px solid #fbbf24;color:#fde68a">PAINTED</span>` : ""}
+          ${isAct ? `<span style="position:absolute;top:5px;left:5px;font-size:9px;font-weight:bold;padding:1px 5px;border-radius:3px;background:#166534;color:#bbf7d0">ACTIVE</span>` : ""}
+        </div>
+        <div class="bg-thumb-meta">
+          <b>${esc(b.label)}</b>
+          <span>${esc(b.group || "")} · ${esc(b.desc || "")}</span>
+        </div>
+      </button>`;
+  }).join("");
+}
+
+function hpCls(pct){ return pct < 20 ? "low" : pct <= 50 ? "mid" : ""; }
+function catIcon(cat){ return cat === "Physical" ? "⚔ Phys" : cat === "Special" ? "◎ Spec" : "● Stat"; }
+function statusDotColor(st){
+  const s = String(st || "").toLowerCase();
+  if (s === "brn") return "#ea580c";
+  if (s === "par") return "#eab308";
+  if (s === "psn" || s === "tox") return "#a855f7";
+  if (s === "slp") return "#94a3b8";
+  if (s === "frz") return "#38bdf8";
+  return "";
+}
+function toggleFXDrawer(){
+  fxDrawerOpen = !fxDrawerOpen;
+  const dr = document.getElementById("fxDrawer");
+  if (dr) dr.hidden = !fxDrawerOpen;
+}
+function cancelPendingAction(){
+  if (pendingAbort) {
+    pendingAbort.abort();
+    pendingAbort = null;
+  }
+  isSendingAction = false;
+  const qb = document.getElementById("queueBanner");
+  if (qb) qb.hidden = true;
+  if (lastArenaState) renderState(lastArenaState, false);
+}
+function logLineHTML(ln){
+  const txt = String(ln || "");
+  let cls = "";
+  if (/^—\s*Turn\s+\d+/i.test(txt)) cls = "log-turn";
+  else if (/won the battle|Victory/i.test(txt)) cls = "log-win";
+  else if (/fainted!/i.test(txt)) cls = "log-faint";
+  else if (/Booster Energy|Quark Drive|Protosynthesis/i.test(txt)) cls = "log-tera";
+  else if (/super effective/i.test(txt)) cls = "log-se";
+  else if (/critical hit/i.test(txt)) cls = "log-crit";
+  else if (/no effect|immune/i.test(txt)) cls = "log-immune";
+  else if (/Terastallized|Mega Evolved|Z-Power/i.test(txt)) cls = "log-tera";
+  else if (/sent out/i.test(txt)) cls = "log-switch";
+  else if (/used /i.test(txt)) cls = "log-move";
+  return `<div class="${cls}">${esc(txt)}</div>`;
+}
+function buildPartyTooltip(pk){
+  const lines = [pk.species];
+  if (pk.ability) lines.push(`Ability: ${pk.ability}`);
+  if (pk.item) lines.push(`Item: ${pk.item}`);
+  if (pk.stats && Object.keys(pk.stats).length) {
+    lines.push("Stats: " + Object.entries(pk.stats).map(([k,v])=>`${k.toUpperCase()} ${v}`).join(" / "));
+  }
+  if ((pk.moves || []).length) lines.push("Moves: " + pk.moves.join(", "));
+  return lines.join("\n");
+}
 
 function syncFXBtn() {
   const btn = document.getElementById("fxToggleBtn");
@@ -216,9 +427,11 @@ function previewTerrain(t) { fxPreview.terrain = fxPreview.terrain === t ? "" : 
 function previewScreens() { fxPreview.screens = !fxPreview.screens; if (lastArenaState) renderState(lastArenaState, false); }
 function previewHazards() { fxPreview.hazards = !fxPreview.hazards; if (lastArenaState) renderState(lastArenaState, false); }
 function previewTrickRoom() { fxPreview.trickRoom = !fxPreview.trickRoom; if (lastArenaState) renderState(lastArenaState, false); }
-function previewMove(type, cat, name) {
+function previewMove(type, cat, name, id="") {
   const stage = document.getElementById("fieldStage");
-  if (stage && window.PokemonPilotFX) window.PokemonPilotFX.playMoveEffect(stage, "p1", type, cat, name);
+  if (stage && window.PokemonPilotFX) {
+    window.PokemonPilotFX.playMoveEffect(stage, "p1", type, cat, name, { id: id || name.toLowerCase().replace(/[^a-z0-9]/g, ""), move: name, type, category: cat });
+  }
 }
 function previewClear() {
   fxPreview = { weather: null, terrain: null, trickRoom: false, screens: false, hazards: false };
@@ -267,17 +480,39 @@ function populateSamples() {
   document.getElementById("bSample").innerHTML = html;
 }
 
+function isRandomFormat(fmt) {
+  const f = window.PPFormats?.getFormat?.(fmt);
+  if (f && typeof f.isRandom === "boolean") return f.isRandom;
+  return /randombattle|battlefactory|hackmonscup|brokencup/i.test(String(fmt || ""));
+}
+function syncRandomMode() {
+  const fmt = document.getElementById("format").value;
+  const rand = isRandomFormat(fmt);
+  const notice = document.getElementById("randomBattleNotice");
+  const grid = document.getElementById("teamSetupGrid");
+  const rsBtn = document.getElementById("randomSampleBtn");
+  if (notice) notice.hidden = !rand;
+  if (grid) {
+    grid.style.opacity = rand ? "0.45" : "1";
+    grid.style.pointerEvents = rand ? "none" : "auto";
+  }
+  if (rsBtn) rsBtn.style.display = rand ? "none" : "";
+}
+
 async function startBattle() {
   const err = document.getElementById("errBox"); err.style.display = "none";
   const fmt = document.getElementById("format").value;
-  const pSrc = document.getElementById("pSrc").value;
-  const bSrc = document.getElementById("bSrc").value;
+  const rand = isRandomFormat(fmt);
+  const pSrc = rand ? "random" : document.getElementById("pSrc").value;
+  const bSrc = rand ? "random" : document.getElementById("bSrc").value;
   try {
+    const wantPreview = Boolean(document.getElementById("useTeamPreview")?.checked) && !rand;
     const res = await fetch("/api/arena/start", {
       method:"POST", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({
         format: fmt,
         bot_level: botLevel,
+        team_preview: wantPreview,
         player_source: pSrc,
         player_team: pSrc === "saved" ? savedTeam : undefined,
         player_paste: document.getElementById("pPaste").value,
@@ -290,30 +525,83 @@ async function startBattle() {
     const d = await res.json();
     if (!res.ok) throw new Error(d.error || "Could not start battle");
     sessionId = d.session_id;
+    previewOrder = [];
     document.getElementById("setupPanel").style.display = "none";
     document.getElementById("coachPanel").style.display = "none";
-    document.getElementById("arenaPanel").style.display = "block";
-    renderState(d);
+    if (d.status === "preview" && d.team_preview) {
+      lastArenaState = d;
+      document.getElementById("arenaPanel").style.display = "none";
+      renderTeamPreview(d);
+    } else {
+      document.getElementById("teamPreviewPanel").style.display = "none";
+      document.getElementById("arenaPanel").style.display = "block";
+      renderState(d);
+    }
   } catch (e) {
     err.style.display = "block"; err.textContent = e.message;
   }
 }
 
 async function sendAct(action) {
-  if (!sessionId) return;
-  const useTera = document.getElementById("useTera")?.checked && action.startsWith("move ");
+  if (!sessionId || isSendingAction) return;
+  if (lastArenaState && lastArenaState.status === "finished") return;
+  const err = document.getElementById("errBox");
+  err.style.display = "none";
+
+  // Client-side faint/0-HP safety guard (backed by server-side authoritative validation!)
+  if (action.startsWith("move ") && lastArenaState && lastArenaState.status === "active") {
+    const p1Act = (lastArenaState.p1_side || []).find(pk => pk.active);
+    const forced = Boolean(lastArenaState.request?.forceSwitch?.[0]);
+    if (forced || !p1Act || p1Act.fainted || p1Act.pct <= 0) {
+      err.style.display = "block";
+      err.textContent = "That Pokémon has fainted (0 HP) and cannot execute a move! Choose a switch.";
+      return;
+    }
+  }
+
+  isSendingAction = true;
+
+  const qb = document.getElementById("queueBanner");
+  const qt = document.getElementById("queueText");
+  if (qb && qt) {
+    qt.textContent = action === "forfeit" ? "Forfeiting battle..." : `Waiting for opponent (${action})...`;
+    qb.hidden = false;
+  }
+
+  document.querySelectorAll("#movesBox button, #switchBox button, #forfeitBtn").forEach(b => { b.disabled = true; });
+  const teraCb = document.getElementById("useTera");
+  const useTera = teraCb?.checked && action.startsWith("move ");
   const finalAct = useTera ? `${action} terastallize` : action;
-  document.getElementById("useTera").checked = false;
+  if (teraCb) teraCb.checked = false;
+
+  pendingAbort = new AbortController();
   try {
     const res = await fetch("/api/arena/action", {
       method:"POST", headers:{"Content-Type":"application/json"},
+      signal: pendingAbort.signal,
       body: JSON.stringify({ session_id: sessionId, action: finalAct })
     });
     const d = await res.json();
     if (!res.ok) throw new Error(d.error || "Action failed");
-    renderState(d);
+    if (d.error) { err.style.display = "block"; err.textContent = d.error; }
+    if (qb) qb.hidden = true;
+    if (d.status !== "preview") {
+      document.getElementById("teamPreviewPanel").style.display = "none";
+      document.getElementById("arenaPanel").style.display = "block";
+      renderState(d);
+    } else {
+      lastArenaState = d;
+      renderTeamPreview(d);
+    }
   } catch (e) {
-    const err = document.getElementById("errBox"); err.style.display = "block"; err.textContent = e.message;
+    if (e.name !== "AbortError") {
+      err.style.display = "block"; err.textContent = e.message;
+      if (qb) qb.hidden = true;
+      if (lastArenaState) renderState(lastArenaState, false);
+    }
+  } finally {
+    pendingAbort = null;
+    isSendingAction = false;
   }
 }
 
@@ -332,86 +620,247 @@ function renderState(d, playFX=true) {
   if (fxPreview.hazards) { p1Effects.push("Stealth Rock", "Spikes"); p2Effects.push("Toxic Spikes", "Sticky Web"); }
 
   const stage = document.getElementById("fieldStage");
+  if (fx && fx.clearPendingFX) fx.clearPendingFX(stage);
   const wKey = fx ? fx.weatherKey(weatherVal) : "";
   const tKey = fx ? fx.terrainKey(terrainVal) : "";
-  stage.className = ["bfx-stage", wKey ? `weather-${wKey}` : "", tKey ? `terrain-${tKey}` : "", trickVal ? "trick-room" : ""].filter(Boolean).join(" ");
+  const sCfg = fx && fx.getSettings ? fx.getSettings() : { background: "stadium", speed: 1.0, reducedMotion: false, soundEnabled: false, spriteStyle: "animated", fxEnabled: true };
+  const bgList = fx && fx.getBackgrounds ? fx.getBackgrounds() : [{ id: "stadium", label: "Pokémon Stadium" }];
+  stage.className = ["bfx-stage", `bg-${sCfg.background || "stadium"}`, wKey ? `weather-${wKey}` : "", tKey ? `terrain-${tKey}` : "", trickVal ? "trick-room" : ""].filter(Boolean).join(" ");
+  stage.style.setProperty("--bfx-speed", String(sCfg.speed || 1));
 
+  const p1Meta = d.p1_active_meta || {};
+  const p2Meta = d.p2_active_meta || {};
+  const p1Fainted = Boolean(p1ActObj.fainted || p1ActObj.pct <= 0);
+  const p2Fainted = Boolean(p2Meta.fainted || d.p2_hp <= 0);
+  stage.dataset.p1Fainted = p1Fainted ? "1" : "0";
+  stage.dataset.p2Fainted = p2Fainted ? "1" : "0";
+
+  // Independent per-Pokémon Tera badges (never leak across switches!)
+  const p1TeraDisp = p1Meta.terastallized ? p1Meta.teraType : "";
+  const p2TeraDisp = p2Meta.terastallized ? p2Meta.teraType : "";
+  const p2InfoLine = [];
+  if (p2Meta.ability && p2Meta.abilityConfidence === "confirmed") p2InfoLine.push(`Ab: ${p2Meta.ability}`);
+  if (p2Meta.item && p2Meta.itemConfidence === "confirmed") p2InfoLine.push(`Item: ${p2Meta.item}`);
+
+  const p1HpText = (p1ActObj.cur !== undefined && p1ActObj.max !== undefined)
+    ? `${p1ActObj.cur} / ${p1ActObj.max}`
+    : `${p1ActObj.pct}%`;
   const chipState = { weather: weatherVal, terrain: terrainVal, trick_room: trickVal, p1_hazards: p1Effects, p2_hazards: p2Effects };
   stage.innerHTML = `
-    <div class="bfx-ground"></div>
+    <div class="bfx-stadium-back">
+      <div class="bfx-stands">
+        <div class="bfx-stand-panel"></div>
+        <div class="bfx-stand-panel center"></div>
+        <div class="bfx-stand-panel"></div>
+      </div>
+      <div class="bfx-wall-ball left"></div>
+      <div class="bfx-wall-ball right"></div>
+      <div class="bfx-cyan-band"></div>
+    </div>
+    <div class="bfx-ground">
+      <div class="bfx-center-ring"></div>
+    </div>
     <div class="bfx-trickroom"></div>
     <div class="bfx-weather">${fx ? fx.buildWeatherParticles(wKey) : ""}</div>
-    <div class="bfx-hud-bar">${fx ? fx.buildFieldChipsHTML(chipState) : ""}</div>
-    <div class="bfx-row opp">
-      <div class="mon-card" style="position:relative;z-index:7">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-          <b>${esc(d.p2_active||"—")}${fx ? fx.buildStatusHTML(d.p2_status) : ""}${d.p2_tera?`<span class="bfx-tera-badge">TERA ${esc(d.p2_tera)}</span>`:""}</b>
-          <span>${d.p2_hp}%</span>
-        </div>
-        <div class="hp-track"><div class="hp-fill ${hpCls(d.p2_hp)}" style="width:${d.p2_hp}%"></div></div>
-        <div>${fx ? fx.buildBoostsHTML(d.p2_boosts) : ""}</div>
+    <div class="bfx-stage-topbar">
+      <div class="bfx-hud-bar">${fx ? fx.buildFieldChipsHTML(chipState) : ""}</div>
+      <button type="button" class="bfx-fx-toggle-btn" onclick="toggleFXDrawer()">⚙ BG & FX${fx && fx.isEnabled() ? "" : " (Off)"}</button>
+    </div>
+    <div id="fxDrawer" class="bfx-fx-drawer" ${fxDrawerOpen ? "" : "hidden"}>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:bold;color:#93c5fd;margin-bottom:6px">
+        <span>Battle Settings & Background</span>
+        <button type="button" id="fxToggleBtn" onclick="toggleBattleFX()" style="padding:2px 8px;font-size:10px">FX: ON</button>
       </div>
-      <div class="bfx-sprite-zone">
+      <div style="display:grid;gap:6px;font-size:11px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #334155">
+        <label style="display:flex;flex-direction:column;gap:2px;color:#cbd5e1">
+          <span style="display:flex;justify-content:space-between;align-items:center">
+            <span>Background Theme (20)</span>
+            <button type="button" onclick="openBgGallery()" style="padding:1px 6px;font-size:9.5px">🖼 Gallery</button>
+          </span>
+          <select onchange="applyBattleSetting({background:this.value})" style="padding:4px 6px;font-size:11px">
+            ${bgList.map(b => `<option value="${b.id}" ${sCfg.background===b.id?"selected":""}>${esc(b.label)}${b.img?" ★":""}</option>`).join("")}
+          </select>
+        </label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <label style="display:flex;flex-direction:column;gap:2px;color:#cbd5e1">Animation Speed
+            <select onchange="applyBattleSetting({speed:Number(this.value)})" style="padding:3px 5px;font-size:10.5px">
+              <option value="0.6" ${sCfg.speed<=0.7?"selected":""}>Fast (0.6×)</option>
+              <option value="1" ${sCfg.speed>0.7&&sCfg.speed<1.25?"selected":""}>Normal (1× Showdown)</option>
+              <option value="1.5" ${sCfg.speed>=1.25&&sCfg.speed<1.8?"selected":""}>Cinematic (1.5×)</option>
+              <option value="2" ${sCfg.speed>=1.8?"selected":""}>Slow-Mo (2.0×)</option>
+            </select>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:2px;color:#cbd5e1">Sprites
+            <select onchange="applyBattleSetting({spriteStyle:this.value})" style="padding:3px 5px;font-size:10.5px">
+              <option value="animated" ${sCfg.spriteStyle!=="gen5"?"selected":""}>Animated GIF</option>
+              <option value="gen5" ${sCfg.spriteStyle==="gen5"?"selected":""}>Gen 5 Pixel</option>
+            </select>
+          </label>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;color:#cbd5e1">
+          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" ${sCfg.reducedMotion?"checked":""} onchange="applyBattleSetting({reducedMotion:this.checked})"> Reduced FX</label>
+          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" ${sCfg.soundEnabled?"checked":""} onchange="applyBattleSetting({soundEnabled:this.checked})"> Sound</label>
+          <button type="button" onclick="restoreDefaultBattleSettings()" style="padding:2px 7px;font-size:10px;margin-left:auto">Reset</button>
+        </div>
+      </div>
+      <div style="font-size:10px;color:#93c5fd;font-weight:bold;margin-bottom:3px">Preview Field & Move Animations</div>
+      <div class="bfx-fx-drawer-grid">
+        <button type="button" onclick="previewWeather('RainDance')">Rain</button>
+        <button type="button" onclick="previewWeather('SunnyDay')">Sun</button>
+        <button type="button" onclick="previewWeather('Sandstorm')">Sand</button>
+        <button type="button" onclick="previewWeather('Snow')">Snow</button>
+        <button type="button" onclick="previewTerrain('Electric Terrain')">Electric</button>
+        <button type="button" onclick="previewTerrain('Grassy Terrain')">Grassy</button>
+        <button type="button" onclick="previewTerrain('Psychic Terrain')">Psychic</button>
+        <button type="button" onclick="previewTerrain('Misty Terrain')">Misty</button>
+        <button type="button" onclick="previewScreens()">Screens</button>
+        <button type="button" onclick="previewHazards()">Hazards</button>
+        <button type="button" onclick="previewTrickRoom()">Trick Room</button>
+        <button type="button" onclick="previewMove('Fire','Special','Flamethrower','flamethrower')">Flamethrower</button>
+        <button type="button" onclick="previewMove('Fire','Special','Fire Blast','fireblast')">Fire Blast</button>
+        <button type="button" onclick="previewMove('Water','Special','Surf','surf')">Surf</button>
+        <button type="button" onclick="previewMove('Electric','Special','Thunder','thunder')">Thunder</button>
+        <button type="button" onclick="previewMove('Dragon','Special','Draco Meteor','dracometeor')">Draco Meteor</button>
+        <button type="button" onclick="previewMove('Ground','Physical','Earthquake','earthquake')">Earthquake</button>
+        <button type="button" onclick="previewMove('Ghost','Status','Will-O-Wisp','willowisp')">Will-O-Wisp</button>
+        <button type="button" onclick="previewClear()">Clear</button>
+      </div>
+    </div>
+    <div class="bfx-arena-inner">
+      <div class="bfx-plate opp">
+        <div class="bfx-plate-top">
+          <span class="bfx-mon-name">${esc(d.p2_active||"—")}</span>
+          <span class="bfx-lv">Lv. ${p2Meta.level || 100}</span>
+        </div>
+        <div class="bfx-hp-row">
+          <span class="bfx-hp-tag">HP</span>
+          <div class="bfx-hp-track"><div class="bfx-hp-fill ${hpCls(d.p2_hp)}" style="width:${d.p2_hp}%"></div></div>
+        </div>
+        <div class="bfx-hp-sub">
+          <span>${d.p2_hp}%</span>
+          ${fx ? fx.buildPartyBallsHTML(d.p2_party || [], 6) : ""}
+        </div>
+        <div class="bfx-badges-row">
+          ${fx ? fx.buildStatusHTML(d.p2_status) : ""}
+          ${p2TeraDisp?`<span class="bfx-tera-badge">TERA ${esc(p2TeraDisp)}</span>`:""}
+          ${fx ? fx.buildBoostsHTML(d.p2_boosts) : ""}
+          ${fx && fx.buildVolatilesHTML ? fx.buildVolatilesHTML(p2Meta.volatiles) : ""}
+        </div>
+        ${p2InfoLine.length ? `<div style="font-size:9.5px;color:#93c5fd;margin-top:3px;font-weight:bold">${esc(p2InfoLine.join(" · "))}</div>` : ""}
+      </div>
+
+      <div class="bfx-sprite-zone opp">
         <div class="bfx-pad"></div>
         ${fx ? fx.buildHazardsHTML(p2Effects) : ""}
         ${fx ? fx.buildScreensHTML(p2Effects) : ""}
-        <img class="bfx-sprite bfx-sprite-p2" src="${fx ? fx.animatedSpriteURL(d.p2_sprite, false) : sprite(d.p2_sprite)}" alt="${esc(d.p2_active||"")}" onerror="window.PokemonPilotFX?.handleSpriteError(this, '${esc(d.p2_sprite)}', false)">
+        <img class="bfx-sprite bfx-sprite-p2 ${p2Fainted?"fainted-out":""}" data-slug="${esc(d.p2_sprite||"")}" src="${fx ? fx.animatedSpriteURL(d.p2_sprite, false, Boolean(p2Meta.shiny)) : sprite(d.p2_sprite)}" alt="${esc(d.p2_active||"")}" onerror="window.PokemonPilotFX?.handleSpriteError(this, this.dataset.slug, false, ${Boolean(p2Meta.shiny)})">
       </div>
-    </div>
-    <div class="bfx-row player">
-      <div class="bfx-sprite-zone">
+
+      <div class="bfx-sprite-zone player">
         <div class="bfx-pad"></div>
         ${fx ? fx.buildHazardsHTML(p1Effects) : ""}
         ${fx ? fx.buildScreensHTML(p1Effects) : ""}
-        <img class="bfx-sprite bfx-sprite-p1" src="${fx ? fx.animatedSpriteURL(d.p1_sprite, true) : sprite(d.p1_sprite)}" alt="${esc(d.p1_active||"")}" onerror="window.PokemonPilotFX?.handleSpriteError(this, '${esc(d.p1_sprite)}', true)">
+        <img class="bfx-sprite bfx-sprite-p1 ${p1Fainted?"fainted-out":""}" data-slug="${esc(d.p1_sprite||"")}" src="${fx ? fx.animatedSpriteURL(d.p1_sprite, true, Boolean(p1Meta.shiny)) : sprite(d.p1_sprite)}" alt="${esc(d.p1_active||"")}" onerror="window.PokemonPilotFX?.handleSpriteError(this, this.dataset.slug, true, ${Boolean(p1Meta.shiny)})">
       </div>
-      <div class="mon-card" style="position:relative;z-index:7">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-          <b>${esc(d.p1_active||"—")}${fx ? fx.buildStatusHTML(p1ActObj.status) : ""}${d.p1_tera?`<span class="bfx-tera-badge">TERA ${esc(d.p1_tera)}</span>`:""}</b>
-          <span>${p1ActObj.pct}%</span>
+
+      <div class="bfx-plate player">
+        <div class="bfx-plate-top">
+          <span class="bfx-mon-name">${esc(d.p1_active||"—")}</span>
+          <span class="bfx-lv">Lv. ${p1Meta.level || p1ActObj.level || 100}</span>
         </div>
-        <div class="hp-track"><div class="hp-fill ${hpCls(p1ActObj.pct)}" style="width:${p1ActObj.pct}%"></div></div>
-        <div>${fx ? fx.buildBoostsHTML(d.p1_boosts) : ""}</div>
+        <div class="bfx-hp-row">
+          <span class="bfx-hp-tag">HP</span>
+          <div class="bfx-hp-track"><div class="bfx-hp-fill ${hpCls(p1ActObj.pct)}" style="width:${p1ActObj.pct}%"></div></div>
+        </div>
+        <div class="bfx-hp-sub">
+          ${fx ? fx.buildPartyBallsHTML(d.p1_side || [], 6) : ""}
+          <span>${esc(p1HpText)}</span>
+        </div>
+        <div class="bfx-badges-row">
+          ${fx ? fx.buildStatusHTML(p1ActObj.status) : ""}
+          ${p1TeraDisp?`<span class="bfx-tera-badge">TERA ${esc(p1TeraDisp)}</span>`:""}
+          ${fx ? fx.buildBoostsHTML(d.p1_boosts) : ""}
+          ${fx && fx.buildVolatilesHTML ? fx.buildVolatilesHTML(p1Meta.volatiles) : ""}
+        </div>
       </div>
     </div>
     <div class="bfx-fx-layer"></div>
   `;
 
-  if (playFX && fx && Array.isArray(d.events) && d.events.length) {
-    fx.playEvents(stage, d.events);
+  if (playFX && fx && d.status === "active" && Array.isArray(d.events) && d.events.length) {
+    fx.playEventQueue(stage, d.events);
   }
   syncFXBtn();
 
   const logBox = document.getElementById("logBox");
-  logBox.innerHTML = (d.log || []).map(ln => `<div>${esc(ln)}</div>`).join("");
+  logBox.innerHTML = (d.log || []).map(logLineHTML).join("");
   logBox.scrollTop = logBox.scrollHeight;
 
+  const isFinished = d.status === "finished";
   const req = d.request || {};
   const forced = req.forceSwitch && req.forceSwitch[0];
-  document.getElementById("actionHeading").textContent = forced ? "Forced Switch — Pick Next Pokémon!" : "Choose Your Move";
-
-  const activeData = req.active?.[0];
+  const forfeitBtn = document.getElementById("forfeitBtn");
+  const newTopBtn = document.getElementById("newBattleTopBtn");
   const teraWrap = document.getElementById("teraWrap");
-  teraWrap.style.display = activeData?.canTerastallize ? "inline-flex" : "none";
-
   const movesBox = document.getElementById("movesBox");
-  if (!forced && activeData?.moves?.length) {
-    movesBox.innerHTML = activeData.moves.map((m, i) => `
-      <button class="mv-btn" ${m.disabled ? "disabled" : ""} onclick="sendAct('move ${i+1}')">
-        <span>${esc(m.move || m.id)}</span>
-        <small style="color:#9eb5d4">${m.pp!==undefined?`${m.pp}/${m.maxpp}`:""}</small>
-      </button>
-    `).join("");
+
+  if (isFinished) {
+    document.getElementById("actionHeading").textContent =
+      `Battle Finished — ${d.winner === "Player" ? "🏆 Victory!" : d.winner === "tie" ? "Tie!" : "Defeat"} (See Coach Report below)`;
+    if (teraWrap) teraWrap.style.display = "none";
+    if (forfeitBtn) { forfeitBtn.disabled = true; forfeitBtn.style.display = "none"; }
+    if (newTopBtn) newTopBtn.style.display = "inline-block";
+    movesBox.innerHTML = `<div style="grid-column:1/-1;color:#b8d4f8;font-size:12.5px;padding:6px 0">Review your Post-Battle AI Coach Report below, or click <b>New Battle</b> to play again.</div>`;
   } else {
-    movesBox.innerHTML = `<div style="color:#ffd08a;font-size:12px">${forced ? "Pick a healthy Pokémon below to send out." : "Waiting..."}</div>`;
+    document.getElementById("actionHeading").textContent = forced ? "Forced Switch — Pick Next Pokémon!" : "Choose Your Move";
+    if (forfeitBtn) { forfeitBtn.disabled = false; forfeitBtn.style.display = "inline-block"; }
+    if (newTopBtn) newTopBtn.style.display = "none";
+    const activeData = req.active?.[0];
+    if (teraWrap) teraWrap.style.display = activeData?.canTerastallize ? "inline-flex" : "none";
+
+    if (!forced && activeData?.moves?.length) {
+      movesBox.innerHTML = activeData.moves.map((m, i) => {
+        const mType = m.type || "Normal";
+        const mColor = (fx && fx.TYPE_COLORS[mType]) || "#5f82b0";
+        const lowPP = m.pp !== undefined && m.maxpp && (m.pp / m.maxpp) <= 0.25;
+        return `
+          <button class="mv-card" style="--mv-color:${mColor}" ${m.disabled ? "disabled" : ""} onclick="sendAct('move ${i+1}')">
+            <div class="mv-card-top">
+              <span class="mv-name">${esc(m.move || m.id)}</span>
+              <span class="mv-key">${i + 1}</span>
+            </div>
+            <div class="mv-card-bot">
+              <span style="display:inline-flex;align-items:center;gap:5px">
+                <span class="mv-type-pill">${esc(mType)}</span>
+                <span class="mv-cat">${catIcon(m.category)}</span>
+              </span>
+              <span class="mv-pp ${lowPP ? "low" : ""}">${m.pp !== undefined ? `PP ${m.pp}/${m.maxpp}` : ""}</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+    } else {
+      movesBox.innerHTML = `<div style="grid-column:1/-1;color:#ffd08a;font-size:12px;padding:6px 0">${forced ? "Pick a healthy Pokémon from the party strip below." : "Waiting..."}</div>`;
+    }
   }
 
-  document.getElementById("switchBox").innerHTML = (d.p1_side || []).map(pk => `
-    <button class="sw-btn ${pk.pct<=0?"fnt":""}" ${pk.active||pk.pct<=0?"disabled":""} onclick="sendAct('switch ${pk.slot}')">
-      <img src="${sprite(pk.sprite)}" alt="" onerror="this.style.visibility='hidden'">
-      <span style="min-width:0"><b>${esc(pk.species)}</b><br><small style="color:var(--ps-muted)">${pk.pct}% ${pk.active?"(Active)":""}</small></span>
-    </button>
-  `).join("");
+  const swKeys = ["Q", "W", "E", "R", "T", "Y"];
+  document.getElementById("switchBox").innerHTML = (d.p1_side || []).map((pk, idx) => {
+    const dotCol = statusDotColor(pk.status);
+    return `
+      <button class="party-slot ${pk.active?"is-active":""} ${pk.pct<=0?"is-fainted":""}"
+              title="${esc(buildPartyTooltip(pk))}"
+              ${isFinished||pk.active||pk.pct<=0?"disabled":""}
+              onclick="sendAct('switch ${pk.slot}')">
+        <span class="party-slot-key">${swKeys[idx] || ""}</span>
+        ${dotCol ? `<span class="party-status-dot" style="background:${dotCol}" title="${esc(pk.status.toUpperCase())}"></span>` : ""}
+        <img src="${sprite(pk.sprite)}" alt="" onerror="this.style.visibility='hidden'">
+        <span class="party-slot-name">${esc(pk.species)}</span>
+        <div class="party-micro-bar"><div class="party-micro-fill ${hpCls(pk.pct)}" style="width:${pk.pct}%"></div></div>
+        <span style="font-size:9px;color:#94a3b8">${pk.pct}%</span>
+      </button>
+    `;
+  }).join("");
 
   if (d.status === "finished" && d.coaching) {
     renderCoach(d);
@@ -427,7 +876,7 @@ function renderCoach(d) {
       <div class="title">
         <span>Post-Battle AI Coach Report — ${d.winner === "Player" ? "🏆 VICTORY" : d.winner === "tie" ? "TIE" : "DEFEAT"} (vs ${esc(d.bot_level.toUpperCase())} IQ)</span>
         <div style="display:flex;gap:6px">
-          <a href="/history"><button>View History</button></a>
+          <a href="/replay-analyzer"><button>Replay Analyzer</button></a>
           <button class="primary" onclick="location.reload()">New Battle</button>
         </div>
       </div>
@@ -472,6 +921,7 @@ async function useRandomSampleForArena(silentAuto=false) {
     const d = await res.json();
     if (!res.ok || !(d.team || []).length) return;
     savedTeam = d.team;
+    autoSampleLoaded = true;
     document.getElementById("pSrc").value = "saved";
     toggleSrc("p");
     document.getElementById("savedStatus").textContent = silentAuto
@@ -519,8 +969,53 @@ async function useRandomSampleForArena(silentAuto=false) {
     window.PokemonPilotLib.populateSelect(document.getElementById("pLibSelect"), { placeholder: "Library Team…" });
     window.PokemonPilotLib.populateSelect(document.getElementById("bLibSelect"), { placeholder: "Library Team…" });
   }
-  document.getElementById("format").addEventListener("change", populateSamples);
+  document.getElementById("format").addEventListener("change", () => {
+    populateSamples();
+    syncRandomMode();
+    if (autoSampleLoaded && !isRandomFormat(document.getElementById("format").value)) useRandomSampleForArena(false);
+  });
+  syncRandomMode();
+
+  // Keyboard shortcuts: 1-4 for moves, 5-0 or Q-Y for switch slots
+  document.addEventListener("keydown", e => {
+    const tag = (document.activeElement?.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (!lastArenaState || lastArenaState.status !== "active" || isSendingAction) return;
+    const k = e.key.toLowerCase();
+    if (["1", "2", "3", "4"].includes(k)) {
+      const idx = Number(k);
+      const btn = document.querySelectorAll("#movesBox .mv-card")[idx - 1];
+      if (btn && !btn.disabled) { e.preventDefault(); sendAct(`move ${idx}`); }
+      return;
+    }
+    const swMap = { "5": 1, "6": 2, "7": 3, "8": 4, "9": 5, "0": 6, q: 1, w: 2, e: 3, r: 4, t: 5, y: 6 };
+    if (swMap[k]) {
+      const slot = swMap[k];
+      const btn = document.querySelectorAll("#switchBox .party-slot")[slot - 1];
+      if (btn && !btn.disabled) { e.preventDefault(); sendAct(`switch ${slot}`); }
+    }
+  });
 })();
+
+window.addEventListener("pp:formats-ready", () => {
+  const sel = document.getElementById("format");
+  if (window.PPFormats && sel) {
+    const cur = sel.value || window.PPFormats.getActiveFormatId();
+    window.PPFormats.populateFormatSelect(sel, {
+      filterFn: f => f.gameType === "singles",
+      selectedId: cur,
+    });
+    syncRandomMode();
+  }
+});
+window.addEventListener("pp:format-change", e => {
+  const sel = document.getElementById("format");
+  if (sel && e.detail?.id && [...sel.options].some(o => o.value === e.detail.id)) {
+    sel.value = e.detail.id;
+    populateSamples();
+    syncRandomMode();
+  }
+});
 </script>
 </body>
 </html>
