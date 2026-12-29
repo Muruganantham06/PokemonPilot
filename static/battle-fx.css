@@ -1,0 +1,550 @@
+/* PokémonPilot — Showdown-Style Battleground, Weather, Terrain, Screens, Hazards & Move VFX */
+
+.bfx-stage {
+  position: relative;
+  overflow: hidden;
+  min-height: 310px;
+  border-radius: 10px;
+  border: 2px solid #5878a3;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 0 40px rgba(0, 0, 0, 0.35);
+  background: linear-gradient(180deg, #324a68 0%, #4d7091 42%, #3a5440 43%, #2b3f31 72%, #223026 100%);
+  padding: 14px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: background 0.6s ease, border-color 0.4s ease;
+}
+
+/* Ground Horizon Grid */
+.bfx-ground {
+  position: absolute;
+  inset: 42% 0 0 0;
+  pointer-events: none;
+  z-index: 1;
+  background-image:
+    radial-gradient(ellipse 65% 50% at 50% 60%, rgba(255, 255, 255, 0.08), transparent 70%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.25), transparent 22%);
+  transition: all 0.55s ease;
+}
+
+/* === TERRAIN THEMES === */
+.bfx-stage.terrain-electric {
+  border-color: #f0d040;
+  background: linear-gradient(180deg, #27344d 0%, #3d4b63 42%, #594f1c 43%, #3c3412 100%);
+}
+.bfx-stage.terrain-electric .bfx-ground {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 224, 70, 0.22) 0 2px, transparent 2px 38px),
+    repeating-linear-gradient(0deg, rgba(255, 224, 70, 0.22) 0 2px, transparent 2px 26px),
+    radial-gradient(ellipse at 50% 55%, rgba(255, 232, 92, 0.28), transparent 72%);
+  animation: bfxElectricPulse 1.8s ease-in-out infinite alternate;
+}
+
+.bfx-stage.terrain-grassy {
+  border-color: #5cd675;
+  background: linear-gradient(180deg, #355966 0%, #588a78 42%, #31703d 43%, #1e4d28 100%);
+}
+.bfx-stage.terrain-grassy .bfx-ground {
+  background-image:
+    radial-gradient(circle at 18% 40%, rgba(120, 240, 120, 0.28) 0 18px, transparent 19px),
+    radial-gradient(circle at 75% 70%, rgba(92, 220, 110, 0.25) 0 24px, transparent 25px),
+    repeating-linear-gradient(115deg, rgba(130, 235, 110, 0.14) 0 6px, transparent 6px 26px);
+  animation: bfxGrassySway 4s ease-in-out infinite alternate;
+}
+
+.bfx-stage.terrain-psychic {
+  border-color: #d66ce8;
+  background: linear-gradient(180deg, #2d1f47 0%, #4d2c6e 42%, #63276b 43%, #3b1742 100%);
+}
+.bfx-stage.terrain-psychic .bfx-ground {
+  background-image:
+    repeating-radial-gradient(circle at 50% 60%, rgba(242, 130, 255, 0.2) 0 3px, transparent 3px 28px),
+    radial-gradient(ellipse at 50% 55%, rgba(255, 110, 210, 0.25), transparent 70%);
+  animation: bfxPsychicPulse 3s ease-in-out infinite alternate;
+}
+
+.bfx-stage.terrain-misty {
+  border-color: #f0a8d4;
+  background: linear-gradient(180deg, #3f3854 0%, #6b5878 42%, #7d5c78 43%, #4e3b4e 100%);
+}
+.bfx-stage.terrain-misty .bfx-ground {
+  background-image:
+    radial-gradient(ellipse 40% 25% at 25% 55%, rgba(255, 215, 240, 0.36), transparent 70%),
+    radial-gradient(ellipse 45% 28% at 75% 45%, rgba(235, 195, 255, 0.32), transparent 70%),
+    radial-gradient(ellipse 60% 30% at 50% 80%, rgba(255, 230, 245, 0.24), transparent 70%);
+  animation: bfxMistDrift 6s ease-in-out infinite alternate;
+}
+
+/* === TRICK ROOM === */
+.bfx-trickroom {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity 0.5s;
+  background:
+    repeating-linear-gradient(45deg, rgba(190, 120, 255, 0.14) 0 2px, transparent 2px 32px),
+    repeating-linear-gradient(-45deg, rgba(190, 120, 255, 0.14) 0 2px, transparent 2px 32px);
+}
+.bfx-stage.trick-room .bfx-trickroom {
+  opacity: 1;
+  animation: bfxTrickShift 5s linear infinite;
+}
+
+/* === WEATHER LAYER === */
+.bfx-weather {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+}
+
+.bfx-stage.weather-rain {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 0 60px rgba(40, 90, 175, 0.45);
+}
+.bfx-stage.weather-rain .bfx-weather {
+  background: rgba(25, 55, 110, 0.2);
+}
+.bfx-rain-drop {
+  position: absolute;
+  top: -40px;
+  width: 2px;
+  height: 26px;
+  background: linear-gradient(180deg, transparent, rgba(155, 210, 255, 0.85));
+  transform: rotate(16deg);
+  animation: bfxRainFall linear infinite;
+}
+
+.bfx-stage.weather-sun .bfx-weather {
+  background:
+    radial-gradient(circle at 86% 12%, rgba(255, 232, 120, 0.65) 0, rgba(255, 180, 50, 0.22) 24%, transparent 58%),
+    linear-gradient(135deg, rgba(255, 196, 65, 0.22), transparent 55%);
+  animation: bfxSunGlow 3.2s ease-in-out infinite alternate;
+}
+
+.bfx-stage.weather-sand .bfx-weather {
+  background: rgba(168, 128, 62, 0.26);
+}
+.bfx-sand-grain {
+  position: absolute;
+  left: -30px;
+  height: 2px;
+  border-radius: 99px;
+  background: rgba(235, 196, 120, 0.65);
+  animation: bfxSandBlow linear infinite;
+}
+
+.bfx-stage.weather-snow .bfx-weather {
+  background: rgba(145, 200, 240, 0.16);
+}
+.bfx-snow-flake {
+  position: absolute;
+  top: -20px;
+  border-radius: 50%;
+  background: rgba(240, 250, 255, 0.9);
+  box-shadow: 0 0 6px rgba(210, 240, 255, 0.8);
+  animation: bfxSnowFall linear infinite;
+}
+
+/* === SIDE PLATFORMS, SCREENS & HAZARDS === */
+.bfx-row {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.bfx-row.opp { justify-content: flex-end; }
+
+.bfx-sprite-zone {
+  position: relative;
+  width: 126px;
+  height: 112px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.bfx-pad {
+  position: absolute;
+  bottom: 4px;
+  width: 114px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.48), rgba(0, 0, 0, 0.18) 65%, transparent 72%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.bfx-sprite {
+  position: relative;
+  z-index: 3;
+  width: 104px;
+  height: 104px;
+  object-fit: contain;
+  image-rendering: auto;
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.45));
+  transition: transform 0.25s ease, filter 0.25s ease, opacity 0.35s ease;
+  animation: bfxIdle 2.6s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+.bfx-sprite-p2 {
+  animation-delay: -1.1s;
+}
+.bfx-sprite.pixel-fallback {
+  image-rendering: pixelated;
+}
+.hp-fill {
+  transition: width 0.38s ease, background-color 0.3s ease;
+}
+
+/* Screens: Reflect / Light Screen / Aurora Veil / Tailwind */
+.bfx-screen {
+  position: absolute;
+  z-index: 4;
+  top: 8px;
+  bottom: 10px;
+  width: 24px;
+  border-radius: 8px;
+  pointer-events: none;
+  opacity: 0.82;
+  animation: bfxScreenShimmer 2.2s ease-in-out infinite alternate;
+}
+.bfx-row.opp .bfx-screen { left: -12px; }
+.bfx-row.player .bfx-screen { right: -12px; }
+
+.bfx-screen.reflect {
+  background: linear-gradient(180deg, rgba(255, 198, 70, 0.22), rgba(255, 150, 35, 0.58), rgba(255, 210, 100, 0.22));
+  border: 2px solid rgba(255, 200, 80, 0.9);
+  box-shadow: 0 0 12px rgba(255, 175, 45, 0.55);
+}
+.bfx-screen.lightscreen {
+  background: linear-gradient(180deg, rgba(100, 210, 255, 0.2), rgba(65, 175, 255, 0.55), rgba(145, 230, 255, 0.2));
+  border: 2px solid rgba(110, 220, 255, 0.92);
+  box-shadow: 0 0 12px rgba(70, 190, 255, 0.55);
+  transform: translateX(6px);
+}
+.bfx-screen.auroraveil {
+  background: linear-gradient(180deg, rgba(145, 255, 240, 0.35), rgba(205, 155, 255, 0.48), rgba(130, 225, 255, 0.35));
+  border: 2px solid rgba(215, 250, 255, 0.95);
+  box-shadow: 0 0 16px rgba(155, 230, 255, 0.72);
+  transform: translateX(-4px);
+}
+.bfx-tailwind {
+  position: absolute;
+  inset: 0 -22px;
+  pointer-events: none;
+  z-index: 2;
+  background: repeating-linear-gradient(0deg, transparent 0 16px, rgba(190, 240, 255, 0.35) 16px 18px, transparent 18px 28px);
+  animation: bfxTailwind 0.7s linear infinite;
+}
+
+/* Hazards Rendered On Stage Floor */
+.bfx-hazards {
+  position: absolute;
+  bottom: -2px;
+  left: -8px;
+  right: -8px;
+  height: 36px;
+  pointer-events: none;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.bfx-rock {
+  width: 11px; height: 11px;
+  background: linear-gradient(135deg, #b89e78, #5c4b34);
+  clip-path: polygon(50% 0%, 95% 35%, 78% 100%, 20% 95%, 5% 35%);
+  animation: bfxRockFloat 2.1s ease-in-out infinite alternate;
+}
+.bfx-spike {
+  width: 0; height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 12px solid #cfd6df;
+  filter: drop-shadow(0 2px 2px #000a);
+}
+.bfx-tspike {
+  width: 0; height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 12px solid #c06ee8;
+  filter: drop-shadow(0 0 4px #a63fd6);
+}
+.bfx-web {
+  position: absolute;
+  bottom: 2px;
+  width: 96px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 255, 255, 0.75);
+  box-shadow: inset 0 0 0 5px rgba(255, 255, 255, 0.08);
+}
+
+/* Status & Boost HUD Badges */
+.bfx-hud-bar {
+  position: relative;
+  z-index: 7;
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  min-height: 22px;
+}
+.bfx-chip {
+  font-size: 10px;
+  font-weight: bold;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(20, 26, 36, 0.85);
+  border: 1px solid #5f82b0;
+  color: #e6f0ff;
+  letter-spacing: 0.2px;
+}
+.bfx-chip.weather { border-color: #62b0f5; color: #b8e2ff; }
+.bfx-chip.terrain { border-color: #5cd675; color: #c4ffd0; }
+.bfx-chip.screen { border-color: #f5c04e; color: #ffe7ad; }
+.bfx-chip.hazard { border-color: #d67e5c; color: #ffd4c2; }
+.bfx-chip.trick { border-color: #c57cff; color: #eccfff; }
+.bfx-boost {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: bold;
+  padding: 1px 5px;
+  border-radius: 3px;
+  margin-right: 3px;
+  margin-top: 3px;
+}
+.bfx-boost.up { background: #1e4d3a; color: #8ff5c6; border: 1px solid #42c88a; }
+.bfx-boost.down { background: #4d2228; color: #ffb0ba; border: 1px solid #eb6c78; }
+.bfx-status-pill {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: bold;
+  padding: 1px 5px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  margin-left: 4px;
+  color: #fff;
+}
+.bfx-status-pill.brn { background: #d64e2a; }
+.bfx-status-pill.par { background: #c9a116; color: #1b1b1b; }
+.bfx-status-pill.psn, .bfx-status-pill.tox { background: #8f3ca8; }
+.bfx-status-pill.slp { background: #64748b; }
+.bfx-status-pill.frz { background: #38a3c7; }
+.bfx-tera-badge {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: bold;
+  padding: 1px 6px;
+  border-radius: 3px;
+  margin-left: 4px;
+  background: linear-gradient(90deg, #ff70a6, #70d6ff, #e9ff70);
+  color: #161b24;
+}
+
+/* === COMBAT FX LAYER (Projectiles, Impacts, Callouts) === */
+.bfx-fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+  overflow: hidden;
+}
+.bfx-projectile {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 18px currentColor, 0 0 32px currentColor;
+  animation: bfxProjectileFly 0.42s cubic-bezier(0.25, 0.7, 0.3, 1) forwards;
+}
+.bfx-slash {
+  position: absolute;
+  width: 78px;
+  height: 78px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  animation: bfxSlashBurst 0.38s ease-out forwards;
+}
+.bfx-slash::before, .bfx-slash::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 6%;
+  right: 6%;
+  height: 6px;
+  border-radius: 99px;
+  background: currentColor;
+  box-shadow: 0 0 14px currentColor;
+}
+.bfx-slash::before { transform: translateY(-50%) rotate(-38deg); }
+.bfx-slash::after { transform: translateY(-50%) rotate(38deg); }
+
+.bfx-ring {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 4px solid currentColor;
+  box-shadow: 0 0 18px currentColor;
+  transform: translate(-50%, -50%);
+  animation: bfxRingExpand 0.55s ease-out forwards;
+}
+.bfx-callout {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 2px 6px #000, 0 0 10px rgba(0, 0, 0, 0.9);
+  animation: bfxCalloutFloat 1.15s ease-out forwards;
+}
+
+/* Sprite combat animations */
+.bfx-sprite.anim-lunge-p1 { animation: bfxLungeP1 0.36s ease; }
+.bfx-sprite.anim-lunge-p2 { animation: bfxLungeP2 0.36s ease; }
+.bfx-sprite.anim-hit { animation: bfxHitShake 0.42s ease; }
+.bfx-sprite.anim-switch { animation: bfxSwitchIn 0.42s cubic-bezier(0.2, 1.35, 0.4, 1); }
+.bfx-sprite.anim-faint { animation: bfxFaintDrop 0.65s ease forwards; }
+.bfx-sprite.anim-tera { animation: bfxTeraFlash 0.75s ease; }
+.bfx-sprite.anim-heal { animation: bfxHealGlow 0.65s ease; }
+
+/* FX Preview Strip */
+.bfx-demo-bar {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 8px;
+  padding: 7px 9px;
+  background: rgba(20, 26, 36, 0.65);
+  border: 1px solid #3f4e68;
+  border-radius: 5px;
+  font-size: 11px;
+}
+.bfx-demo-bar button {
+  padding: 3px 7px;
+  font-size: 10.5px;
+  border-radius: 3px;
+}
+
+/* Keyframes */
+@keyframes bfxRainFall {
+  from { transform: translate(0, 0) rotate(16deg); opacity: 0.9; }
+  to { transform: translate(-75px, 380px) rotate(16deg); opacity: 0.25; }
+}
+@keyframes bfxSandBlow {
+  from { transform: translateX(0); opacity: 0; }
+  20% { opacity: 0.85; }
+  80% { opacity: 0.85; }
+  to { transform: translateX(920px); opacity: 0; }
+}
+@keyframes bfxSnowFall {
+  from { transform: translate(0, 0); opacity: 0.95; }
+  to { transform: translate(45px, 360px); opacity: 0.3; }
+}
+@keyframes bfxSunGlow {
+  from { opacity: 0.75; }
+  to { opacity: 1; }
+}
+@keyframes bfxElectricPulse {
+  from { opacity: 0.65; }
+  to { opacity: 1; }
+}
+@keyframes bfxGrassySway {
+  from { background-position: 0 0, 0 0, 0 0; }
+  to { background-position: 10px -4px, -10px 4px, 16px 0; }
+}
+@keyframes bfxPsychicPulse {
+  from { filter: brightness(0.95); }
+  to { filter: brightness(1.25); }
+}
+@keyframes bfxMistDrift {
+  from { transform: translateX(-14px); }
+  to { transform: translateX(14px); }
+}
+@keyframes bfxTrickShift {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 45px 45px, -45px 45px; }
+}
+@keyframes bfxScreenShimmer {
+  from { opacity: 0.58; }
+  to { opacity: 0.95; }
+}
+@keyframes bfxTailwind {
+  from { transform: translateX(-18px); }
+  to { transform: translateX(18px); }
+}
+@keyframes bfxRockFloat {
+  from { transform: translateY(0) rotate(-6deg); }
+  to { transform: translateY(-6px) rotate(6deg); }
+}
+@keyframes bfxProjectileFly {
+  0% { left: var(--sx); top: var(--sy); transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+  80% { opacity: 1; }
+  100% { left: var(--tx); top: var(--ty); transform: translate(-50%, -50%) scale(1.45); opacity: 0; }
+}
+@keyframes bfxSlashBurst {
+  0% { transform: translate(-50%, -50%) scale(0.3) rotate(-18deg); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.35) rotate(8deg); opacity: 0; }
+}
+@keyframes bfxRingExpand {
+  0% { width: 22px; height: 22px; opacity: 1; }
+  100% { width: 145px; height: 145px; opacity: 0; }
+}
+@keyframes bfxCalloutFloat {
+  0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+  20% { transform: translate(-50%, -75%) scale(1.1); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate(-50%, -145%) scale(0.95); opacity: 0; }
+}
+@keyframes bfxLungeP1 {
+  0%, 100% { transform: translate(0, 0); }
+  45% { transform: translate(42px, -18px) scale(1.08); }
+}
+@keyframes bfxLungeP2 {
+  0%, 100% { transform: translate(0, 0); }
+  45% { transform: translate(-42px, 18px) scale(1.08); }
+}
+@keyframes bfxHitShake {
+  0%, 100% { transform: translateX(0); filter: brightness(1); }
+  20% { transform: translateX(-9px); filter: brightness(2.2) saturate(0.2); }
+  40% { transform: translateX(9px); filter: brightness(1.8); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+@keyframes bfxSwitchIn {
+  0% { transform: scale(0.15) translateY(20px); opacity: 0; filter: brightness(2.5); }
+  100% { transform: scale(1) translateY(0); opacity: 1; filter: brightness(1); }
+}
+@keyframes bfxFaintDrop {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(48px) scale(0.8); opacity: 0; }
+}
+@keyframes bfxTeraFlash {
+  0%, 100% { filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.45)); transform: scale(1); }
+  35% { filter: drop-shadow(0 0 22px #fff) hue-rotate(90deg) brightness(1.9); transform: scale(1.16); }
+  70% { filter: drop-shadow(0 0 18px #70d6ff) hue-rotate(240deg) brightness(1.6); transform: scale(1.08); }
+}
+@keyframes bfxHealGlow {
+  0%, 100% { filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.45)); }
+  50% { filter: drop-shadow(0 0 18px #42c88a) brightness(1.45); }
+}
+@keyframes bfxIdle {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-4px) scaleY(1.025); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bfx-stage *, .bfx-stage::before, .bfx-stage::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

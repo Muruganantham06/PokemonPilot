@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "PokémonPilot — Private Live Battle Coach (Read-Only)",
+  "version": "2.0.0",
+  "description": "Strictly read-only observation, floating overlay, and deduplicated browser notifications for your authorized Pokémon Showdown battles.",
+  "permissions": ["storage", "notifications"],
+  "host_permissions": [
+    "https://play.pokemonshowdown.com/*",
+    "http://127.0.0.1:5000/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://play.pokemonshowdown.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "PokémonPilot Live Coach"
+  }
+}

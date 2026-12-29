@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+body{margin:0;padding:12px;width:250px;background:#1d222b;color:#eef3fa;font:12px/1.4 Verdana,Arial,sans-serif}
+h3{margin:0 0 6px;font-size:13px;color:#fff}
+.sub{font-size:10.5px;color:#9eb5d4;margin-bottom:8px}
+.row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
+button{flex:1;padding:6px 8px;border-radius:4px;border:1px solid #556a8a;background:#2f3c50;color:#fff;font-weight:bold;cursor:pointer;font-size:11px}
+button.primary{background:#4e78b5;border-color:#7ea6e0}
+button.stop{background:#662d35;border-color:#c96570}
+label{display:flex;align-items:center;gap:6px;font-size:11px;margin-bottom:5px;cursor:pointer}
+a{color:#7cc4ff;font-size:11px;text-decoration:none}
+#status{font-size:10.5px;color:#8cf0be;margin-top:6px}
+</style>
+</head>
+<body>
+  <h3>⚡ PokémonPilot Live Coach</h3>
+  <div class="sub">Strictly Read-Only · Turn OFF "Allow spectators" in Showdown settings.</div>
+  <div class="row">
+    <button class="primary" id="startBtn">START</button>
+    <button id="pauseBtn">PAUSE</button>
+    <button id="resumeBtn">RESUME</button>
+    <button class="stop" id="stopBtn">STOP</button>
+  </div>
+  <label><input type="checkbox" id="ovToggle" checked> Floating Overlay</label>
+  <label><input type="checkbox" id="nfToggle" checked> Browser Notifications</label>
+  <a href="http://127.0.0.1:5000/live-coach" target="_blank">Open Full Setup & Report Page ↗</a>
+  <div id="status">Idle — read-only</div>
+  <script src="popup.js"></script>
+</body>
+</html>

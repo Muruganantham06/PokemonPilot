@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PokémonPilot — Battle Assistant</title>
+<link rel="icon" type="image/jpeg" href="/static/sirfetchd-logo-3d.jpg">
+<link rel="stylesheet" href="/static/theme.css">
+<script src="/static/theme.js"></script>
+<script src="/static/library.js"></script>
+<style>
+:root{
+  --bg:#22262e;--panel:#2c313c;--alt:#262b34;--border:#454f61;
+  --text:#e9eef5;--muted:#9eacc2;--accent:#4e78b5;
+  --good:#42c88a;--good-bg:#1a3a2d;--warn:#f0b84e;--warn-bg:#3c3018;
+  --bad:#eb6c78;--bad-bg:#422126;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Verdana,Arial,sans-serif;line-height:1.4}
+
+header{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:8px 18px;background:linear-gradient(180deg,#3d4f69,#2e3b4f);
+  border-bottom:2px solid #5f82b0;box-shadow:0 2px 6px #0006;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:56px;height:56px;border-radius:10px;background:#222b3a;border:none;display:grid;place-items:center;overflow:hidden;flex-shrink:0}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.brand h1{margin:0;font-size:18px;color:#f3f6ff}
+.brand p{margin:0;font-size:11px;color:var(--muted)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{color:#cfd9eb;text-decoration:none;background:#1e2634;border:1px solid var(--border);border-radius:6px;padding:7px 12px;font-size:13px;font-weight:600}
+nav a:hover{background:#2a364a}
+nav a.active{background:var(--accent);border-color:#729aff;color:#fff}
+
+.container{max-width:1360px;margin:0 auto;padding:16px 20px 60px}
+
+/* Top Status Strip: Timer + Adaptive Level */
+.top-strip{display:grid;grid-template-columns:320px 1fr;gap:14px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:15px}
+.card-title{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:#9eb0cf;font-weight:700;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* Timer */
+.timer-face{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:1px;color:#7cc4ff;text-align:center;line-height:1.1;margin:4px 0 10px}
+.timer-face.warn{color:var(--warn)}
+.timer-face.crit{color:var(--bad);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.btn-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+
+select,input,textarea,button{
+  font-family:inherit;font-size:13.5px;color:var(--text);
+  background:#1b2230;border:1px solid #354259;border-radius:7px;padding:8px 10px;
+}
+select:focus,input:focus,textarea:focus{outline:none;border-color:#6994ff;box-shadow:0 0 0 2px #4f79db33}
+button{cursor:pointer;font-weight:600;transition:.15s;white-space:nowrap}
+button:hover{background:#273246;border-color:#4b5f80}
+.primary{background:linear-gradient(180deg,#5580e8,#3e67c9);border-color:#749cff;color:#fff}
+.primary:hover{background:linear-gradient(180deg,#648ef2,#4872d6)}
+.small{font-size:12px;padding:6px 10px}
+.ghost{background:transparent;border-color:var(--border);color:#c2cee3}
+
+/* Adaptive Level */
+.level-pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.lvl-btn{padding:9px 10px;text-align:left;background:#1a2230;border:1px solid #2e3b52;border-radius:8px;display:flex;flex-direction:column;gap:2px}
+.lvl-btn b{font-size:13px;color:#edf2ff}
+.lvl-btn span{font-size:10.5px;color:var(--muted);white-space:normal}
+.lvl-btn.active{background:#213763;border-color:#729aff;box-shadow:0 0 0 1px #729aff44}
+.lvl-controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:12px;color:#b2c0d8}
+.lvl-controls input[type=number]{width:76px;padding:5px 7px;font-size:12px}
+.active-level-badge{font-size:11.5px;padding:4px 10px;border-radius:999px;background:#1c3158;border:1px solid #5982e0;color:#b9d1ff;font-weight:700}
+
+/* Main Grid */
+.main-grid{display:grid;grid-template-columns:460px minmax(0,1fr);gap:16px;align-items:start}
+.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:11.5px;color:#aab8d0;font-weight:600}
+.field input,.field select{width:100%}
+textarea.log-box{width:100%;min-height:145px;font-family:Consolas,"Courier New",monospace;font-size:12px;resize:vertical;background:#0c1017}
+
+/* Hero Recommendation */
+.hero-rec{
+  background:linear-gradient(135deg,#182a4a,#142033);border:1px solid #557ede;
+  border-radius:12px;padding:16px;margin-bottom:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+}
+.hero-sprite{width:64px;height:60px;border-radius:10px;background:#101724;border:1px solid #2e405e;display:grid;place-items:center;flex-shrink:0}
+.hero-sprite img{width:60px;height:56px;object-fit:contain;image-rendering:pixelated}
+.hero-info{flex:1;min-width:180px}
+.hero-label{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:#8bb4ff;font-weight:700}
+.hero-action{font-size:22px;font-weight:800;color:#fff;margin:2px 0}
+.hero-meta{font-size:12.5px;color:#c2d4f2}
+.hero-score{text-align:center;background:#0f1a2d;border:1px solid #4d75d1;border-radius:10px;padding:8px 14px;min-width:78px}
+.hero-score b{display:block;font-size:24px;color:#62ebac}
+.hero-score span{font-size:10px;color:#9eb5d9;text-transform:uppercase}
+
+/* Versus Bar */
+.vs-bar{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-bottom:14px}
+.mon-box{background:var(--alt);border:1px solid #253042;border-radius:9px;padding:10px;display:flex;align-items:center;gap:10px;min-width:0}
+.mon-box img{width:46px;height:44px;object-fit:contain;image-rendering:pixelated;flex-shrink:0}
+.hp-track{height:7px;background:#263042;border-radius:99px;overflow:hidden;margin-top:4px}
+.hp-fill{height:100%;background:var(--good);border-radius:99px}
+.hp-fill.mid{background:var(--warn)}
+.hp-fill.low{background:var(--bad)}
+.vs-badge{font-size:12px;font-weight:800;color:#8ea1be}
+
+/* Pattern Box */
+.prob-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 10px}
+.prob-card{background:var(--alt);border:1px solid #242f42;border-radius:7px;padding:8px;text-align:center}
+.prob-card b{display:block;font-size:18px;color:#8cb8ff}
+.prob-card span{font-size:11px;color:var(--muted)}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.chip{font-size:11px;padding:3px 8px;border-radius:999px;background:#1d2636;border:1px solid #33425c;color:#d6e0f2}
+.chip.warn{background:var(--warn-bg);border-color:#8a6523;color:#ffd08a}
+.chip.bad{background:var(--bad-bg);border-color:#8f3a47;color:#ffadb9}
+.chip.good{background:var(--good-bg);border-color:#2c7350;color:#8ef0be}
+
+/* Suggestions List */
+.sugg-list{display:grid;gap:9px}
+.sugg-item{background:var(--alt);border:1px solid #263144;border-radius:9px;padding:11px}
+.sugg-item.top{border-color:#5b84e6;background:#152035}
+.sugg-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:5px;flex-wrap:wrap}
+.sugg-title{font-weight:700;font-size:14.5px;color:#f3f6ff}
+.sugg-score{font-size:13px;font-weight:800;color:#8cf0be}
+.sugg-reasons{font-size:12px;color:#a9b9d4;margin:4px 0 0;padding-left:16px}
+.bar{height:5px;background:#242e40;border-radius:99px;overflow:hidden;margin-top:5px}
+.bar > div{height:100%;background:linear-gradient(90deg,#4f79db,#4fd1ff);border-radius:99px}
+
+.notice{background:#19253a;border:1px solid #344a70;border-radius:9px;padding:10px 12px;font-size:12px;color:#b8c9e6;margin-top:10px}
+.notice a{color:#7cc4ff;font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:34px 16px;border:1px dashed #354259;border-radius:10px}
+.error-banner{background:var(--bad-bg);border:1px solid #8f3a47;color:#ffc4ce;border-radius:9px;padding:10px 13px;margin-bottom:12px;font-size:13px}
+
+@media(max-width:1020px){
+  .main-grid{grid-template-columns:1fr}
+  .top-strip{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .container{padding:12px 12px 50px}
+  .level-pills{grid-template-columns:1fr}
+  .field-grid{grid-template-columns:1fr}
+  .vs-bar{grid-template-columns:1fr}
+  .vs-badge{text-align:center}
+  .timer-face{font-size:32px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><img src="/static/sirfetchd-logo-3d.jpg" alt="PokémonPilot 3D Sirfetch'd"></div>
+    <div>
+      <h1>PokémonPilot</h1>
+      <p>BUILD. TEST. PILOT. — Adaptive Battle Assistant</p>
+    </div>
+  </div>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/generator">Generator</a>
+    <a href="/team">Team</a>
+    <a href="/calculator">Calc</a>
+    <a href="/evolution">Evolve</a>
+    <a href="/arena">Arena</a>
+    <a href="/history">History</a>
+    <a href="/analytics">Stats</a>
+    <a href="/battle" class="active">Live</a>
+    <a href="/live-coach">Coach</a>
+    <a href="/settings">⚙</a>
+  </nav>
+</header>
+
+<main class="container">
+  <!-- Phase 5: 3 Control Modes + Permanent Emergency Stop + Win Probability -->
+  <section class="card" style="margin-bottom:14px;border-color:#5d7da8">
+    <div class="card-title">
+      <span>Control Mode & Safety</span>
+      <button type="button" id="emergencyStopBtn" onclick="emergencyStop()" style="background:#b02a37;border-color:#ff7b89;color:#fff;padding:6px 14px;font-size:12.5px">🛑 EMERGENCY STOP</button>
+    </div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+      <button type="button" class="lvl-btn active" id="modeBtn_suggestion" onclick="selectControlMode('suggestion')" style="min-width:170px"><b>1. Suggestion</b><span>Manual control — never auto-acts</span></button>
+      <button type="button" class="lvl-btn" id="modeBtn_semi_auto" onclick="selectControlMode('semi_auto')" style="min-width:190px"><b>2. Semi-Automatic</b><span>Explicit approval before every turn</span></button>
+      <button type="button" class="lvl-btn" id="modeBtn_full_auto" onclick="selectControlMode('full_auto')" style="min-width:200px"><b>3. Full Auto (Local Arena)</b><span>1–5 battle limit · confidence gated</span></button>
+    </div>
+    <div id="controllerControls" style="display:none;gap:8px;flex-wrap:wrap;align-items:center;padding:8px;background:#1d2430;border-radius:6px;margin-bottom:10px">
+      <label style="font-size:12px">Battle Limit:
+        <select id="autoBattleLimit" style="padding:4px 7px">
+          <option value="1" selected>1 battle (default)</option><option value="2">2 battles</option><option value="3">3 battles</option><option value="4">4 battles</option><option value="5">5 battles</option>
+        </select>
+      </label>
+      <label style="font-size:12px">Bot IQ:
+        <select id="autoBotLevel" style="padding:4px 7px"><option value="low">Low</option><option value="balanced" selected>Balanced</option><option value="high">High</option><option value="expert">Expert</option></select>
+      </label>
+      <button type="button" class="primary small" onclick="startControlledRun()">▶ Start Controlled Session</button>
+      <span id="runCounters" style="font-size:12px;color:#b8d4f8;margin-left:auto">Idle</span>
+    </div>
+    <div id="approvalBar" style="display:none;gap:8px;flex-wrap:wrap;align-items:center;padding:9px;background:#192e46;border:1px solid #6b9be0;border-radius:6px;margin-bottom:10px">
+      <span id="approvalText" style="flex:1;font-size:12.5px;color:#fff"></span>
+      <button type="button" class="primary small" onclick="approvePending(true)">✓ Approve & Execute</button>
+      <button type="button" class="ghost small" onclick="approvePending(false)">✕ Reject / Override</button>
+    </div>
+    <!-- Live Win Probability Panel (visible in ALL 3 modes) -->
+    <div style="background:#1c222d;border:1px solid #3c485e;border-radius:6px;padding:9px 12px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:bold;margin-bottom:4px">
+        <span style="color:#8ef0be">Player Win Prob: <span id="wpPlayer">50</span>%</span>
+        <span id="wpConf" style="color:#9eb5d4;font-weight:normal;font-size:11px">Confidence: Low (early battle)</span>
+        <span style="color:#ffadb9">Opponent: <span id="wpOpp">50</span>%</span>
+      </div>
+      <div style="height:10px;border-radius:99px;overflow:hidden;display:flex;background:#263042">
+        <div id="wpBarP" style="width:50%;background:linear-gradient(90deg,#2fa872,#62ebac);transition:width .25s"></div>
+        <div id="wpBarO" style="width:50%;background:linear-gradient(90deg,#c94a59,#ff8a96);transition:width .25s"></div>
+      </div>
+      <div id="wpFactors" style="font-size:11px;color:#9eb0cc;margin-top:5px">Analyze a battle or start a controlled session to update live probabilities (always sums to 100%).</div>
+    </div>
+    <details style="margin-top:8px">
+      <summary style="cursor:pointer;font-size:11.5px;color:#9cc0f2;font-weight:bold">Action History Log</summary>
+      <div id="actionHistoryLog" style="max-height:140px;overflow-y:auto;font-size:11px;font-family:Consolas,monospace;color:#cdd8ea;margin-top:5px">No actions recorded yet.</div>
+    </details>
+  </section>
+
+  <!-- Timer & Adaptive Elo Level -->
+  <section class="top-strip">
+    <div class="card">
+      <div class="card-title">
+        <span>Battle Turn Timer</span>
+        <span id="turnBadge" style="color:#7cc4ff">Turn 1</span>
+      </div>
+      <div id="timerDisplay" class="timer-face">02:30</div>
+      <div class="btn-row">
+        <button id="timerToggle" class="primary small">Start</button>
+        <button id="timerAdd" class="small">+30s</button>
+        <button id="timerReset" class="ghost small">Reset</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Adaptive Intelligence Level (Matches Opponent Elo)</span>
+        <span class="active-level-badge" id="activeLevelBadge">Default (Medium)</span>
+      </div>
+      <div class="level-pills" id="levelPills">
+        <button type="button" class="lvl-btn active" data-level="default">
+          <b>Default (Medium)</b>
+          <span>Safe damage, KOs & hazards (Low Elo)</span>
+        </button>
+        <button type="button" class="lvl-btn" data-level="high">
+          <b>High</b>
+          <span>Pattern reads, usage sets & switch-ins</span>
+        </button>
+        <button type="button" class="lvl-btn" data-level="advanced">
+          <b>Advanced</b>
+          <span>EV mindgames, mid-grounds & Tera threats</span>
+        </button>
+      </div>
+      <div class="lvl-controls">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="checkbox" id="autoLevelToggle" checked style="accent-color:#5a86f2">
+          Auto-set level from Opponent Elo
+        </label>
+        <span>Default &lt; <input type="number" id="thDefaultMax" value="1300" min="1000" max="2000"></span>
+        <span>High &lt; <input type="number" id="thHighMax" value="1650" min="1100" max="2200"></span>
+        <span>Advanced ≥ <b id="thAdvLabel">1650</b></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="main-grid">
+    <!-- Left Column: Reader & State -->
+    <section style="display:flex;flex-direction:column;gap:14px">
+      <div class="card">
+        <div class="card-title">
+          <span>Showdown Battle Log / Screen Reader</span>
+          <a href="/battle/userscript" download="pokemonpilot-showdown-reader.user.js" style="color:#7cc4ff;text-transform:none;letter-spacing:0;font-weight:600;text-decoration:none">↓ Live Reader Script</a>
+        </div>
+        <textarea id="battleLog" class="log-box" placeholder="Paste your Pokémon Showdown battle log here (supports raw |turn|/|move| logs OR plain copied text from the Showdown battle screen)..."></textarea>
+        <div class="btn-row" style="justify-content:flex-start;margin-top:9px">
+          <button id="parseBtn" class="small">Parse Log & Auto-Fill</button>
+          <button id="clearLogBtn" class="ghost small">Clear Log</button>
+          <button id="loadTeamBtn" class="ghost small">Load My Team</button>
+          <select id="battleLibSelect" onchange="loadLibraryForBattle(this.value)" style="max-width:190px;padding:4px 7px;font-size:12px"><option value="">Library Team…</option></select>
+        </div>
+        <div class="notice">
+          Want automatic live screen reading directly inside <b>play.pokemonshowdown.com</b>?
+          Install the optional <a href="/battle/userscript" download="pokemonpilot-showdown-reader.user.js">Tampermonkey Userscript</a> — it reads opponent Elo, active HP, timer & moves right from your screen and queries your local PokémonPilot server.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Battle State</span></div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="formatSelect">Format</label>
+            <select id="formatSelect">
+              <option value="gen9ou">Gen 9 OU</option>
+              <option value="gen9nationaldex">National Dex OU</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="oppElo">Opponent Elo (Auto-Detected)</label>
+            <input id="oppElo" type="number" placeholder="e.g. 1450" min="900" max="2400">
+          </div>
+          <div class="field">
+            <label for="playerSide">Your Side</label>
+            <select id="playerSide">
+              <option value="p1">Player 1 (p1)</option>
+              <option value="p2">Player 2 (p2)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="playerName">Your Username (optional)</label>
+            <input id="playerName" placeholder="Auto-detects your side">
+          </div>
+          <div class="field">
+            <label for="myActive">Your Active Pokémon</label>
+            <select id="myActive"></select>
+          </div>
+          <div class="field">
+            <label for="myHp">Your HP %</label>
+            <input id="myHp" type="number" min="1" max="100" value="100">
+          </div>
+          <div class="field">
+            <label for="oppActive">Opponent Active Pokémon</label>
+            <input id="oppActive" list="oppPoolList" placeholder="e.g. Great Tusk">
+            <datalist id="oppPoolList"></datalist>
+          </div>
+          <div class="field">
+            <label for="oppHp">Opponent HP %</label>
+            <input id="oppHp" type="number" min="1" max="100" value="100">
+          </div>
+          <div class="field">
+            <label for="oppItem">Revealed Item (optional)</label>
+            <input id="oppItem" placeholder="Auto-predicted if blank">
+          </div>
+          <div class="field" id="oppTeraField">
+            <label for="oppTera">Revealed Tera (optional)</label>
+            <input id="oppTera" placeholder="e.g. Steel, Fairy">
+          </div>
+        </div>
+        <button id="analyzeBtn" class="primary" style="width:100%;margin-top:14px;padding:11px;font-size:15px">🎯 Analyze & Suggest Best Move</button>
+        <div id="teamNotice" class="notice" style="margin-top:10px">Checking your saved team...</div>
+      </div>
+    </section>
+
+    <!-- Right Column: Suggestions & Opponent Pattern -->
+    <section>
+      <div id="errorBox" class="error-banner" hidden></div>
+      <div id="outputArea">
+        <div class="card empty">
+          <h3 style="margin-top:0;color:#d6e2f5">Ready to assist your battle</h3>
+          <p>Paste a Showdown battle log (or pick your & opponent's active Pokémon) and click <b>🎯 Analyze & Suggest Best Move</b>.<br>
+          Suggestions adapt automatically to your opponent's Elo and playstyle pattern.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+let myTeam = [];
+let selectedManualLevel = "default";
+let poolSpecies = [];
+let itemSprites = {};
+let timerSeconds = 150;
+let timerInterval = null;
+
+const timerDisplay = document.getElementById("timerDisplay");
+const timerToggle = document.getElementById("timerToggle");
+const turnBadge = document.getElementById("turnBadge");
+const autoLevelToggle = document.getElementById("autoLevelToggle");
+const thDefaultMax = document.getElementById("thDefaultMax");
+const thHighMax = document.getElementById("thHighMax");
+const thAdvLabel = document.getElementById("thAdvLabel");
+const activeLevelBadge = document.getElementById("activeLevelBadge");
+const formatSelect = document.getElementById("formatSelect");
+const oppElo = document.getElementById("oppElo");
+const myActive = document.getElementById("myActive");
+const oppActive = document.getElementById("oppActive");
+const oppPoolList = document.getElementById("oppPoolList");
+const battleLog = document.getElementById("battleLog");
+const teamNotice = document.getElementById("teamNotice");
+const errorBox = document.getElementById("errorBox");
+const outputArea = document.getElementById("outputArea");
+
+function escapeHTML(val) {
+  return String(val ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[ch]);
+}
+function spriteURL(slug) {
+  return slug ? `https://play.pokemonshowdown.com/sprites/gen5/${encodeURIComponent(slug)}.png` : "";
+}
+function itemIconHTML(name, size=18) {
+  const low = String(name || "").toLowerCase().trim();
+  if (!low) return "";
+  let num = typeof itemSprites[low] === "number" ? itemSprites[low] : -1;
+  if (num < 0) {
+    const norm = low.replace(/[^a-z0-9]/g, "");
+    num = typeof itemSprites[norm] === "number" ? itemSprites[norm] : -1;
+  }
+  if (num < 0) return "";
+  const top = Math.floor(num / 16) * 24;
+  const left = (num % 16) * 24;
+  const scale = size / 24;
+  return `<span title="${escapeHTML(name)}" style="display:inline-block;width:${size}px;height:${size}px;overflow:hidden;flex-shrink:0;vertical-align:-3px;margin-right:3px"><span style="display:block;width:24px;height:24px;background:transparent url(https://play.pokemonshowdown.com/sprites/itemicons-sheet.png) no-repeat -${left}px -${top}px;image-rendering:pixelated;transform:scale(${scale});transform-origin:top left"></span></span>`;
+}
+function showError(msg) {
+  errorBox.hidden = !msg;
+  errorBox.textContent = msg || "";
+}
+
+// Timer logic
+function renderTimer() {
+  const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+  const s = String(timerSeconds % 60).padStart(2, "0");
+  timerDisplay.textContent = `${m}:${s}`;
+  timerDisplay.className = "timer-face" + (timerSeconds <= 20 ? " crit" : timerSeconds <= 45 ? " warn" : "");
+}
+timerToggle.addEventListener("click", () => {
+  if (timerInterval) {
+    clearInterval(timerInterval); timerInterval = null;
+    timerToggle.textContent = "Resume";
+  } else {
+    timerInterval = setInterval(() => {
+      if (timerSeconds > 0) { timerSeconds--; renderTimer(); }
+      else { clearInterval(timerInterval); timerInterval = null; timerToggle.textContent = "Start"; }
+    }, 1000);
+    timerToggle.textContent = "Pause";
+  }
+});
+document.getElementById("timerAdd").addEventListener("click", () => { timerSeconds = Math.min(600, timerSeconds + 30); renderTimer(); });
+document.getElementById("timerReset").addEventListener("click", () => {
+  clearInterval(timerInterval); timerInterval = null; timerSeconds = 150; timerToggle.textContent = "Start"; renderTimer();
+});
+
+// Elo Thresholds persistence
+function loadSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem("pokemonpilot-battle-settings") || "{}");
+    if (s.default_max) thDefaultMax.value = s.default_max;
+    if (s.high_max) thHighMax.value = s.high_max;
+    if (typeof s.auto_level === "boolean") autoLevelToggle.checked = s.auto_level;
+    if (s.level) selectedManualLevel = s.level;
+  } catch {}
+  updateLevelPreview();
+}
+function saveSettings() {
+  localStorage.setItem("pokemonpilot-battle-settings", JSON.stringify({
+    default_max: Number(thDefaultMax.value) || 1300,
+    high_max: Number(thHighMax.value) || 1650,
+    auto_level: autoLevelToggle.checked,
+    level: selectedManualLevel
+  }));
+}
+function updateLevelPreview() {
+  const defMax = Number(thDefaultMax.value) || 1300;
+  const hiMax = Math.max(defMax + 100, Number(thHighMax.value) || 1650);
+  thAdvLabel.textContent = hiMax;
+  const elo = oppElo.value ? Number(oppElo.value) : null;
+  let active = selectedManualLevel;
+  if (autoLevelToggle.checked && elo !== null && Number.isFinite(elo)) {
+    active = elo < defMax ? "default" : elo < hiMax ? "high" : "advanced";
+  }
+  const labels = {default:"Default (Medium)", high:"High", advanced:"Advanced"};
+  activeLevelBadge.textContent = labels[active] + (autoLevelToggle.checked && elo ? ` · Elo ${elo}` : "");
+  document.querySelectorAll(".lvl-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.level === active));
+  saveSettings();
+}
+document.querySelectorAll(".lvl-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    selectedManualLevel = btn.dataset.level;
+    autoLevelToggle.checked = false;
+    updateLevelPreview();
+  });
+});
+[autoLevelToggle, thDefaultMax, thHighMax, oppElo].forEach(el => el.addEventListener("input", updateLevelPreview));
+
+// Team Loading
+function loadSavedTeam() {
+  try {
+    const raw = localStorage.getItem("pokemonpilot-team");
+    if (!raw) {
+      myTeam = [];
+      teamNotice.innerHTML = 'No saved team yet! <a href="/generator">Generate a team</a> or <a href="/team">build one</a> and click Open/Save.';
+      return;
+    }
+    const saved = JSON.parse(raw);
+    myTeam = (Array.isArray(saved.team) ? saved.team : []).filter(p => {
+      const nm = String(p?.name || p?.species || "").trim();
+      return nm && !nm.includes("://");
+    });
+    if (saved.format) formatSelect.value = saved.format === "nationaldex" ? "gen9nationaldex" : saved.format;
+    myActive.innerHTML = myTeam.map(p => `<option value="${escapeHTML(p.name || p.species)}">${escapeHTML(p.name || p.species)} (${escapeHTML((p.moves||[]).filter(Boolean).join(", "))})</option>`).join("");
+    teamNotice.innerHTML = myTeam.length
+      ? `Loaded <b>${myTeam.length} Pokémon</b> from your active team (${escapeHTML(formatSelect.value)}).`
+      : 'Saved team is empty. <a href="/generator">Generate one now!</a>';
+  } catch {
+    teamNotice.textContent = "Could not load saved team.";
+  }
+}
+
+async function loadPool() {
+  try {
+    const res = await fetch(`/api/generator/pool/${encodeURIComponent(formatSelect.value)}`);
+    const data = await res.json();
+    poolSpecies = data.species || [];
+    oppPoolList.innerHTML = poolSpecies.map(sp => `<option value="${escapeHTML(sp.name)}"></option>`).join("");
+  } catch {}
+}
+
+function toggleTeraForFormat() {
+  const el = document.getElementById("oppTeraField");
+  if (el) el.style.display = formatSelect.value === "gen9nationaldex" ? "none" : "";
+}
+async function loadLibraryForBattle(teamId) {
+  if (!teamId || !window.PokemonPilotLib) return;
+  showError("");
+  try {
+    const data = await window.PokemonPilotLib.loadTeam(teamId);
+    myTeam = (data.team || []).filter(p => {
+      const nm = String(p?.name || p?.species || "").trim();
+      return nm && !nm.includes("://");
+    });
+    formatSelect.value = data.format;
+    myActive.innerHTML = myTeam.map(p => `<option value="${escapeHTML(p.name || p.species)}">${escapeHTML(p.name || p.species)} (${escapeHTML((p.moves||[]).filter(Boolean).join(", "))})</option>`).join("");
+    teamNotice.innerHTML = `Loaded <b>${myTeam.length} Pokémon</b> from library team <b>${escapeHTML(data.name)}</b> (${escapeHTML(formatSelect.value)}).`;
+    toggleTeraForFormat();
+    loadPool();
+  } catch (e) {
+    showError(e.message);
+  }
+}
+
+document.getElementById("loadTeamBtn").addEventListener("click", () => { loadSavedTeam(); toggleTeraForFormat(); loadPool(); });
+formatSelect.addEventListener("change", () => { toggleTeraForFormat(); loadPool(); });
+document.getElementById("clearLogBtn").addEventListener("click", () => { battleLog.value = ""; });
+
+document.getElementById("parseBtn").addEventListener("click", async () => {
+  showError("");
+  try {
+    const res = await fetch("/api/battle/parse", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({
+        battle_log: battleLog.value,
+        player_side: document.getElementById("playerSide").value,
+        player_name: document.getElementById("playerName").value
+      })
+    });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || "Parse failed");
+    if (d.format) { formatSelect.value = d.format; await loadPool(); }
+    if (d.turn) turnBadge.textContent = `Turn ${d.turn}`;
+    if (d.opponent_elo) oppElo.value = d.opponent_elo;
+    if (d.opponent_active) oppActive.value = d.opponent_active;
+    if (d.opponent_hp != null) document.getElementById("oppHp").value = d.opponent_hp;
+    if (d.player_hp != null) document.getElementById("myHp").value = d.player_hp;
+    if (d.opponent_item) document.getElementById("oppItem").value = d.opponent_item;
+    if (d.opponent_tera) document.getElementById("oppTera").value = d.opponent_tera;
+    if (d.player_active) {
+      const opt = [...myActive.options].find(o => o.value.toLowerCase() === d.player_active.toLowerCase());
+      if (opt) myActive.value = opt.value;
+    }
+    updateLevelPreview();
+  } catch (err) {
+    showError(err.message);
+  }
+});
+
+function hpClass(hp) { return hp <= 25 ? "low" : hp <= 55 ? "mid" : ""; }
+
+async function analyze() {
+  showError("");
+  const btn = document.getElementById("analyzeBtn");
+  btn.disabled = true; btn.textContent = "Analyzing matchup & patterns...";
+  try {
+    const res = await fetch("/api/battle/analyze", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({
+        format: formatSelect.value,
+        battle_log: battleLog.value,
+        player_side: document.getElementById("playerSide").value,
+        player_name: document.getElementById("playerName").value,
+        player_team: myTeam,
+        player_active: myActive.value,
+        player_hp: document.getElementById("myHp").value,
+        opponent_active: oppActive.value,
+        opponent_hp: document.getElementById("oppHp").value,
+        opponent_item: document.getElementById("oppItem").value,
+        opponent_tera: document.getElementById("oppTera").value,
+        opponent_elo: oppElo.value || null,
+        auto_level: autoLevelToggle.checked,
+        level: selectedManualLevel,
+        thresholds: {
+          default_max: Number(thDefaultMax.value) || 1300,
+          high_max: Number(thHighMax.value) || 1650
+        }
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Analysis failed");
+    renderResult(data);
+  } catch (err) {
+    showError(err.message);
+  } finally {
+    btn.disabled = false; btn.textContent = "🎯 Analyze & Suggest Best Move";
+  }
+}
+
+function renderResult(d) {
+  const best = d.best_action;
+  const lv = d.level_info || {};
+  const p = d.player || {};
+  const o = d.opponent || {};
+  const pat = d.pattern || {};
+  const probs = pat.next_action_probs || {};
+  const est = o.estimated_set || {};
+
+  if (d.turn) turnBadge.textContent = `Turn ${d.turn}`;
+  activeLevelBadge.textContent = `${lv.label}${lv.opponent_elo ? ` · Elo ${lv.opponent_elo}` : ""}`;
+
+  outputArea.innerHTML = `
+    ${best ? `
+      <div class="hero-rec">
+        <div class="hero-sprite">
+          <img src="${spriteURL(best.action_type === 'switch' ? best.sprite : p.sprite)}" alt="" onerror="this.style.display='none'">
+        </div>
+        <div class="hero-info">
+          <div class="hero-label">Recommended Play · ${escapeHTML(lv.label)}</div>
+          <div class="hero-action">${escapeHTML(best.label)}</div>
+          <div class="hero-meta">${escapeHTML((best.reasons || []).join(" · "))}</div>
+        </div>
+        <div class="hero-score">
+          <b>${best.score}</b>
+          <span>Score</span>
+        </div>
+      </div>
+    ` : ""}
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="vs-bar">
+        <div class="mon-box">
+          <img src="${spriteURL(p.sprite)}" alt="" onerror="this.style.display='none'">
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:700">${escapeHTML(p.active)} <small style="color:#8cf0be">${p.hp}%</small></div>
+            <div style="font-size:11px;color:var(--muted)">Spe ${p.speed} ${p.faster ? "· Faster ⚡" : p.speed_tie ? "· Speed Tie" : "· Slower"}</div>
+            <div class="hp-track"><div class="hp-fill ${hpClass(p.hp)}" style="width:${p.hp}%"></div></div>
+          </div>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="mon-box">
+          <img src="${spriteURL(o.sprite)}" alt="" onerror="this.style.display='none'">
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:700">${escapeHTML(o.active)} <small style="color:#ffd08a">${o.hp}%</small></div>
+            <div style="font-size:11px;color:var(--muted)">Est. Spe ${o.speed} · ${est.item ? itemIconHTML(est.item, 15) : ""}${escapeHTML(est.item || "Unknown item")}</div>
+            <div class="hp-track"><div class="hp-fill ${hpClass(o.hp)}" style="width:${o.hp}%"></div></div>
+          </div>
+        </div>
+      </div>
+      ${o.threat_move ? `
+        <div style="font-size:12.5px;color:${o.can_ko_player ? "var(--bad)" : "var(--muted)"}">
+          ${o.can_ko_player ? "⚠ DANGER:" : "Incoming estimate:"}
+          Opponent's likely <b>${escapeHTML(o.threat_move)}</b> deals up to <b>${o.max_incoming_pct}%</b> to ${escapeHTML(p.active)}
+          ${o.can_ko_player ? " (Threatens KO!)" : ""}
+        </div>
+      ` : ""}
+      <div style="font-size:11.5px;color:var(--muted);margin-top:4px">${escapeHTML(lv.reason || "")}</div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-title">
+        <span>Opponent Pattern & Predicted Set</span>
+        <span class="chip">${escapeHTML(pat.archetype || "Balanced")}</span>
+      </div>
+      <div class="prob-row">
+        <div class="prob-card"><b>${probs.attack ?? 50}%</b><span>Stay & Attack</span></div>
+        <div class="prob-card"><b>${probs.switch ?? 25}%</b><span>Switch Out</span></div>
+        <div class="prob-card"><b>${probs.setup_or_status ?? 25}%</b><span>Setup / Status</span></div>
+      </div>
+      <div style="font-size:12px;color:#b2c0d8"><b>Likely Moves (Smogon Stats):</b></div>
+      <div class="chips">
+        ${(pat.likely_moves || []).map(m => `<span class="chip">${escapeHTML(m.name)} (${m.pct}%)</span>`).join("")}
+      </div>
+      ${(pat.likely_items || []).length ? `
+        <div style="font-size:12px;color:#b2c0d8;margin-top:8px"><b>Likely Items:</b></div>
+        <div class="chips">${pat.likely_items.map(it => `<span class="chip">${itemIconHTML(it.name, 16)}${escapeHTML(it.name)} (${it.pct}%)</span>`).join("")}</div>
+      ` : ""}
+      ${(pat.revealed_moves || []).length ? `
+        <div style="font-size:12px;color:#b2c0d8;margin-top:8px"><b>Revealed Moves:</b></div>
+        <div class="chips">${pat.revealed_moves.map(m => `<span class="chip good">${escapeHTML(m)}</span>`).join("")}</div>
+      ` : ""}
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Ranked Move & Switch Suggestions</span></div>
+      <div class="sugg-list">
+        ${(d.suggestions || []).map((s, idx) => `
+          <div class="sugg-item ${idx === 0 ? "top" : ""}">
+            <div class="sugg-head">
+              <div class="sugg-title">#${idx + 1} · ${escapeHTML(s.label)}
+                ${s.damage_range ? `<span class="chip good" style="margin-left:6px">${s.damage_range[0]}–${s.damage_range[1]}%</span>` : ""}
+                ${s.ko_note ? `<span class="chip warn" style="margin-left:4px">${escapeHTML(s.ko_note)}</span>` : ""}
+              </div>
+              <div class="sugg-score">${s.score}/100</div>
+            </div>
+            <div class="bar"><div style="width:${s.score}%"></div></div>
+            <ul class="sugg-reasons">
+              ${(s.reasons || []).map(r => `<li>${escapeHTML(r)}</li>`).join("")}
+            </ul>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+document.getElementById("analyzeBtn").addEventListener("click", analyze);
+
+// Phase 5: 3-Mode Controller + Win Prob + Emergency STOP
+let controlMode = "suggestion";
+let activeRunId = null;
+let autoPoll = null;
+
+function selectControlMode(mode) {
+  controlMode = mode;
+  ["suggestion","semi_auto","full_auto"].forEach(m => {
+    const b = document.getElementById("modeBtn_" + m);
+    if (b) b.classList.toggle("active", m === mode);
+  });
+  document.getElementById("controllerControls").style.display = mode === "suggestion" ? "none" : "flex";
+  if (mode === "suggestion") document.getElementById("approvalBar").style.display = "none";
+}
+
+function updateWinProbUI(wp) {
+  if (!wp) return;
+  document.getElementById("wpPlayer").textContent = wp.player_win_pct;
+  document.getElementById("wpOpp").textContent = wp.opponent_win_pct;
+  document.getElementById("wpBarP").style.width = wp.player_win_pct + "%";
+  document.getElementById("wpBarO").style.width = wp.opponent_win_pct + "%";
+  document.getElementById("wpConf").textContent = `Confidence: ${wp.model_confidence_label} (${wp.model_confidence_pct}%)`;
+  const unc = (wp.data_uncertainty||[]).length ? ` · Uncertainty: ${wp.data_uncertainty.join(", ")}` : "";
+  document.getElementById("wpFactors").textContent = (wp.key_factors||[]).join(" · ") + unc;
+}
+
+function renderActionLog(log) {
+  const el = document.getElementById("actionHistoryLog");
+  if (!log || !log.length) { el.textContent = "No actions recorded yet."; return; }
+  el.innerHTML = log.slice().reverse().map(a =>
+    `<div>[${a.time}] B${a.battle} T${a.turn} (${a.approval}) <b>${escapeHTML(a.action)}</b> — ${escapeHTML(a.reason)} (conf ${a.confidence})</div>`
+  ).join("");
+}
+
+function syncRunUI(run) {
+  if (!run) return;
+  document.getElementById("runCounters").textContent =
+    `Status: ${run.status} · Completed: ${run.completed_battles}/${run.battle_limit} (${run.wins}W–${run.losses}L) · Remaining: ${run.remaining_battles}`;
+  if (run.win_prob) updateWinProbUI(run.win_prob);
+  renderActionLog(run.action_log);
+  const ap = document.getElementById("approvalBar");
+  if (run.status === "awaiting_user" && run.pending_action && run.pending_action.requires_approval) {
+    ap.style.display = "flex";
+    document.getElementById("approvalText").innerHTML =
+      `<b>Turn ${run.current_state?.turn||1}:</b> Recommend <b>${escapeHTML(run.pending_action.action)}</b> — ${escapeHTML(run.pending_action.reason)} (conf ${run.pending_action.confidence})`;
+  } else {
+    ap.style.display = "none";
+  }
+}
+
+async function startControlledRun() {
+  try {
+    const res = await fetch("/api/battle/auto/start", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        mode: controlMode,
+        format: formatSelect.value,
+        bot_level: document.getElementById("autoBotLevel").value,
+        battle_limit: Number(document.getElementById("autoBattleLimit").value) || 1,
+        player_source: myTeam.length === 6 ? "saved" : "random",
+        player_team: myTeam.length === 6 ? myTeam : undefined,
+        bot_source: "random",
+      })
+    });
+    const run = await res.json();
+    if (!res.ok) throw new Error(run.error || "Failed to start");
+    activeRunId = run.id;
+    syncRunUI(run);
+    if (controlMode === "full_auto") {
+      clearInterval(autoPoll);
+      autoPoll = setInterval(async () => {
+        if (!activeRunId) { clearInterval(autoPoll); return; }
+        const st = await (await fetch(`/api/battle/auto/status/${activeRunId}`)).json();
+        syncRunUI(st);
+        if (["completed","stopped","error","paused_low_confidence"].includes(st.status)) clearInterval(autoPoll);
+      }, 450);
+    }
+  } catch (e) { showError(e.message); }
+}
+
+async function approvePending(approved) {
+  if (!activeRunId) return;
+  let override = null;
+  if (!approved) {
+    override = prompt("Enter manual override (e.g., move 2, switch 3, forfeit):", "move 2");
+    if (!override) return;
+  }
+  const res = await fetch("/api/battle/auto/approve", {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({ run_id: activeRunId, approved, override_action: override })
+  });
+  const run = await res.json();
+  if (!res.ok) { showError(run.error || "Action failed"); return; }
+  syncRunUI(run);
+}
+
+async function emergencyStop() {
+  clearInterval(autoPoll);
+  if (!activeRunId) {
+    document.getElementById("runCounters").textContent = "Stopped (no active session)";
+    return;
+  }
+  const res = await fetch("/api/battle/auto/stop", {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({ run_id: activeRunId })
+  });
+  if (res.ok) syncRunUI(await res.json());
+}
+
+// Refresh win-prob panel whenever manual analyze runs
+const _origRenderResult = renderResult;
+renderResult = function(d) {
+  _origRenderResult(d);
+  fetch("/api/battle/win-prob", {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({
+      player_active: d.player?.active || "",
+      opp_active: d.opponent?.active || "",
+      player_active_hp: d.player?.hp ?? 100,
+      opp_active_hp: d.opponent?.hp ?? 100,
+      player_hp_avg: d.player?.hp ?? 100,
+      opp_hp_avg: d.opponent?.hp ?? 100,
+      player_faster: Boolean(d.player?.faster),
+      player_hazards: d.player?.hazards || [],
+      opp_hazards: d.opponent?.hazards || [],
+      opp_revealed_count: (d.opponent?.team_seen || []).length || 1,
+      turn: d.turn || 1,
+    })
+  }).then(r=>r.json()).then(updateWinProbUI).catch(()=>{});
+};
+
+loadSettings();
+loadSavedTeam();
+toggleTeraForFormat();
+if (window.PokemonPilotLib) {
+  window.PokemonPilotLib.populateSelect(document.getElementById("battleLibSelect"), { placeholder: "Library Team…" });
+}
+fetch("/api/item-sprites").then(r => r.json()).then(d => { itemSprites = d || {}; }).catch(() => {});
+loadPool();
+renderTimer();
+</script>
+</body>
+</html>

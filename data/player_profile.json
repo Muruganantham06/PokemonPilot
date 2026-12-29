@@ -1,0 +1,11 @@
+
+{
+    "elo": 1800,
+    "primary_playstyle": "adaptive",
+    "generation_mode": "both",
+    "personalized_learning": true,
+    "formats": [
+        "gen9ou",
+        "gen9nationaldex"
+    ]
+}

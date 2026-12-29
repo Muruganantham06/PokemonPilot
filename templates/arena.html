@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PokémonPilot — PvP Training Arena</title>
+<link rel="icon" type="image/jpeg" href="/static/sirfetchd-logo-3d.jpg">
+<link rel="stylesheet" href="/static/theme.css">
+<link rel="stylesheet" href="/static/battle-fx.css">
+<script src="/static/theme.js"></script>
+<script src="/static/library.js"></script>
+<script src="/static/battle-fx.js"></script>
+<style>
+:root{--ps-bg:#22262e;--ps-surface:#2c313c;--ps-panel:#252a33;--ps-input:#1d2128;--ps-border:#454f61;--ps-text:#e9eef5;--ps-muted:#9eacc2;--good:#42c88a;--warn:#f0b84e;--bad:#eb6c78}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ps-bg);color:var(--ps-text);font-family:Verdana,Arial,sans-serif;font-size:12.5px}
+header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 16px;background:linear-gradient(180deg,#3d4f69,#2e3b4f);border-bottom:2px solid #5f82b0}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:50px;height:50px;border-radius:10px;overflow:hidden;flex-shrink:0}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.brand h1{margin:0;font-size:16px;color:#fff}.brand small{color:#c9d7eb;font-size:11px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#e0e8f5;text-decoration:none;background:#263242;border:1px solid #4c6485;border-radius:4px;padding:5px 9px;font-size:11.5px;font-weight:bold}
+nav a.active{background:#5f82b0;border-color:#91b3e0;color:#fff}
+
+.wrap{max-width:1280px;margin:0 auto;padding:12px 16px 50px}
+.box{background:var(--ps-surface);border:1px solid var(--ps-border);border-radius:6px;padding:14px;margin-bottom:14px}
+.title{font-size:11.5px;font-weight:bold;text-transform:uppercase;letter-spacing:.5px;color:#9cc0f2;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+select,input,textarea,button{font-family:inherit;font-size:12.5px;color:var(--ps-text);background:var(--ps-input);border:1px solid #505b70;border-radius:4px;padding:7px 9px}
+button{cursor:pointer;font-weight:bold;background:#374050;border:1px solid #58657c}
+button:hover{background:#455268}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:linear-gradient(180deg,#5982bd,#41669c);border-color:#7ba4de;color:#fff}
+.danger{color:#ff9aa3;border-color:#7d4248}
+.setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.field label{font-size:11px;font-weight:bold;color:#b2c4de}
+.iq-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.iq-btn{padding:9px;text-align:left;background:#232934;border:1px solid #455268;border-radius:5px}
+.iq-btn.active{background:#31496b;border-color:#82adf0}
+.iq-btn b{display:block;color:#fff;font-size:12.5px}.iq-btn span{font-size:10.5px;color:var(--ps-muted);font-weight:normal}
+
+/* Live Arena Field */
+.arena-layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;align-items:start}
+.field-stage{background:linear-gradient(180deg,#25364a 0%,#1f2936 55%,#273329 100%);border:1px solid #546e91;border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:16px}
+.side-row{display:flex;align-items:center;gap:12px}
+.side-row.opp{justify-content:flex-end}
+.mon-card{background:#1b222ddd;border:1px solid #4d6382;border-radius:6px;padding:8px 12px;min-width:210px}
+.hp-track{height:8px;background:#141820;border:1px solid #414c61;border-radius:99px;overflow:hidden;margin-top:4px}
+.hp-fill{height:100%;background:var(--good)}.hp-fill.mid{background:var(--warn)}.hp-fill.low{background:var(--bad)}
+.stage-sprite{width:96px;height:96px;object-fit:contain;image-rendering:pixelated}
+.moves-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mv-btn{padding:11px 12px;text-align:left;background:#2b3545;border:1px solid #596f8f;border-radius:5px;display:flex;justify-content:space-between;align-items:center}
+.mv-btn:hover{background:#38475e;border-color:#88b2f0}
+.switch-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.sw-btn{padding:6px 8px;display:flex;align-items:center;gap:6px;text-align:left;background:#242c38;border:1px solid #485469;border-radius:4px;font-size:11.5px}
+.sw-btn img{width:34px;height:30px;object-fit:contain;image-rendering:pixelated}
+.sw-btn.fnt{opacity:.4}
+.log-box{background:#171b22;border:1px solid #3c4657;border-radius:5px;padding:9px;height:380px;overflow-y:auto;font-size:11.5px;line-height:1.45}
+.log-box div{padding:2px 0;border-bottom:1px solid #232a36}
+
+/* Coach Report */
+.kpi-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.kpi{background:var(--ps-panel);border:1px solid #404b5f;border-radius:5px;padding:9px;text-align:center}
+.kpi b{display:block;font-size:20px;color:#fff}.kpi span{font-size:10.5px;color:var(--ps-muted)}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th,td{padding:6px 8px;border-bottom:1px solid #364052;text-align:left}
+th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
+.verdict{padding:2px 7px;border-radius:3px;font-size:10.5px;font-weight:bold;text-transform:uppercase}
+.verdict.excellent{background:#1a3a2d;color:#8ef0be}.verdict.reasonable{background:#21354a;color:#99c8ff}
+.verdict.suboptimal{background:#3f3016;color:#ffd085}.verdict.mistake{background:#422126;color:#ffadb9}
+.err{background:#422126;border:1px solid #eb6c78;color:#ffc4ce;padding:10px;border-radius:5px;margin-bottom:12px;display:none}
+@media(max-width:960px){.arena-layout,.setup-grid{grid-template-columns:1fr}.iq-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){
+  header{padding:8px 10px;gap:6px}
+  .logo{width:40px;height:40px}
+  nav{width:100%;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+  nav::-webkit-scrollbar{display:none}
+  nav a{flex-shrink:0;padding:6px 10px}
+  .wrap{padding:8px 8px 40px}
+  .moves-grid,.switch-grid,.iq-grid{grid-template-columns:1fr}
+  .field-stage{padding:10px;gap:10px}
+  .stage-sprite{width:70px;height:70px}
+  .mon-card{min-width:0;flex:1;padding:7px 9px}
+  .log-box{height:210px}
+  .mv-btn{padding:12px 13px;font-size:13.5px}
+  table{min-width:580px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><img src="/static/sirfetchd-logo-3d.jpg" alt="PokémonPilot"></div>
+    <div><h1>PokémonPilot</h1><small>PvP Training Arena & Post-Battle AI Coach</small></div>
+  </div>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/generator">Generator</a>
+    <a href="/team">Team</a>
+    <a href="/calculator">Calc</a>
+    <a href="/evolution">Evolve</a>
+    <a href="/arena" class="active">Arena</a>
+    <a href="/history">History</a>
+    <a href="/analytics">Stats</a>
+    <a href="/battle">Live</a>
+    <a href="/live-coach">Coach</a>
+    <a href="/settings">⚙</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div id="errBox" class="err"></div>
+
+  <!-- Setup Panel -->
+  <section id="setupPanel" class="box">
+    <div class="title"><span>Configure Training Battle</span><select id="format"><option value="gen9ou">Gen 9 OU</option><option value="gen9nationaldex">National Dex OU</option></select></div>
+    <div style="font-size:11px;font-weight:bold;color:#b2c4de;margin-bottom:5px">Bot Intelligence Level</div>
+    <div class="iq-grid" id="iqGrid"></div>
+
+    <div class="setup-grid">
+      <div class="box" style="background:var(--ps-panel);margin:0">
+        <div class="title"><span>Your Team (Player 1)</span></div>
+        <div class="field"><label>Source</label><select id="pSrc" onchange="toggleSrc('p')"></select></div>
+        <div class="field"><label>Load from Saved Library</label><select id="pLibSelect" onchange="pickLibraryForArena('p', this.value)"><option value="">Library Team…</option></select></div>
+        <div class="field" id="pSampleWrap" style="display:none"><label>Sample Team</label><select id="pSample"></select></div>
+        <div class="field" id="pPasteWrap" style="display:none"><label>Paste Showdown Team</label><textarea id="pPaste" rows="5" placeholder="Paste 6 Pokémon..."></textarea></div>
+      </div>
+      <div class="box" style="background:var(--ps-panel);margin:0">
+        <div class="title"><span>Opponent Bot Team (Player 2)</span></div>
+        <div class="field"><label>Source</label><select id="bSrc" onchange="toggleSrc('b')"></select></div>
+        <div class="field"><label>Load from Saved Library</label><select id="bLibSelect" onchange="pickLibraryForArena('b', this.value)"><option value="">Library Team…</option></select></div>
+        <div class="field" id="bSampleWrap" style="display:none"><label>Sample Team</label><select id="bSample"></select></div>
+        <div class="field" id="bPasteWrap" style="display:none"><label>Paste Showdown Team</label><textarea id="bPaste" rows="5" placeholder="Paste 6 Pokémon..."></textarea></div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="primary" style="padding:11px 22px;font-size:14px" onclick="startBattle()">⚔ Start Training Battle</button>
+      <button type="button" onclick="useRandomSampleForArena()">🎲 Random Sample Team</button>
+      <span id="savedStatus" style="font-size:11.5px;color:var(--ps-muted)"></span>
+    </div>
+  </section>
+
+  <!-- Active Battle Arena -->
+  <section id="arenaPanel" style="display:none">
+    <div class="arena-layout">
+      <div>
+        <div id="fieldStage" class="bfx-stage"></div>
+        <div class="bfx-demo-bar">
+          <b style="color:#9cc0f2">Battle FX:</b>
+          <button type="button" id="fxToggleBtn" onclick="toggleBattleFX()">FX: ON</button>
+          <span style="color:var(--ps-muted)">Preview:</span>
+          <button type="button" onclick="previewWeather('RainDance')">Rain</button>
+          <button type="button" onclick="previewWeather('SunnyDay')">Sun</button>
+          <button type="button" onclick="previewWeather('Sandstorm')">Sand</button>
+          <button type="button" onclick="previewWeather('Snow')">Snow</button>
+          <button type="button" onclick="previewTerrain('Electric Terrain')">Electric</button>
+          <button type="button" onclick="previewTerrain('Grassy Terrain')">Grassy</button>
+          <button type="button" onclick="previewTerrain('Psychic Terrain')">Psychic</button>
+          <button type="button" onclick="previewTerrain('Misty Terrain')">Misty</button>
+          <button type="button" onclick="previewScreens()">Screens</button>
+          <button type="button" onclick="previewHazards()">Hazards</button>
+          <button type="button" onclick="previewTrickRoom()">Trick Room</button>
+          <button type="button" onclick="previewMove('Fire','Special','Fire Blast')">Fire Blast</button>
+          <button type="button" onclick="previewMove('Electric','Physical','Wild Charge')">Wild Charge</button>
+          <button type="button" onclick="previewClear()">Clear</button>
+        </div>
+        <div class="box" style="margin-top:12px">
+          <div class="title">
+            <span id="actionHeading">Choose Your Move</span>
+            <span style="display:flex;gap:8px;align-items:center">
+              <label id="teraWrap" style="display:none;font-size:11.5px;cursor:pointer"><input type="checkbox" id="useTera"> Terastallize</label>
+              <button class="danger" onclick="sendAct('forfeit')" style="padding:4px 9px;font-size:11px">Forfeit</button>
+            </span>
+          </div>
+          <div class="moves-grid" id="movesBox"></div>
+          <div style="font-size:11px;font-weight:bold;color:#a9bcd6;margin-top:10px">Switch Pokémon</div>
+          <div class="switch-grid" id="switchBox"></div>
+        </div>
+      </div>
+      <div class="box">
+        <div class="title"><span>Battle Log</span><span id="turnLabel">Turn 1</span></div>
+        <div class="log-box" id="logBox"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Post-Battle AI Coach Report -->
+  <section id="coachPanel" style="display:none"></section>
+</main>
+
+<script>
+let opts = {bot_levels:[],team_sources:[],samples:{}};
+let botLevel = "balanced";
+let savedTeam = [];
+let sessionId = null;
+let lastArenaState = null;
+let fxPreview = { weather: null, terrain: null, trickRoom: false, screens: false, hazards: false };
+
+function syncFXBtn() {
+  const btn = document.getElementById("fxToggleBtn");
+  if (!btn || !window.PokemonPilotFX) return;
+  const on = window.PokemonPilotFX.isEnabled();
+  btn.textContent = on ? "FX: ON" : "FX: OFF";
+  btn.style.borderColor = on ? "#42c88a" : "#7d4248";
+}
+function toggleBattleFX() {
+  if (!window.PokemonPilotFX) return;
+  window.PokemonPilotFX.setEnabled(!window.PokemonPilotFX.isEnabled());
+  syncFXBtn();
+  if (lastArenaState) renderState(lastArenaState, false);
+}
+function previewWeather(w) { fxPreview.weather = fxPreview.weather === w ? "" : w; if (lastArenaState) renderState(lastArenaState, false); }
+function previewTerrain(t) { fxPreview.terrain = fxPreview.terrain === t ? "" : t; if (lastArenaState) renderState(lastArenaState, false); }
+function previewScreens() { fxPreview.screens = !fxPreview.screens; if (lastArenaState) renderState(lastArenaState, false); }
+function previewHazards() { fxPreview.hazards = !fxPreview.hazards; if (lastArenaState) renderState(lastArenaState, false); }
+function previewTrickRoom() { fxPreview.trickRoom = !fxPreview.trickRoom; if (lastArenaState) renderState(lastArenaState, false); }
+function previewMove(type, cat, name) {
+  const stage = document.getElementById("fieldStage");
+  if (stage && window.PokemonPilotFX) window.PokemonPilotFX.playMoveEffect(stage, "p1", type, cat, name);
+}
+function previewClear() {
+  fxPreview = { weather: null, terrain: null, trickRoom: false, screens: false, hazards: false };
+  if (lastArenaState) renderState(lastArenaState, false);
+}
+
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function hpCls(pct){return pct<=25?"low":pct<=55?"mid":""}
+function sprite(slug){return slug?`https://play.pokemonshowdown.com/sprites/gen5/${encodeURIComponent(slug)}.png`:""}
+
+function toggleSrc(who) {
+  const v = document.getElementById(who + "Src").value;
+  document.getElementById(who + "SampleWrap").style.display = v === "sample" ? "flex" : "none";
+  document.getElementById(who + "PasteWrap").style.display = v === "import" ? "flex" : "none";
+}
+
+async function pickLibraryForArena(who, teamId) {
+  if (!teamId || !window.PokemonPilotLib) return;
+  try {
+    const data = await window.PokemonPilotLib.loadTeam(teamId);
+    if (who === "p") {
+      savedTeam = data.team || [];
+      document.getElementById("format").value = data.format;
+      populateSamples();
+      document.getElementById("pSrc").value = "saved";
+      toggleSrc("p");
+      document.getElementById("savedStatus").textContent = `Loaded "${data.name}" (${savedTeam.length}/6) for Player 1!`;
+    } else {
+      document.getElementById("bPaste").value = window.PokemonPilotLib.toShowdownPaste(data.team || [], data.format);
+      document.getElementById("bSrc").value = "import";
+      toggleSrc("b");
+      document.getElementById("savedStatus").textContent = `Loaded "${data.name}" (${(data.team||[]).length}/6) for Opponent Bot!`;
+    }
+  } catch (e) {
+    const err = document.getElementById("errBox");
+    err.style.display = "block";
+    err.textContent = e.message;
+  }
+}
+
+function populateSamples() {
+  const fmt = document.getElementById("format").value;
+  const list = opts.samples?.[fmt] || [];
+  const html = list.map(s => `<option value="${s.index}">${esc(s.name)}</option>`).join("");
+  document.getElementById("pSample").innerHTML = html;
+  document.getElementById("bSample").innerHTML = html;
+}
+
+async function startBattle() {
+  const err = document.getElementById("errBox"); err.style.display = "none";
+  const fmt = document.getElementById("format").value;
+  const pSrc = document.getElementById("pSrc").value;
+  const bSrc = document.getElementById("bSrc").value;
+  try {
+    const res = await fetch("/api/arena/start", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        format: fmt,
+        bot_level: botLevel,
+        player_source: pSrc,
+        player_team: pSrc === "saved" ? savedTeam : undefined,
+        player_paste: document.getElementById("pPaste").value,
+        player_sample_index: Number(document.getElementById("pSample").value) || 0,
+        bot_source: bSrc,
+        bot_paste: document.getElementById("bPaste").value,
+        bot_sample_index: Number(document.getElementById("bSample").value) || 0,
+      })
+    });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || "Could not start battle");
+    sessionId = d.session_id;
+    document.getElementById("setupPanel").style.display = "none";
+    document.getElementById("coachPanel").style.display = "none";
+    document.getElementById("arenaPanel").style.display = "block";
+    renderState(d);
+  } catch (e) {
+    err.style.display = "block"; err.textContent = e.message;
+  }
+}
+
+async function sendAct(action) {
+  if (!sessionId) return;
+  const useTera = document.getElementById("useTera")?.checked && action.startsWith("move ");
+  const finalAct = useTera ? `${action} terastallize` : action;
+  document.getElementById("useTera").checked = false;
+  try {
+    const res = await fetch("/api/arena/action", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ session_id: sessionId, action: finalAct })
+    });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || "Action failed");
+    renderState(d);
+  } catch (e) {
+    const err = document.getElementById("errBox"); err.style.display = "block"; err.textContent = e.message;
+  }
+}
+
+function renderState(d, playFX=true) {
+  lastArenaState = d;
+  document.getElementById("turnLabel").textContent = `Turn ${d.turn || 1}`;
+  const p1ActObj = (d.p1_side || []).find(p => p.active) || { pct: 100, status: "" };
+  const fx = window.PokemonPilotFX;
+
+  const weatherVal = fxPreview.weather !== null ? fxPreview.weather : (d.weather || "");
+  const terrainVal = fxPreview.terrain !== null ? fxPreview.terrain : (d.terrain || "");
+  const trickVal = Boolean(fxPreview.trickRoom || d.trick_room);
+  const p1Effects = [...(d.p1_hazards || [])];
+  const p2Effects = [...(d.p2_hazards || [])];
+  if (fxPreview.screens) { p1Effects.push("Reflect", "Light Screen", "Tailwind"); p2Effects.push("Aurora Veil"); }
+  if (fxPreview.hazards) { p1Effects.push("Stealth Rock", "Spikes"); p2Effects.push("Toxic Spikes", "Sticky Web"); }
+
+  const stage = document.getElementById("fieldStage");
+  const wKey = fx ? fx.weatherKey(weatherVal) : "";
+  const tKey = fx ? fx.terrainKey(terrainVal) : "";
+  stage.className = ["bfx-stage", wKey ? `weather-${wKey}` : "", tKey ? `terrain-${tKey}` : "", trickVal ? "trick-room" : ""].filter(Boolean).join(" ");
+
+  const chipState = { weather: weatherVal, terrain: terrainVal, trick_room: trickVal, p1_hazards: p1Effects, p2_hazards: p2Effects };
+  stage.innerHTML = `
+    <div class="bfx-ground"></div>
+    <div class="bfx-trickroom"></div>
+    <div class="bfx-weather">${fx ? fx.buildWeatherParticles(wKey) : ""}</div>
+    <div class="bfx-hud-bar">${fx ? fx.buildFieldChipsHTML(chipState) : ""}</div>
+    <div class="bfx-row opp">
+      <div class="mon-card" style="position:relative;z-index:7">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <b>${esc(d.p2_active||"—")}${fx ? fx.buildStatusHTML(d.p2_status) : ""}${d.p2_tera?`<span class="bfx-tera-badge">TERA ${esc(d.p2_tera)}</span>`:""}</b>
+          <span>${d.p2_hp}%</span>
+        </div>
+        <div class="hp-track"><div class="hp-fill ${hpCls(d.p2_hp)}" style="width:${d.p2_hp}%"></div></div>
+        <div>${fx ? fx.buildBoostsHTML(d.p2_boosts) : ""}</div>
+      </div>
+      <div class="bfx-sprite-zone">
+        <div class="bfx-pad"></div>
+        ${fx ? fx.buildHazardsHTML(p2Effects) : ""}
+        ${fx ? fx.buildScreensHTML(p2Effects) : ""}
+        <img class="bfx-sprite bfx-sprite-p2" src="${fx ? fx.animatedSpriteURL(d.p2_sprite, false) : sprite(d.p2_sprite)}" alt="${esc(d.p2_active||"")}" onerror="window.PokemonPilotFX?.handleSpriteError(this, '${esc(d.p2_sprite)}', false)">
+      </div>
+    </div>
+    <div class="bfx-row player">
+      <div class="bfx-sprite-zone">
+        <div class="bfx-pad"></div>
+        ${fx ? fx.buildHazardsHTML(p1Effects) : ""}
+        ${fx ? fx.buildScreensHTML(p1Effects) : ""}
+        <img class="bfx-sprite bfx-sprite-p1" src="${fx ? fx.animatedSpriteURL(d.p1_sprite, true) : sprite(d.p1_sprite)}" alt="${esc(d.p1_active||"")}" onerror="window.PokemonPilotFX?.handleSpriteError(this, '${esc(d.p1_sprite)}', true)">
+      </div>
+      <div class="mon-card" style="position:relative;z-index:7">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <b>${esc(d.p1_active||"—")}${fx ? fx.buildStatusHTML(p1ActObj.status) : ""}${d.p1_tera?`<span class="bfx-tera-badge">TERA ${esc(d.p1_tera)}</span>`:""}</b>
+          <span>${p1ActObj.pct}%</span>
+        </div>
+        <div class="hp-track"><div class="hp-fill ${hpCls(p1ActObj.pct)}" style="width:${p1ActObj.pct}%"></div></div>
+        <div>${fx ? fx.buildBoostsHTML(d.p1_boosts) : ""}</div>
+      </div>
+    </div>
+    <div class="bfx-fx-layer"></div>
+  `;
+
+  if (playFX && fx && Array.isArray(d.events) && d.events.length) {
+    fx.playEvents(stage, d.events);
+  }
+  syncFXBtn();
+
+  const logBox = document.getElementById("logBox");
+  logBox.innerHTML = (d.log || []).map(ln => `<div>${esc(ln)}</div>`).join("");
+  logBox.scrollTop = logBox.scrollHeight;
+
+  const req = d.request || {};
+  const forced = req.forceSwitch && req.forceSwitch[0];
+  document.getElementById("actionHeading").textContent = forced ? "Forced Switch — Pick Next Pokémon!" : "Choose Your Move";
+
+  const activeData = req.active?.[0];
+  const teraWrap = document.getElementById("teraWrap");
+  teraWrap.style.display = activeData?.canTerastallize ? "inline-flex" : "none";
+
+  const movesBox = document.getElementById("movesBox");
+  if (!forced && activeData?.moves?.length) {
+    movesBox.innerHTML = activeData.moves.map((m, i) => `
+      <button class="mv-btn" ${m.disabled ? "disabled" : ""} onclick="sendAct('move ${i+1}')">
+        <span>${esc(m.move || m.id)}</span>
+        <small style="color:#9eb5d4">${m.pp!==undefined?`${m.pp}/${m.maxpp}`:""}</small>
+      </button>
+    `).join("");
+  } else {
+    movesBox.innerHTML = `<div style="color:#ffd08a;font-size:12px">${forced ? "Pick a healthy Pokémon below to send out." : "Waiting..."}</div>`;
+  }
+
+  document.getElementById("switchBox").innerHTML = (d.p1_side || []).map(pk => `
+    <button class="sw-btn ${pk.pct<=0?"fnt":""}" ${pk.active||pk.pct<=0?"disabled":""} onclick="sendAct('switch ${pk.slot}')">
+      <img src="${sprite(pk.sprite)}" alt="" onerror="this.style.visibility='hidden'">
+      <span style="min-width:0"><b>${esc(pk.species)}</b><br><small style="color:var(--ps-muted)">${pk.pct}% ${pk.active?"(Active)":""}</small></span>
+    </button>
+  `).join("");
+
+  if (d.status === "finished" && d.coaching) {
+    renderCoach(d);
+  }
+}
+
+function renderCoach(d) {
+  const c = d.coaching;
+  const panel = document.getElementById("coachPanel");
+  panel.style.display = "block";
+  panel.innerHTML = `
+    <div class="box">
+      <div class="title">
+        <span>Post-Battle AI Coach Report — ${d.winner === "Player" ? "🏆 VICTORY" : d.winner === "tie" ? "TIE" : "DEFEAT"} (vs ${esc(d.bot_level.toUpperCase())} IQ)</span>
+        <div style="display:flex;gap:6px">
+          <a href="/history"><button>View History</button></a>
+          <button class="primary" onclick="location.reload()">New Battle</button>
+        </div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi"><b>${c.performance_score}</b><span>Performance</span></div>
+        <div class="kpi"><b style="color:var(--good)">${c.counts.excellent}</b><span>Excellent</span></div>
+        <div class="kpi"><b style="color:#8cb8ff">${c.counts.reasonable}</b><span>Reasonable</span></div>
+        <div class="kpi"><b style="color:var(--warn)">${c.counts.suboptimal}</b><span>Suboptimal</span></div>
+        <div class="kpi"><b style="color:var(--bad)">${c.counts.mistake}</b><span>Mistakes</span></div>
+      </div>
+      <div style="margin-bottom:12px">
+        <b style="color:#9cc0f2">Training Recommendations:</b>
+        <ul style="margin:5px 0 0;padding-left:18px;color:#d6e2f5">${(c.recommendations||[]).map(r=>`<li>${esc(r)}</li>`).join("")}</ul>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Turn</th><th>Matchup</th><th>Your Play</th><th>Better Option</th><th>Verdict</th><th>Impact / Conf</th><th>Reasoning</th></tr></thead>
+          <tbody>
+            ${(c.turns||[]).map(t => `
+              <tr>
+                <td><b>${t.turn}</b></td>
+                <td>${esc(t.player_active)} vs ${esc(t.opp_active)}</td>
+                <td>${esc(t.actual_action)}</td>
+                <td>${esc(t.better_alternative)}</td>
+                <td><span class="verdict ${t.verdict}">${t.verdict}</span></td>
+                <td>${t.impact} / ${t.confidence}</td>
+                <td>${esc(t.why)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+      <div style="font-size:11px;color:var(--ps-muted);margin-top:8px">${esc(c.note)}</div>
+    </div>
+  `;
+}
+
+async function useRandomSampleForArena(silentAuto=false) {
+  const fmt = document.getElementById("format").value;
+  try {
+    const res = await fetch(`/api/team/random-sample?format=${encodeURIComponent(fmt)}`);
+    const d = await res.json();
+    if (!res.ok || !(d.team || []).length) return;
+    savedTeam = d.team;
+    document.getElementById("pSrc").value = "saved";
+    toggleSrc("p");
+    document.getElementById("savedStatus").textContent = silentAuto
+      ? `No saved team found — loaded random sample "${d.name}" (6/6) automatically!`
+      : `Loaded random sample "${d.name}" (6/6)!`;
+  } catch {}
+}
+
+(async () => {
+  opts = await (await fetch("/api/arena/options")).json();
+  document.getElementById("iqGrid").innerHTML = opts.bot_levels.map(b => `
+    <button type="button" class="iq-btn ${b.id===botLevel?"active":""}" data-iq="${b.id}">
+      <b>${esc(b.label)}</b><span>${esc(b.description)}</span>
+    </button>
+  `).join("");
+  document.querySelectorAll(".iq-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      botLevel = btn.dataset.iq;
+      document.querySelectorAll(".iq-btn").forEach(x => x.classList.toggle("active", x.dataset.iq === botLevel));
+    });
+  });
+
+  const srcHtml = opts.team_sources.map(s => `<option value="${s.id}">${esc(s.label)}</option>`).join("");
+  document.getElementById("pSrc").innerHTML = srcHtml;
+  document.getElementById("bSrc").innerHTML = srcHtml;
+  document.getElementById("pSrc").value = "random";
+  document.getElementById("bSrc").value = "random";
+
+  try {
+    const raw = localStorage.getItem("pokemonpilot-team");
+    if (raw) {
+      const s = JSON.parse(raw);
+      savedTeam = s.team || [];
+      if (savedTeam.length === 6) {
+        document.getElementById("pSrc").value = "saved";
+        document.getElementById("savedStatus").textContent = `Loaded your saved 6-Pokémon team!`;
+      }
+    }
+  } catch {}
+  if (savedTeam.length !== 6) {
+    await useRandomSampleForArena(true);
+  }
+  populateSamples();
+  if (window.PokemonPilotLib) {
+    window.PokemonPilotLib.populateSelect(document.getElementById("pLibSelect"), { placeholder: "Library Team…" });
+    window.PokemonPilotLib.populateSelect(document.getElementById("bLibSelect"), { placeholder: "Library Team…" });
+  }
+  document.getElementById("format").addEventListener("change", populateSamples);
+})();
+</script>
+</body>
+</html>

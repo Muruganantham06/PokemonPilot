@@ -1,0 +1,1603 @@
+{
+    "team_name": "Samu Ghold Offense",
+    "analysis_version": 1,
+    "scores": {
+        "defensive": {
+            "score": 81,
+            "total_2x_weaknesses": 26,
+            "total_4x_weaknesses": 2,
+            "threats": {
+                "Normal": {
+                    "weak_2x": [],
+                    "weak_4x": [],
+                    "resists": [
+                        "Glimmora"
+                    ],
+                    "immune": [
+                        "Dragapult",
+                        "Gholdengo"
+                    ],
+                    "defensive_support": 3
+                },
+                "Fire": {
+                    "weak_2x": [
+                        "Gholdengo"
+                    ],
+                    "weak_4x": [],
+                    "resists": [
+                        "Dragapult",
+                        "Dragonite",
+                        "Glimmora",
+                        "Samurott-Hisui"
+                    ],
+                    "immune": [],
+                    "defensive_support": 4
+                },
+                "Water": {
+                    "weak_2x": [
+                        "Glimmora",
+                        "Great Tusk"
+                    ],
+                    "weak_4x": [],
+                    "resists": [
+                        "Dragapult",
+                        "Dragonite",
+                        "Samurott-Hisui"
+                    ],
+                    "immune": [],
+                    "defensive_support": 3
+                },
+                "Electric": {
+                    "weak_2x": [
+                        "Samurott-Hisui"
+                    ],
+                    "weak_4x": [],
+                    "resists": [
+                        "Dragapult"
+                    ],
+                    "immune": [
+                        "Great Tusk"
+                    ],
+                    "defensive_support": 2
+                },
+                "Grass": {
+                    "weak_2x": [
+                        "Great Tusk",
+                        "Samurott-Hisui"
+                    ],
+                    "weak_4x": [],
+                    "resists": [
+                        "Dragapult",
+                        "Dragonite",
+                        "Gholdengo"
+                    ],
+                    "immune": [],
+                    "defensive_support": 3
+                },
+                "Ice": {
+                    "weak_2x": [
+                        "Dragapult",
+                        "Great Tusk"
+                    ],
+                    "weak_4x": [
+                        "Dragonite"
+                    ],
+                    "resists": [
+                        "Gholdengo",
+                        "Samurott-Hisui"
+                    ],
+                    "immune": [],
+                    "defensive_support": 2
+                },
+                "Fighting": {
+                    "weak_2x": [
+                        "Samurott-Hisui"
+                    ],
+                    "weak_4x": [],
+                    "resists": [
+                        "Dragonite"
+                    ],
+                    "immune": [
+                        "Dragapult",
+                        "Gholdengo"
+                    ],
+                    "defensive_support": 3
+                },
+                "Poison": {
+                    "weak_2x": [],
+                    "weak_4x": [],
+                    "resists": [
+                        "Dragapult",
+                        "Glimmora",
+                        "Great Tusk"
+                    ],
+                    "immune": [
+                        "Gholdengo"
+                    ],
+                    "defensive_support": 4
+                },
+                "Ground": {
+                    "weak_2x": [
+                        "Gholdengo"
+                    ],
+                    "weak_4x": [
+                        "Glimmora"
+                    ],
+                    "resists": [],
+                    "immune": [
+                        "Dragonite"
+                    ],
+                    "defensive_support": 1
+                },
+                "Flying": {
+                    "weak_2x": [
+                        "Great Tusk"
+                    ],
+                    "weak_4x": [],
+                    "resists": [
+                        "Gholdengo",
+                        "Glimmora"
+                    ],
+                    "immune": [],
+                    "defensive_support": 2
+                },
+                "Psychic": {
+                    "weak_2x": [
+                        "Glimmora",
+                        "Great Tusk"
+                    ],
+                    "weak_4x": [],
+                    "resists": [
+                        "Gholdengo"
+                    ],
+                    "immune": [
+                        "Samurott-Hisui"
+                    ],
+                    "defensive_support": 2
+                },
+                "Bug": {
+                    "weak_2x": [
+                        "Samurott-Hisui"
+                    ],
+                    "weak_4x": [],
+                    "resists": [
+                        "Dragapult",
+                        "Dragonite",
+                        "Gholdengo",
+                        "Glimmora",
+                        "Great Tusk"
+                    ],
+                    "immune": [],
+                    "defensive_support": 5
+                },
+                "Rock": {
+                    "weak_2x": [
+                        "Dragonite"
+                    ],
+                    "weak_4x": [],
+                    "resists": [
+                        "Gholdengo",
+                        "Great Tusk"
+                    ],
+                    "immune": [],
+                    "defensive_support": 2
+                },
+                "Ghost": {
+                    "weak_2x": [
+                        "Dragapult",
+                        "Gholdengo"
+                    ],
+                    "weak_4x": [],
+                    "resists": [
+                        "Samurott-Hisui"
+                    ],
+                    "immune": [],
+                    "defensive_support": 1
+                },
+                "Dragon": {
+                    "weak_2x": [
+                        "Dragapult",
+                        "Dragonite"
+                    ],
+                    "weak_4x": [],
+                    "resists": [
+                        "Gholdengo"
+                    ],
+                    "immune": [],
+                    "defensive_support": 1
+                },
+                "Dark": {
+                    "weak_2x": [
+                        "Dragapult",
+                        "Gholdengo"
+                    ],
+                    "weak_4x": [],
+                    "resists": [
+                        "Great Tusk",
+                        "Samurott-Hisui"
+                    ],
+                    "immune": [],
+                    "defensive_support": 2
+                },
+                "Steel": {
+                    "weak_2x": [
+                        "Glimmora"
+                    ],
+                    "weak_4x": [],
+                    "resists": [
+                        "Gholdengo",
+                        "Samurott-Hisui"
+                    ],
+                    "immune": [],
+                    "defensive_support": 2
+                },
+                "Fairy": {
+                    "weak_2x": [
+                        "Dragapult",
+                        "Dragonite",
+                        "Great Tusk",
+                        "Samurott-Hisui"
+                    ],
+                    "weak_4x": [],
+                    "resists": [
+                        "Gholdengo",
+                        "Glimmora"
+                    ],
+                    "immune": [],
+                    "defensive_support": 2
+                }
+            }
+        },
+        "offensive": {
+            "score": 76,
+            "coverage_score": 54.44,
+            "stab_score": 10.0,
+            "balance_score": 11.67,
+            "coverage_count": 14,
+            "physical_moves": 11,
+            "special_moves": 7,
+            "stab_moves": 12,
+            "damaging_moves": 18
+        },
+        "combined": {
+            "score": 78,
+            "defensive_score": 81,
+            "offensive_score": 76,
+            "defensive_weight": 50,
+            "offensive_weight": 50
+        }
+    },
+    "defensive_analysis": {
+        "team_size": 6,
+        "pokemon": [
+            {
+                "name": "Dragapult",
+                "types": [
+                    "Dragon",
+                    "Ghost"
+                ],
+                "weak_to": [
+                    "Ice",
+                    "Ghost",
+                    "Dragon",
+                    "Dark",
+                    "Fairy"
+                ],
+                "resists": [
+                    "Fire",
+                    "Water",
+                    "Electric",
+                    "Grass",
+                    "Poison",
+                    "Bug"
+                ],
+                "immune_to": [
+                    "Normal",
+                    "Fighting"
+                ],
+                "four_times_weak": []
+            },
+            {
+                "name": "Dragonite",
+                "types": [
+                    "Dragon",
+                    "Flying"
+                ],
+                "weak_to": [
+                    "Rock",
+                    "Dragon",
+                    "Fairy"
+                ],
+                "resists": [
+                    "Fire",
+                    "Water",
+                    "Grass",
+                    "Fighting",
+                    "Bug"
+                ],
+                "immune_to": [
+                    "Ground"
+                ],
+                "four_times_weak": [
+                    "Ice"
+                ]
+            },
+            {
+                "name": "Gholdengo",
+                "types": [
+                    "Steel",
+                    "Ghost"
+                ],
+                "weak_to": [
+                    "Fire",
+                    "Ground",
+                    "Ghost",
+                    "Dark"
+                ],
+                "resists": [
+                    "Grass",
+                    "Ice",
+                    "Flying",
+                    "Psychic",
+                    "Bug",
+                    "Rock",
+                    "Dragon",
+                    "Steel",
+                    "Fairy"
+                ],
+                "immune_to": [
+                    "Normal",
+                    "Fighting",
+                    "Poison"
+                ],
+                "four_times_weak": []
+            },
+            {
+                "name": "Glimmora",
+                "types": [
+                    "Rock",
+                    "Poison"
+                ],
+                "weak_to": [
+                    "Water",
+                    "Psychic",
+                    "Steel"
+                ],
+                "resists": [
+                    "Normal",
+                    "Fire",
+                    "Poison",
+                    "Flying",
+                    "Bug",
+                    "Fairy"
+                ],
+                "immune_to": [],
+                "four_times_weak": [
+                    "Ground"
+                ]
+            },
+            {
+                "name": "Great Tusk",
+                "types": [
+                    "Ground",
+                    "Fighting"
+                ],
+                "weak_to": [
+                    "Water",
+                    "Grass",
+                    "Ice",
+                    "Flying",
+                    "Psychic",
+                    "Fairy"
+                ],
+                "resists": [
+                    "Poison",
+                    "Bug",
+                    "Rock",
+                    "Dark"
+                ],
+                "immune_to": [
+                    "Electric"
+                ],
+                "four_times_weak": []
+            },
+            {
+                "name": "Samurott-Hisui",
+                "types": [
+                    "Water",
+                    "Dark"
+                ],
+                "weak_to": [
+                    "Electric",
+                    "Grass",
+                    "Fighting",
+                    "Bug",
+                    "Fairy"
+                ],
+                "resists": [
+                    "Fire",
+                    "Water",
+                    "Ice",
+                    "Ghost",
+                    "Dark",
+                    "Steel"
+                ],
+                "immune_to": [
+                    "Psychic"
+                ],
+                "four_times_weak": []
+            }
+        ],
+        "weaknesses": {
+            "Ice": [
+                "Dragapult",
+                "Dragonite",
+                "Great Tusk"
+            ],
+            "Ghost": [
+                "Dragapult",
+                "Gholdengo"
+            ],
+            "Dragon": [
+                "Dragapult",
+                "Dragonite"
+            ],
+            "Dark": [
+                "Dragapult",
+                "Gholdengo"
+            ],
+            "Fairy": [
+                "Dragapult",
+                "Dragonite",
+                "Great Tusk",
+                "Samurott-Hisui"
+            ],
+            "Rock": [
+                "Dragonite"
+            ],
+            "Fire": [
+                "Gholdengo"
+            ],
+            "Ground": [
+                "Gholdengo",
+                "Glimmora"
+            ],
+            "Water": [
+                "Glimmora",
+                "Great Tusk"
+            ],
+            "Psychic": [
+                "Glimmora",
+                "Great Tusk"
+            ],
+            "Steel": [
+                "Glimmora"
+            ],
+            "Grass": [
+                "Great Tusk",
+                "Samurott-Hisui"
+            ],
+            "Flying": [
+                "Great Tusk"
+            ],
+            "Electric": [
+                "Samurott-Hisui"
+            ],
+            "Fighting": [
+                "Samurott-Hisui"
+            ],
+            "Bug": [
+                "Samurott-Hisui"
+            ]
+        },
+        "resistances": {
+            "Fire": [
+                "Dragapult",
+                "Dragonite",
+                "Glimmora",
+                "Samurott-Hisui"
+            ],
+            "Water": [
+                "Dragapult",
+                "Dragonite",
+                "Samurott-Hisui"
+            ],
+            "Electric": [
+                "Dragapult"
+            ],
+            "Grass": [
+                "Dragapult",
+                "Dragonite",
+                "Gholdengo"
+            ],
+            "Poison": [
+                "Dragapult",
+                "Glimmora",
+                "Great Tusk"
+            ],
+            "Bug": [
+                "Dragapult",
+                "Dragonite",
+                "Gholdengo",
+                "Glimmora",
+                "Great Tusk"
+            ],
+            "Fighting": [
+                "Dragonite"
+            ],
+            "Ice": [
+                "Gholdengo",
+                "Samurott-Hisui"
+            ],
+            "Flying": [
+                "Gholdengo",
+                "Glimmora"
+            ],
+            "Psychic": [
+                "Gholdengo"
+            ],
+            "Rock": [
+                "Gholdengo",
+                "Great Tusk"
+            ],
+            "Dragon": [
+                "Gholdengo"
+            ],
+            "Steel": [
+                "Gholdengo",
+                "Samurott-Hisui"
+            ],
+            "Fairy": [
+                "Gholdengo",
+                "Glimmora"
+            ],
+            "Normal": [
+                "Glimmora"
+            ],
+            "Dark": [
+                "Great Tusk",
+                "Samurott-Hisui"
+            ],
+            "Ghost": [
+                "Samurott-Hisui"
+            ]
+        },
+        "immunities": {
+            "Normal": [
+                "Dragapult",
+                "Gholdengo"
+            ],
+            "Fighting": [
+                "Dragapult",
+                "Gholdengo"
+            ],
+            "Ground": [
+                "Dragonite"
+            ],
+            "Poison": [
+                "Gholdengo"
+            ],
+            "Electric": [
+                "Great Tusk"
+            ],
+            "Psychic": [
+                "Samurott-Hisui"
+            ]
+        },
+        "unknown_species": []
+    },
+    "offensive_analysis": {
+        "team_size": 6,
+        "pokemon": [
+            {
+                "name": "Dragapult",
+                "types": [
+                    "Dragon",
+                    "Ghost"
+                ],
+                "moves": [
+                    {
+                        "name": "Draco Meteor",
+                        "type": "Dragon",
+                        "category": "Special",
+                        "base_power": 130,
+                        "stab": true
+                    },
+                    {
+                        "name": "Dragon Darts",
+                        "type": "Dragon",
+                        "category": "Physical",
+                        "base_power": 50,
+                        "stab": true
+                    },
+                    {
+                        "name": "Fire Blast",
+                        "type": "Fire",
+                        "category": "Special",
+                        "base_power": 110,
+                        "stab": false
+                    },
+                    {
+                        "name": "Shadow Ball",
+                        "type": "Ghost",
+                        "category": "Special",
+                        "base_power": 80,
+                        "stab": true
+                    }
+                ],
+                "physical": 1,
+                "special": 3,
+                "stab": 3
+            },
+            {
+                "name": "Dragonite",
+                "types": [
+                    "Dragon",
+                    "Flying"
+                ],
+                "moves": [
+                    {
+                        "name": "Earthquake",
+                        "type": "Ground",
+                        "category": "Physical",
+                        "base_power": 100,
+                        "stab": false
+                    },
+                    {
+                        "name": "Ice Spinner",
+                        "type": "Ice",
+                        "category": "Physical",
+                        "base_power": 80,
+                        "stab": false
+                    }
+                ],
+                "physical": 2,
+                "special": 0,
+                "stab": 0
+            },
+            {
+                "name": "Gholdengo",
+                "types": [
+                    "Steel",
+                    "Ghost"
+                ],
+                "moves": [
+                    {
+                        "name": "Hex",
+                        "type": "Ghost",
+                        "category": "Special",
+                        "base_power": 65,
+                        "stab": true
+                    },
+                    {
+                        "name": "Make It Rain",
+                        "type": "Steel",
+                        "category": "Special",
+                        "base_power": 120,
+                        "stab": true
+                    }
+                ],
+                "physical": 0,
+                "special": 2,
+                "stab": 2
+            },
+            {
+                "name": "Glimmora",
+                "types": [
+                    "Rock",
+                    "Poison"
+                ],
+                "moves": [
+                    {
+                        "name": "Earth Power",
+                        "type": "Ground",
+                        "category": "Special",
+                        "base_power": 90,
+                        "stab": false
+                    },
+                    {
+                        "name": "Mortal Spin",
+                        "type": "Poison",
+                        "category": "Physical",
+                        "base_power": 30,
+                        "stab": true
+                    },
+                    {
+                        "name": "Power Gem",
+                        "type": "Rock",
+                        "category": "Special",
+                        "base_power": 80,
+                        "stab": true
+                    }
+                ],
+                "physical": 1,
+                "special": 2,
+                "stab": 2
+            },
+            {
+                "name": "Great Tusk",
+                "types": [
+                    "Ground",
+                    "Fighting"
+                ],
+                "moves": [
+                    {
+                        "name": "Headlong Rush",
+                        "type": "Ground",
+                        "category": "Physical",
+                        "base_power": 120,
+                        "stab": true
+                    },
+                    {
+                        "name": "Rapid Spin",
+                        "type": "Normal",
+                        "category": "Physical",
+                        "base_power": 50,
+                        "stab": false
+                    },
+                    {
+                        "name": "Stone Edge",
+                        "type": "Rock",
+                        "category": "Physical",
+                        "base_power": 100,
+                        "stab": false
+                    }
+                ],
+                "physical": 3,
+                "special": 0,
+                "stab": 1
+            },
+            {
+                "name": "Samurott-Hisui",
+                "types": [
+                    "Water",
+                    "Dark"
+                ],
+                "moves": [
+                    {
+                        "name": "Ceaseless Edge",
+                        "type": "Dark",
+                        "category": "Physical",
+                        "base_power": 65,
+                        "stab": true
+                    },
+                    {
+                        "name": "Flip Turn",
+                        "type": "Water",
+                        "category": "Physical",
+                        "base_power": 60,
+                        "stab": true
+                    },
+                    {
+                        "name": "Razor Shell",
+                        "type": "Water",
+                        "category": "Physical",
+                        "base_power": 75,
+                        "stab": true
+                    },
+                    {
+                        "name": "Sucker Punch",
+                        "type": "Dark",
+                        "category": "Physical",
+                        "base_power": 70,
+                        "stab": true
+                    }
+                ],
+                "physical": 4,
+                "special": 0,
+                "stab": 4
+            }
+        ],
+        "all_moves": [
+            {
+                "pokemon": "Dragapult",
+                "name": "Draco Meteor",
+                "type": "Dragon",
+                "category": "Special",
+                "base_power": 130,
+                "stab": true
+            },
+            {
+                "pokemon": "Dragapult",
+                "name": "Dragon Darts",
+                "type": "Dragon",
+                "category": "Physical",
+                "base_power": 50,
+                "stab": true
+            },
+            {
+                "pokemon": "Dragapult",
+                "name": "Fire Blast",
+                "type": "Fire",
+                "category": "Special",
+                "base_power": 110,
+                "stab": false
+            },
+            {
+                "pokemon": "Dragapult",
+                "name": "Shadow Ball",
+                "type": "Ghost",
+                "category": "Special",
+                "base_power": 80,
+                "stab": true
+            },
+            {
+                "pokemon": "Dragonite",
+                "name": "Earthquake",
+                "type": "Ground",
+                "category": "Physical",
+                "base_power": 100,
+                "stab": false
+            },
+            {
+                "pokemon": "Dragonite",
+                "name": "Ice Spinner",
+                "type": "Ice",
+                "category": "Physical",
+                "base_power": 80,
+                "stab": false
+            },
+            {
+                "pokemon": "Gholdengo",
+                "name": "Hex",
+                "type": "Ghost",
+                "category": "Special",
+                "base_power": 65,
+                "stab": true
+            },
+            {
+                "pokemon": "Gholdengo",
+                "name": "Make It Rain",
+                "type": "Steel",
+                "category": "Special",
+                "base_power": 120,
+                "stab": true
+            },
+            {
+                "pokemon": "Glimmora",
+                "name": "Earth Power",
+                "type": "Ground",
+                "category": "Special",
+                "base_power": 90,
+                "stab": false
+            },
+            {
+                "pokemon": "Glimmora",
+                "name": "Mortal Spin",
+                "type": "Poison",
+                "category": "Physical",
+                "base_power": 30,
+                "stab": true
+            },
+            {
+                "pokemon": "Glimmora",
+                "name": "Power Gem",
+                "type": "Rock",
+                "category": "Special",
+                "base_power": 80,
+                "stab": true
+            },
+            {
+                "pokemon": "Great Tusk",
+                "name": "Headlong Rush",
+                "type": "Ground",
+                "category": "Physical",
+                "base_power": 120,
+                "stab": true
+            },
+            {
+                "pokemon": "Great Tusk",
+                "name": "Rapid Spin",
+                "type": "Normal",
+                "category": "Physical",
+                "base_power": 50,
+                "stab": false
+            },
+            {
+                "pokemon": "Great Tusk",
+                "name": "Stone Edge",
+                "type": "Rock",
+                "category": "Physical",
+                "base_power": 100,
+                "stab": false
+            },
+            {
+                "pokemon": "Samurott-Hisui",
+                "name": "Ceaseless Edge",
+                "type": "Dark",
+                "category": "Physical",
+                "base_power": 65,
+                "stab": true
+            },
+            {
+                "pokemon": "Samurott-Hisui",
+                "name": "Flip Turn",
+                "type": "Water",
+                "category": "Physical",
+                "base_power": 60,
+                "stab": true
+            },
+            {
+                "pokemon": "Samurott-Hisui",
+                "name": "Razor Shell",
+                "type": "Water",
+                "category": "Physical",
+                "base_power": 75,
+                "stab": true
+            },
+            {
+                "pokemon": "Samurott-Hisui",
+                "name": "Sucker Punch",
+                "type": "Dark",
+                "category": "Physical",
+                "base_power": 70,
+                "stab": true
+            }
+        ],
+        "coverage": {
+            "Normal": {
+                "super_effective": [],
+                "resisted": [],
+                "immune": [
+                    {
+                        "pokemon": "Dragapult",
+                        "move": "Shadow Ball"
+                    },
+                    {
+                        "pokemon": "Gholdengo",
+                        "move": "Hex"
+                    }
+                ],
+                "covered": false
+            },
+            "Fire": {
+                "super_effective": [
+                    {
+                        "pokemon": "Dragonite",
+                        "move": "Earthquake",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Glimmora",
+                        "move": "Earth Power",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Glimmora",
+                        "move": "Power Gem",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Great Tusk",
+                        "move": "Headlong Rush",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Great Tusk",
+                        "move": "Stone Edge",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Samurott-Hisui",
+                        "move": "Flip Turn",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Samurott-Hisui",
+                        "move": "Razor Shell",
+                        "multiplier": 2.0
+                    }
+                ],
+                "resisted": [
+                    {
+                        "pokemon": "Dragapult",
+                        "move": "Fire Blast"
+                    },
+                    {
+                        "pokemon": "Dragonite",
+                        "move": "Ice Spinner"
+                    },
+                    {
+                        "pokemon": "Gholdengo",
+                        "move": "Make It Rain"
+                    }
+                ],
+                "immune": [],
+                "covered": true
+            },
+            "Water": {
+                "super_effective": [],
+                "resisted": [
+                    {
+                        "pokemon": "Dragapult",
+                        "move": "Fire Blast"
+                    },
+                    {
+                        "pokemon": "Dragonite",
+                        "move": "Ice Spinner"
+                    },
+                    {
+                        "pokemon": "Gholdengo",
+                        "move": "Make It Rain"
+                    },
+                    {
+                        "pokemon": "Samurott-Hisui",
+                        "move": "Flip Turn"
+                    },
+                    {
+                        "pokemon": "Samurott-Hisui",
+                        "move": "Razor Shell"
+                    }
+                ],
+                "immune": [],
+                "covered": false
+            },
+            "Electric": {
+                "super_effective": [
+                    {
+                        "pokemon": "Dragonite",
+                        "move": "Earthquake",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Glimmora",
+                        "move": "Earth Power",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Great Tusk",
+                        "move": "Headlong Rush",
+                        "multiplier": 2.0
+                    }
+                ],
+                "resisted": [
+                    {
+                        "pokemon": "Gholdengo",
+                        "move": "Make It Rain"
+                    }
+                ],
+                "immune": [],
+                "covered": true
+            },
+            "Grass": {
+                "super_effective": [
+                    {
+                        "pokemon": "Dragapult",
+                        "move": "Fire Blast",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Dragonite",
+                        "move": "Ice Spinner",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Glimmora",
+                        "move": "Mortal Spin",
+                        "multiplier": 2.0
+                    }
+                ],
+                "resisted": [
+                    {
+                        "pokemon": "Dragonite",
+                        "move": "Earthquake"
+                    },
+                    {
+                        "pokemon": "Glimmora",
+                        "move": "Earth Power"
+                    },
+                    {
+                        "pokemon": "Great Tusk",
+                        "move": "Headlong Rush"
+                    },
+                    {
+                        "pokemon": "Samurott-Hisui",
+                        "move": "Flip Turn"
+                    },
+                    {
+                        "pokemon": "Samurott-Hisui",
+                        "move": "Razor Shell"
+                    }
+                ],
+                "immune": [],
+                "covered": true
+            },
+            "Ice": {
+                "super_effective": [
+                    {
+                        "pokemon": "Dragapult",
+                        "move": "Fire Blast",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Gholdengo",
+                        "move": "Make It Rain",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Glimmora",
+                        "move": "Power Gem",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Great Tusk",
+                        "move": "Stone Edge",
+                        "multiplier": 2.0
+                    }
+                ],
+                "resisted": [
+                    {
+                        "pokemon": "Dragonite",
+                        "move": "Ice Spinner"
+                    }
+                ],
+                "immune": [],
+                "covered": true
+            },
+            "Fighting": {
+                "super_effective": [],
+                "resisted": [
+                    {
+                        "pokemon": "Glimmora",
+                        "move": "Power Gem"
+                    },
+                    {
+                        "pokemon": "Great Tusk",
+                        "move": "Stone Edge"
+                    },
+                    {
+                        "pokemon": "Samurott-Hisui",
+                        "move": "Ceaseless Edge"
+                    },
+                    {
+                        "pokemon": "Samurott-Hisui",
+                        "move": "Sucker Punch"
+                    }
+                ],
+                "immune": [],
+                "covered": false
+            },
+            "Poison": {
+                "super_effective": [
+                    {
+                        "pokemon": "Dragonite",
+                        "move": "Earthquake",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Glimmora",
+                        "move": "Earth Power",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Great Tusk",
+                        "move": "Headlong Rush",
+                        "multiplier": 2.0
+                    }
+                ],
+                "resisted": [
+                    {
+                        "pokemon": "Glimmora",
+                        "move": "Mortal Spin"
+                    }
+                ],
+                "immune": [],
+                "covered": true
+            },
+            "Ground": {
+                "super_effective": [
+                    {
+                        "pokemon": "Dragonite",
+                        "move": "Ice Spinner",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Samurott-Hisui",
+                        "move": "Flip Turn",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Samurott-Hisui",
+                        "move": "Razor Shell",
+                        "multiplier": 2.0
+                    }
+                ],
+                "resisted": [
+                    {
+                        "pokemon": "Glimmora",
+                        "move": "Mortal Spin"
+                    },
+                    {
+                        "pokemon": "Glimmora",
+                        "move": "Power Gem"
+                    },
+                    {
+                        "pokemon": "Great Tusk",
+                        "move": "Stone Edge"
+                    }
+                ],
+                "immune": [],
+                "covered": true
+            },
+            "Flying": {
+                "super_effective": [
+                    {
+                        "pokemon": "Dragonite",
+                        "move": "Ice Spinner",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Glimmora",
+                        "move": "Power Gem",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Great Tusk",
+                        "move": "Stone Edge",
+                        "multiplier": 2.0
+                    }
+                ],
+                "resisted": [],
+                "immune": [
+                    {
+                        "pokemon": "Dragonite",
+                        "move": "Earthquake"
+                    },
+                    {
+                        "pokemon": "Glimmora",
+                        "move": "Earth Power"
+                    },
+                    {
+                        "pokemon": "Great Tusk",
+                        "move": "Headlong Rush"
+                    }
+                ],
+                "covered": true
+            },
+            "Psychic": {
+                "super_effective": [
+                    {
+                        "pokemon": "Dragapult",
+                        "move": "Shadow Ball",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Gholdengo",
+                        "move": "Hex",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Samurott-Hisui",
+                        "move": "Ceaseless Edge",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Samurott-Hisui",
+                        "move": "Sucker Punch",
+                        "multiplier": 2.0
+                    }
+                ],
+                "resisted": [],
+                "immune": [],
+                "covered": true
+            },
+            "Bug": {
+                "super_effective": [
+                    {
+                        "pokemon": "Dragapult",
+                        "move": "Fire Blast",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Glimmora",
+                        "move": "Power Gem",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Great Tusk",
+                        "move": "Stone Edge",
+                        "multiplier": 2.0
+                    }
+                ],
+                "resisted": [
+                    {
+                        "pokemon": "Dragonite",
+                        "move": "Earthquake"
+                    },
+                    {
+                        "pokemon": "Glimmora",
+                        "move": "Earth Power"
+                    },
+                    {
+                        "pokemon": "Great Tusk",
+                        "move": "Headlong Rush"
+                    }
+                ],
+                "immune": [],
+                "covered": true
+            },
+            "Rock": {
+                "super_effective": [
+                    {
+                        "pokemon": "Dragonite",
+                        "move": "Earthquake",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Gholdengo",
+                        "move": "Make It Rain",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Glimmora",
+                        "move": "Earth Power",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Great Tusk",
+                        "move": "Headlong Rush",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Samurott-Hisui",
+                        "move": "Flip Turn",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Samurott-Hisui",
+                        "move": "Razor Shell",
+                        "multiplier": 2.0
+                    }
+                ],
+                "resisted": [
+                    {
+                        "pokemon": "Dragapult",
+                        "move": "Fire Blast"
+                    },
+                    {
+                        "pokemon": "Glimmora",
+                        "move": "Mortal Spin"
+                    },
+                    {
+                        "pokemon": "Great Tusk",
+                        "move": "Rapid Spin"
+                    }
+                ],
+                "immune": [],
+                "covered": true
+            },
+            "Ghost": {
+                "super_effective": [
+                    {
+                        "pokemon": "Dragapult",
+                        "move": "Shadow Ball",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Gholdengo",
+                        "move": "Hex",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Samurott-Hisui",
+                        "move": "Ceaseless Edge",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Samurott-Hisui",
+                        "move": "Sucker Punch",
+                        "multiplier": 2.0
+                    }
+                ],
+                "resisted": [
+                    {
+                        "pokemon": "Glimmora",
+                        "move": "Mortal Spin"
+                    }
+                ],
+                "immune": [
+                    {
+                        "pokemon": "Great Tusk",
+                        "move": "Rapid Spin"
+                    }
+                ],
+                "covered": true
+            },
+            "Dragon": {
+                "super_effective": [
+                    {
+                        "pokemon": "Dragapult",
+                        "move": "Draco Meteor",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Dragapult",
+                        "move": "Dragon Darts",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Dragonite",
+                        "move": "Ice Spinner",
+                        "multiplier": 2.0
+                    }
+                ],
+                "resisted": [
+                    {
+                        "pokemon": "Dragapult",
+                        "move": "Fire Blast"
+                    },
+                    {
+                        "pokemon": "Samurott-Hisui",
+                        "move": "Flip Turn"
+                    },
+                    {
+                        "pokemon": "Samurott-Hisui",
+                        "move": "Razor Shell"
+                    }
+                ],
+                "immune": [],
+                "covered": true
+            },
+            "Dark": {
+                "super_effective": [],
+                "resisted": [
+                    {
+                        "pokemon": "Dragapult",
+                        "move": "Shadow Ball"
+                    },
+                    {
+                        "pokemon": "Gholdengo",
+                        "move": "Hex"
+                    },
+                    {
+                        "pokemon": "Samurott-Hisui",
+                        "move": "Ceaseless Edge"
+                    },
+                    {
+                        "pokemon": "Samurott-Hisui",
+                        "move": "Sucker Punch"
+                    }
+                ],
+                "immune": [],
+                "covered": false
+            },
+            "Steel": {
+                "super_effective": [
+                    {
+                        "pokemon": "Dragapult",
+                        "move": "Fire Blast",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Dragonite",
+                        "move": "Earthquake",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Glimmora",
+                        "move": "Earth Power",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Great Tusk",
+                        "move": "Headlong Rush",
+                        "multiplier": 2.0
+                    }
+                ],
+                "resisted": [
+                    {
+                        "pokemon": "Dragapult",
+                        "move": "Draco Meteor"
+                    },
+                    {
+                        "pokemon": "Dragapult",
+                        "move": "Dragon Darts"
+                    },
+                    {
+                        "pokemon": "Dragonite",
+                        "move": "Ice Spinner"
+                    },
+                    {
+                        "pokemon": "Gholdengo",
+                        "move": "Make It Rain"
+                    },
+                    {
+                        "pokemon": "Glimmora",
+                        "move": "Power Gem"
+                    },
+                    {
+                        "pokemon": "Great Tusk",
+                        "move": "Rapid Spin"
+                    },
+                    {
+                        "pokemon": "Great Tusk",
+                        "move": "Stone Edge"
+                    }
+                ],
+                "immune": [
+                    {
+                        "pokemon": "Glimmora",
+                        "move": "Mortal Spin"
+                    }
+                ],
+                "covered": true
+            },
+            "Fairy": {
+                "super_effective": [
+                    {
+                        "pokemon": "Gholdengo",
+                        "move": "Make It Rain",
+                        "multiplier": 2.0
+                    },
+                    {
+                        "pokemon": "Glimmora",
+                        "move": "Mortal Spin",
+                        "multiplier": 2.0
+                    }
+                ],
+                "resisted": [
+                    {
+                        "pokemon": "Samurott-Hisui",
+                        "move": "Ceaseless Edge"
+                    },
+                    {
+                        "pokemon": "Samurott-Hisui",
+                        "move": "Sucker Punch"
+                    }
+                ],
+                "immune": [
+                    {
+                        "pokemon": "Dragapult",
+                        "move": "Draco Meteor"
+                    },
+                    {
+                        "pokemon": "Dragapult",
+                        "move": "Dragon Darts"
+                    }
+                ],
+                "covered": true
+            }
+        },
+        "covered_types": [
+            "Fire",
+            "Electric",
+            "Grass",
+            "Ice",
+            "Poison",
+            "Ground",
+            "Flying",
+            "Psychic",
+            "Bug",
+            "Rock",
+            "Ghost",
+            "Dragon",
+            "Steel",
+            "Fairy"
+        ],
+        "uncovered_types": [
+            "Normal",
+            "Water",
+            "Fighting",
+            "Dark"
+        ],
+        "unknown_species": [],
+        "unknown_moves": [],
+        "physical_moves": 11,
+        "special_moves": 7,
+        "stab_moves": 12,
+        "damaging_moves": 18,
+        "attacking_types": [
+            "Dark",
+            "Dragon",
+            "Fire",
+            "Ghost",
+            "Ground",
+            "Ice",
+            "Normal",
+            "Poison",
+            "Rock",
+            "Steel",
+            "Water"
+        ]
+    }
+}

@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: pokemonpilot
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: POKEMONPILOT_DEBUG
+        value: "0"

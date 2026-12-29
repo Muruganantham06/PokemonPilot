@@ -1,0 +1,2537 @@
+[
+  {
+    "name": "Lando Moth Offense",
+    "author": "Stareal",
+    "data": [
+      {
+        "species": "Darkrai",
+        "item": "Leftovers",
+        "ability": "Bad Dreams",
+        "teraType": "Poison",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Dark Pulse",
+          "Focus Blast",
+          "Nasty Plot",
+          "Psyshock"
+        ]
+      },
+      {
+        "species": "Iron Moth",
+        "item": "Booster Energy",
+        "ability": "Quark Drive",
+        "teraType": "Grass",
+        "evs": {
+          "def": 136,
+          "spa": 120,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Energy Ball",
+          "Fiery Dance",
+          "Sludge Wave",
+          "Substitute"
+        ]
+      },
+      {
+        "species": "Iron Valiant",
+        "item": "Booster Energy",
+        "ability": "Quark Drive",
+        "teraType": "Ghost",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Calm Mind",
+          "Moonblast",
+          "Shadow Ball",
+          "Thunderbolt"
+        ]
+      },
+      {
+        "species": "Kingambit",
+        "gender": "M",
+        "item": "Lum Berry",
+        "ability": "Supreme Overlord",
+        "teraType": "Fighting",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "nature": "Jolly",
+        "moves": [
+          "Iron Head",
+          "Low Kick",
+          "Sucker Punch",
+          "Swords Dance"
+        ]
+      },
+      {
+        "species": "Landorus-Therian",
+        "item": "Rocky Helmet",
+        "ability": "Intimidate",
+        "teraType": "Ghost",
+        "evs": {
+          "hp": 88,
+          "def": 252,
+          "spe": 168
+        },
+        "nature": "Timid",
+        "moves": [
+          "Earth Power",
+          "Stealth Rock",
+          "Taunt",
+          "U-turn"
+        ]
+      },
+      {
+        "species": "Ogerpon-Wellspring",
+        "item": "Wellspring Mask",
+        "ability": "Water Absorb",
+        "teraType": "Water",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "nature": "Adamant",
+        "moves": [
+          "Ivy Cudgel",
+          "Play Rough",
+          "Power Whip",
+          "Synthesis"
+        ],
+        "hpType": "Poison"
+      }
+    ]
+  },
+  {
+    "name": "Double Sash HO",
+    "author": "Vert",
+    "data": [
+      {
+        "species": "Darkrai",
+        "item": "Focus Sash",
+        "ability": "Bad Dreams",
+        "teraType": "Fighting",
+        "evs": {
+          "def": 4,
+          "spa": 252,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Dark Pulse",
+          "Focus Blast",
+          "Nasty Plot",
+          "Psyshock"
+        ]
+      },
+      {
+        "species": "Deoxys-Speed",
+        "item": "Focus Sash",
+        "ability": "Pressure",
+        "teraType": "Ghost",
+        "evs": {
+          "def": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Pain Split",
+          "Skill Swap",
+          "Spikes",
+          "Taunt"
+        ]
+      },
+      {
+        "species": "Enamorus",
+        "item": "Choice Scarf",
+        "ability": "Contrary",
+        "evs": {
+          "def": 4,
+          "spa": 252,
+          "spe": 252
+        },
+        "nature": "Modest",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Earth Power",
+          "Healing Wish",
+          "Moonblast",
+          "Mystical Fire"
+        ],
+        "teraType": "Fairy"
+      },
+      {
+        "species": "Iron Treads",
+        "item": "Earth Plate",
+        "ability": "Quark Drive",
+        "teraType": "Ghost",
+        "evs": {
+          "atk": 252,
+          "def": 4,
+          "spe": 252
+        },
+        "nature": "Jolly",
+        "moves": [
+          "Earthquake",
+          "Ice Spinner",
+          "Rapid Spin",
+          "Stealth Rock"
+        ]
+      },
+      {
+        "species": "Raging Bolt",
+        "item": "Booster Energy",
+        "ability": "Protosynthesis",
+        "teraType": "Ghost",
+        "evs": {
+          "hp": 72,
+          "def": 4,
+          "spa": 252,
+          "spe": 180
+        },
+        "nature": "Modest",
+        "ivs": {
+          "hp": 20,
+          "atk": 20,
+          "def": 20,
+          "spa": 20,
+          "spd": 20,
+          "spe": 20
+        },
+        "moves": [
+          "Calm Mind",
+          "Dragon Pulse",
+          "Thunderbolt",
+          "Thunderclap"
+        ],
+        "hpType": "Fighting"
+      },
+      {
+        "species": "Zamazenta",
+        "item": "Life Orb",
+        "ability": "Dauntless Shield",
+        "teraType": "Dark",
+        "evs": {
+          "atk": 252,
+          "def": 4,
+          "spe": 252
+        },
+        "nature": "Adamant",
+        "moves": [
+          "Close Combat",
+          "Crunch",
+          "Ice Fang",
+          "Stone Edge"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Samu Ghold Offense",
+    "author": "Welli0u",
+    "data": [
+      {
+        "species": "Dragapult",
+        "gender": "M",
+        "item": "Life Orb",
+        "ability": "Infiltrator",
+        "teraType": "Dragon",
+        "evs": {
+          "atk": 4,
+          "spa": 252,
+          "spe": 252
+        },
+        "nature": "Naive",
+        "moves": [
+          "Draco Meteor",
+          "Dragon Darts",
+          "Fire Blast",
+          "Shadow Ball"
+        ]
+      },
+      {
+        "species": "Dragonite",
+        "gender": "M",
+        "item": "Leftovers",
+        "ability": "Multiscale",
+        "teraType": "Ground",
+        "evs": {
+          "hp": 252,
+          "atk": 136,
+          "spe": 120
+        },
+        "nature": "Adamant",
+        "moves": [
+          "Dragon Dance",
+          "Earthquake",
+          "Ice Spinner",
+          "Roost"
+        ]
+      },
+      {
+        "species": "Gholdengo",
+        "item": "Rocky Helmet",
+        "ability": "Good as Gold",
+        "teraType": "Water",
+        "evs": {
+          "hp": 252,
+          "def": 180,
+          "spe": 76
+        },
+        "nature": "Bold",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Hex",
+          "Make It Rain",
+          "Recover",
+          "Thunder Wave"
+        ]
+      },
+      {
+        "species": "Glimmora",
+        "gender": "M",
+        "item": "Red Card",
+        "ability": "Toxic Debris",
+        "teraType": "Ghost",
+        "evs": {
+          "hp": 252,
+          "def": 208,
+          "spe": 48
+        },
+        "nature": "Bold",
+        "moves": [
+          "Earth Power",
+          "Mortal Spin",
+          "Power Gem",
+          "Stealth Rock"
+        ]
+      },
+      {
+        "species": "Great Tusk",
+        "item": "Booster Energy",
+        "ability": "Protosynthesis",
+        "teraType": "Poison",
+        "evs": {
+          "hp": 252,
+          "atk": 4,
+          "spe": 252
+        },
+        "nature": "Jolly",
+        "moves": [
+          "Bulk Up",
+          "Headlong Rush",
+          "Rapid Spin",
+          "Stone Edge"
+        ],
+        "hpType": "Fighting"
+      },
+      {
+        "species": "Samurott-Hisui",
+        "gender": "M",
+        "item": "Assault Vest",
+        "ability": "Sharpness",
+        "teraType": "Poison",
+        "evs": {
+          "hp": 248,
+          "atk": 84,
+          "spd": 124,
+          "spe": 52
+        },
+        "nature": "Adamant",
+        "moves": [
+          "Ceaseless Edge",
+          "Flip Turn",
+          "Razor Shell",
+          "Sucker Punch"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Scarf Ace Sun",
+    "author": "CTC",
+    "data": [
+      {
+        "species": "Cinderace",
+        "gender": "M",
+        "item": "Choice Scarf",
+        "ability": "Libero",
+        "teraType": "Fire",
+        "evs": {
+          "hp": 8,
+          "atk": 252,
+          "def": 16,
+          "spe": 232
+        },
+        "nature": "Jolly",
+        "moves": [
+          "Court Change",
+          "High Jump Kick",
+          "Pyro Ball",
+          "U-turn"
+        ]
+      },
+      {
+        "species": "Cresselia",
+        "item": "Eject Button",
+        "ability": "Levitate",
+        "teraType": "Poison",
+        "evs": {
+          "hp": 252,
+          "def": 252,
+          "spe": 4
+        },
+        "nature": "Bold",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Calm Mind",
+          "Moonblast",
+          "Moonlight",
+          "Stored Power"
+        ]
+      },
+      {
+        "species": "Great Tusk",
+        "item": "Assault Vest",
+        "ability": "Protosynthesis",
+        "teraType": "Fire",
+        "evs": {
+          "hp": 8,
+          "atk": 120,
+          "spd": 140,
+          "spe": 240
+        },
+        "nature": "Adamant",
+        "moves": [
+          "Close Combat",
+          "Headlong Rush",
+          "Ice Spinner",
+          "Rapid Spin"
+        ],
+        "hpType": "Fighting"
+      },
+      {
+        "species": "Ninetales",
+        "gender": "M",
+        "item": "Heat Rock",
+        "ability": "Drought",
+        "teraType": "Ghost",
+        "evs": {
+          "hp": 248,
+          "def": 40,
+          "spe": 220
+        },
+        "nature": "Timid",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Encore",
+          "Healing Wish",
+          "Overheat",
+          "Will-O-Wisp"
+        ]
+      },
+      {
+        "species": "Raging Bolt",
+        "item": "Life Orb",
+        "ability": "Protosynthesis",
+        "teraType": "Fairy",
+        "evs": {
+          "def": 4,
+          "spa": 252,
+          "spe": 252
+        },
+        "nature": "Modest",
+        "ivs": {
+          "hp": 20,
+          "atk": 20,
+          "def": 20,
+          "spa": 20,
+          "spd": 20,
+          "spe": 20
+        },
+        "moves": [
+          "Draco Meteor",
+          "Thunderbolt",
+          "Thunderclap",
+          "Weather Ball"
+        ],
+        "hpType": "Fighting"
+      },
+      {
+        "species": "Walking Wake",
+        "item": "Choice Specs",
+        "ability": "Protosynthesis",
+        "teraType": "Water",
+        "evs": {
+          "hp": 12,
+          "spa": 244,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "moves": [
+          "Draco Meteor",
+          "Dragon Pulse",
+          "Flamethrower",
+          "Hydro Steam"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Ceru Kommo-o Screens",
+    "author": "Mada",
+    "data": [
+      {
+        "species": "Ceruledge",
+        "gender": "M",
+        "item": "Life Orb",
+        "ability": "Weak Armor",
+        "teraType": "Ghost",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "nature": "Adamant",
+        "moves": [
+          "Bitter Blade",
+          "Poltergeist",
+          "Shadow Sneak",
+          "Swords Dance"
+        ]
+      },
+      {
+        "species": "Glimmora",
+        "gender": "F",
+        "item": "Power Herb",
+        "ability": "Toxic Debris",
+        "teraType": "Ghost",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "moves": [
+          "Earth Power",
+          "Meteor Beam",
+          "Mortal Spin",
+          "Stealth Rock"
+        ]
+      },
+      {
+        "species": "Iron Valiant",
+        "item": "Booster Energy",
+        "ability": "Quark Drive",
+        "teraType": "Ghost",
+        "evs": {
+          "hp": 4,
+          "spa": 252,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Calm Mind",
+          "Focus Blast",
+          "Moonblast",
+          "Shadow Ball"
+        ]
+      },
+      {
+        "species": "Kommo-o",
+        "gender": "M",
+        "item": "Leftovers",
+        "ability": "Bulletproof",
+        "teraType": "Ghost",
+        "evs": {
+          "hp": 116,
+          "atk": 216,
+          "spe": 176
+        },
+        "nature": "Jolly",
+        "moves": [
+          "Clanging Scales",
+          "Clangorous Soul",
+          "Drain Punch",
+          "Throat Chop"
+        ]
+      },
+      {
+        "species": "Ogerpon-Wellspring",
+        "item": "Wellspring Mask",
+        "ability": "Water Absorb",
+        "evs": {
+          "hp": 84,
+          "atk": 172,
+          "spe": 252
+        },
+        "nature": "Adamant",
+        "moves": [
+          "Ivy Cudgel",
+          "Knock Off",
+          "Power Whip",
+          "Taunt"
+        ],
+        "teraType": "Water",
+        "hpType": "Poison"
+      },
+      {
+        "species": "Zamazenta",
+        "item": "Light Clay",
+        "ability": "Dauntless Shield",
+        "teraType": "Steel",
+        "evs": {
+          "hp": 252,
+          "spa": 32,
+          "spd": 72,
+          "spe": 152
+        },
+        "nature": "Timid",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Light Screen",
+          "Reflect",
+          "Roar",
+          "Steel Beam"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Sticky Webs Hstack",
+    "author": "Pkel SweeTforU",
+    "data": [
+      {
+        "species": "Dragonite",
+        "gender": "M",
+        "item": "Heavy-Duty Boots",
+        "ability": "Multiscale",
+        "teraType": "Ground",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "nature": "Jolly",
+        "moves": [
+          "Dragon Dance",
+          "Earthquake",
+          "Extreme Speed",
+          "Ice Spinner"
+        ]
+      },
+      {
+        "species": "Gholdengo",
+        "item": "Air Balloon",
+        "ability": "Good as Gold",
+        "teraType": "Fighting",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Focus Blast",
+          "Nasty Plot",
+          "Shadow Ball",
+          "Substitute"
+        ]
+      },
+      {
+        "species": "Glimmora",
+        "gender": "M",
+        "item": "Power Herb",
+        "ability": "Toxic Debris",
+        "teraType": "Fairy",
+        "evs": {
+          "hp": 4,
+          "spa": 252,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Dazzling Gleam",
+          "Earth Power",
+          "Meteor Beam",
+          "Stealth Rock"
+        ]
+      },
+      {
+        "species": "Iron Crown",
+        "item": "Booster Energy",
+        "ability": "Quark Drive",
+        "teraType": "Flying",
+        "evs": {
+          "hp": 4,
+          "spa": 252,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "ivs": {
+          "hp": 20,
+          "atk": 20,
+          "def": 20,
+          "spa": 20,
+          "spd": 20,
+          "spe": 20
+        },
+        "moves": [
+          "Calm Mind",
+          "Psychic",
+          "Substitute",
+          "Tachyon Cutter"
+        ],
+        "hpType": "Fighting"
+      },
+      {
+        "species": "Ribombee",
+        "gender": "M",
+        "item": "Focus Sash",
+        "ability": "Shield Dust",
+        "teraType": "Steel",
+        "evs": {
+          "def": 4,
+          "spa": 252,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Moonblast",
+          "Skill Swap",
+          "Sticky Web",
+          "Stun Spore"
+        ]
+      },
+      {
+        "species": "Samurott-Hisui",
+        "gender": "M",
+        "item": "Heavy-Duty Boots",
+        "ability": "Sharpness",
+        "teraType": "Fire",
+        "evs": {
+          "hp": 4,
+          "atk": 252,
+          "spe": 252
+        },
+        "nature": "Jolly",
+        "moves": [
+          "Ceaseless Edge",
+          "Encore",
+          "Knock Off",
+          "Sacred Sword"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "TuskHatt Bandnite",
+    "author": "Stareal",
+    "data": [
+      {
+        "species": "Darkrai",
+        "item": "Leftovers",
+        "ability": "Bad Dreams",
+        "teraType": "Poison",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Dark Pulse",
+          "Focus Blast",
+          "Nasty Plot",
+          "Psyshock"
+        ]
+      },
+      {
+        "species": "Dragonite",
+        "gender": "M",
+        "item": "Choice Band",
+        "ability": "Multiscale",
+        "teraType": "Normal",
+        "evs": {
+          "atk": 252,
+          "def": 4,
+          "spe": 252
+        },
+        "nature": "Adamant",
+        "moves": [
+          "Earthquake",
+          "Extreme Speed",
+          "Fire Punch",
+          "Outrage"
+        ]
+      },
+      {
+        "species": "Gholdengo",
+        "item": "Choice Scarf",
+        "ability": "Good as Gold",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Make It Rain",
+          "Recover",
+          "Shadow Ball",
+          "Trick"
+        ],
+        "teraType": "Steel"
+      },
+      {
+        "species": "Great Tusk",
+        "item": "Rocky Helmet",
+        "ability": "Protosynthesis",
+        "teraType": "Ghost",
+        "evs": {
+          "hp": 252,
+          "atk": 4,
+          "spe": 252
+        },
+        "nature": "Jolly",
+        "moves": [
+          "Headlong Rush",
+          "Ice Spinner",
+          "Rapid Spin",
+          "Stealth Rock"
+        ],
+        "hpType": "Fighting"
+      },
+      {
+        "species": "Hatterene",
+        "item": "Assault Vest",
+        "ability": "Magic Bounce",
+        "teraType": "Flying",
+        "evs": {
+          "hp": 252,
+          "spa": 100,
+          "spd": 104,
+          "spe": 52
+        },
+        "nature": "Modest",
+        "moves": [
+          "Draining Kiss",
+          "Nuzzle",
+          "Psychic Noise",
+          "Psyshock"
+        ]
+      },
+      {
+        "species": "Raging Bolt",
+        "item": "Leftovers",
+        "ability": "Protosynthesis",
+        "teraType": "Bug",
+        "evs": {
+          "hp": 104,
+          "def": 244,
+          "spa": 8,
+          "spe": 152
+        },
+        "nature": "Modest",
+        "ivs": {
+          "hp": 20,
+          "atk": 20,
+          "def": 20,
+          "spa": 20,
+          "spd": 20,
+          "spe": 20
+        },
+        "moves": [
+          "Calm Mind",
+          "Dragon Pulse",
+          "Thunderbolt",
+          "Thunderclap"
+        ],
+        "hpType": "Fighting"
+      }
+    ]
+  },
+  {
+    "name": "Samu Cress BO",
+    "author": "ong + Axzel",
+    "data": [
+      {
+        "species": "Cresselia",
+        "item": "Leftovers",
+        "ability": "Levitate",
+        "shiny": true,
+        "teraType": "Electric",
+        "evs": {
+          "hp": 76,
+          "spa": 252,
+          "spe": 180
+        },
+        "nature": "Modest",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Calm Mind",
+          "Ice Beam",
+          "Moonlight",
+          "Thunderbolt"
+        ]
+      },
+      {
+        "species": "Dragonite",
+        "gender": "M",
+        "item": "Heavy-Duty Boots",
+        "ability": "Multiscale",
+        "teraType": "Normal",
+        "evs": {
+          "hp": 160,
+          "atk": 252,
+          "spe": 96
+        },
+        "nature": "Adamant",
+        "moves": [
+          "Dragon Dance",
+          "Earthquake",
+          "Extreme Speed",
+          "Roost"
+        ]
+      },
+      {
+        "species": "Gholdengo",
+        "item": "Choice Scarf",
+        "ability": "Good as Gold",
+        "teraType": "Ghost",
+        "evs": {
+          "def": 4,
+          "spa": 252,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Make It Rain",
+          "Shadow Ball",
+          "Thunder Wave",
+          "Trick"
+        ]
+      },
+      {
+        "species": "Great Tusk",
+        "item": "Heavy-Duty Boots",
+        "ability": "Protosynthesis",
+        "teraType": "Ghost",
+        "evs": {
+          "hp": 252,
+          "def": 4,
+          "spe": 252
+        },
+        "nature": "Jolly",
+        "moves": [
+          "Headlong Rush",
+          "Ice Spinner",
+          "Rapid Spin",
+          "Stealth Rock"
+        ],
+        "hpType": "Fighting"
+      },
+      {
+        "species": "Samurott-Hisui",
+        "gender": "F",
+        "item": "Assault Vest",
+        "ability": "Sharpness",
+        "teraType": "Poison",
+        "evs": {
+          "hp": 160,
+          "atk": 32,
+          "spd": 248,
+          "spe": 68
+        },
+        "nature": "Adamant",
+        "moves": [
+          "Ceaseless Edge",
+          "Flip Turn",
+          "Knock Off",
+          "Sucker Punch"
+        ]
+      },
+      {
+        "species": "Zamazenta",
+        "item": "Leftovers",
+        "ability": "Dauntless Shield",
+        "teraType": "Steel",
+        "evs": {
+          "hp": 40,
+          "atk": 44,
+          "def": 172,
+          "spe": 252
+        },
+        "nature": "Jolly",
+        "moves": [
+          "Body Press",
+          "Crunch",
+          "Iron Defense",
+          "Substitute"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Specs Kyu + Mandi BO",
+    "author": "Xavgb",
+    "data": [
+      {
+        "species": "Cinderace",
+        "gender": "M",
+        "item": "Heavy-Duty Boots",
+        "ability": "Libero",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "nature": "Jolly",
+        "moves": [
+          "Court Change",
+          "Pyro Ball",
+          "Sucker Punch",
+          "U-turn"
+        ],
+        "teraType": "Fire"
+      },
+      {
+        "species": "Great Tusk",
+        "item": "Choice Scarf",
+        "ability": "Protosynthesis",
+        "teraType": "Ground",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "nature": "Jolly",
+        "moves": [
+          "Close Combat",
+          "Headlong Rush",
+          "Ice Spinner",
+          "Rapid Spin"
+        ],
+        "hpType": "Fighting"
+      },
+      {
+        "species": "Kyurem",
+        "item": "Choice Specs",
+        "ability": "Pressure",
+        "teraType": "Ice",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Blizzard",
+          "Earth Power",
+          "Freeze-Dry",
+          "Ice Beam"
+        ]
+      },
+      {
+        "species": "Mandibuzz",
+        "item": "Heavy-Duty Boots",
+        "ability": "Overcoat",
+        "teraType": "Ghost",
+        "evs": {
+          "hp": 248,
+          "def": 244,
+          "spe": 16
+        },
+        "nature": "Impish",
+        "moves": [
+          "Foul Play",
+          "Roost",
+          "Toxic",
+          "U-turn"
+        ]
+      },
+      {
+        "species": "Ogerpon-Wellspring",
+        "item": "Wellspring Mask",
+        "ability": "Water Absorb",
+        "evs": {
+          "atk": 244,
+          "def": 12,
+          "spe": 252
+        },
+        "nature": "Adamant",
+        "moves": [
+          "Ivy Cudgel",
+          "Play Rough",
+          "Power Whip",
+          "Synthesis"
+        ],
+        "teraType": "Water",
+        "hpType": "Poison"
+      },
+      {
+        "species": "Slowking-Galar",
+        "gender": "M",
+        "item": "Rocky Helmet",
+        "ability": "Regenerator",
+        "teraType": "Fairy",
+        "evs": {
+          "hp": 248,
+          "def": 252,
+          "spd": 8
+        },
+        "nature": "Relaxed",
+        "ivs": {
+          "atk": 0,
+          "spe": 0
+        },
+        "moves": [
+          "Chilly Reception",
+          "Flamethrower",
+          "Future Sight",
+          "Ice Beam"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Cinderace AV Kyu",
+    "data": [
+      {
+        "species": "Cinderace",
+        "gender": "M",
+        "item": "Heavy-Duty Boots",
+        "ability": "Blaze",
+        "teraType": "Ghost",
+        "evs": {
+          "hp": 224,
+          "atk": 32,
+          "spe": 252
+        },
+        "nature": "Jolly",
+        "moves": [
+          "Court Change",
+          "Pyro Ball",
+          "U-turn",
+          "Will-O-Wisp"
+        ]
+      },
+      {
+        "species": "Iron Valiant",
+        "item": "Booster Energy",
+        "ability": "Quark Drive",
+        "teraType": "Electric",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Calm Mind",
+          "Encore",
+          "Moonblast",
+          "Thunderbolt"
+        ]
+      },
+      {
+        "species": "Kingambit",
+        "gender": "M",
+        "item": "Leftovers",
+        "ability": "Supreme Overlord",
+        "teraType": "Ghost",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "spd": 4
+        },
+        "nature": "Adamant",
+        "moves": [
+          "Iron Head",
+          "Low Kick",
+          "Sucker Punch",
+          "Swords Dance"
+        ]
+      },
+      {
+        "species": "Kyurem",
+        "item": "Assault Vest",
+        "ability": "Pressure",
+        "teraType": "Fairy",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "nature": "Modest",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Draco Meteor",
+          "Earth Power",
+          "Freeze-Dry",
+          "Ice Beam"
+        ]
+      },
+      {
+        "species": "Landorus-Therian",
+        "item": "Rocky Helmet",
+        "ability": "Intimidate",
+        "teraType": "Ghost",
+        "evs": {
+          "hp": 248,
+          "def": 8,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "moves": [
+          "Earth Power",
+          "Rock Tomb",
+          "Stealth Rock",
+          "U-turn"
+        ]
+      },
+      {
+        "species": "Ogerpon-Wellspring",
+        "item": "Wellspring Mask",
+        "ability": "Water Absorb",
+        "evs": {
+          "atk": 252,
+          "def": 4,
+          "spe": 252
+        },
+        "nature": "Jolly",
+        "moves": [
+          "Ivy Cudgel",
+          "Knock Off",
+          "Power Whip",
+          "U-turn"
+        ],
+        "teraType": "Water",
+        "hpType": "Poison"
+      }
+    ]
+  },
+  {
+    "name": "Chomp+Cress Hstack",
+    "author": "Separation",
+    "data": [
+      {
+        "species": "Cresselia",
+        "item": "Leftovers",
+        "ability": "Levitate",
+        "teraType": "Electric",
+        "evs": {
+          "hp": 192,
+          "spa": 252,
+          "spe": 64
+        },
+        "nature": "Modest",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Calm Mind",
+          "Ice Beam",
+          "Moonlight",
+          "Thunderbolt"
+        ]
+      },
+      {
+        "species": "Dragapult",
+        "gender": "M",
+        "item": "Heavy-Duty Boots",
+        "ability": "Infiltrator",
+        "teraType": "Ghost",
+        "evs": {
+          "hp": 4,
+          "spa": 252,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Draco Meteor",
+          "Hex",
+          "Thunder Wave",
+          "Will-O-Wisp"
+        ]
+      },
+      {
+        "species": "Garchomp",
+        "gender": "M",
+        "item": "Rocky Helmet",
+        "ability": "Rough Skin",
+        "teraType": "Ghost",
+        "evs": {
+          "hp": 248,
+          "def": 216,
+          "spe": 44
+        },
+        "nature": "Impish",
+        "moves": [
+          "Dragon Tail",
+          "Earthquake",
+          "Spikes",
+          "Stealth Rock"
+        ]
+      },
+      {
+        "species": "Kingambit",
+        "gender": "M",
+        "item": "Leftovers",
+        "ability": "Supreme Overlord",
+        "teraType": "Fire",
+        "evs": {
+          "atk": 252,
+          "def": 4,
+          "spe": 252
+        },
+        "nature": "Adamant",
+        "moves": [
+          "Iron Head",
+          "Low Kick",
+          "Sucker Punch",
+          "Swords Dance"
+        ]
+      },
+      {
+        "species": "Ogerpon",
+        "item": "Heavy-Duty Boots",
+        "ability": "Defiant",
+        "evs": {
+          "hp": 4,
+          "atk": 252,
+          "spe": 252
+        },
+        "nature": "Jolly",
+        "moves": [
+          "Encore",
+          "Ivy Cudgel",
+          "Knock Off",
+          "U-turn"
+        ],
+        "teraType": "Grass",
+        "hpType": "Poison"
+      },
+      {
+        "species": "Pecharunt",
+        "item": "Heavy-Duty Boots",
+        "ability": "Poison Puppeteer",
+        "teraType": "Ghost",
+        "evs": {
+          "hp": 248,
+          "spa": 8,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Malignant Chain",
+          "Nasty Plot",
+          "Recover",
+          "Shadow Ball"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Ting+Molt BO",
+    "author": "ong + 1yr",
+    "data": [
+      {
+        "species": "Deoxys-Speed",
+        "item": "Life Orb",
+        "ability": "Pressure",
+        "teraType": "Dark",
+        "evs": {
+          "atk": 240,
+          "spa": 48,
+          "spe": 220
+        },
+        "nature": "Naughty",
+        "moves": [
+          "Ice Beam",
+          "Knock Off",
+          "Psycho Boost",
+          "Superpower"
+        ]
+      },
+      {
+        "species": "Dragonite",
+        "gender": "M",
+        "item": "Heavy-Duty Boots",
+        "ability": "Multiscale",
+        "teraType": "Normal",
+        "evs": {
+          "hp": 140,
+          "atk": 248,
+          "spe": 120
+        },
+        "nature": "Adamant",
+        "moves": [
+          "Dragon Dance",
+          "Earthquake",
+          "Extreme Speed",
+          "Roost"
+        ]
+      },
+      {
+        "species": "Iron Valiant",
+        "item": "Booster Energy",
+        "ability": "Quark Drive",
+        "teraType": "Steel",
+        "evs": {
+          "atk": 252,
+          "def": 4,
+          "spe": 252
+        },
+        "nature": "Jolly",
+        "moves": [
+          "Close Combat",
+          "Ice Punch",
+          "Knock Off",
+          "Swords Dance"
+        ]
+      },
+      {
+        "species": "Kingambit",
+        "gender": "F",
+        "item": "Leftovers",
+        "ability": "Supreme Overlord",
+        "teraType": "Bug",
+        "evs": {
+          "hp": 120,
+          "atk": 252,
+          "spe": 136
+        },
+        "nature": "Adamant",
+        "moves": [
+          "Iron Head",
+          "Low Kick",
+          "Sucker Punch",
+          "Swords Dance"
+        ]
+      },
+      {
+        "species": "Moltres",
+        "item": "Heavy-Duty Boots",
+        "ability": "Flame Body",
+        "teraType": "Grass",
+        "evs": {
+          "hp": 248,
+          "def": 112,
+          "spd": 128,
+          "spe": 20
+        },
+        "nature": "Bold",
+        "moves": [
+          "Flamethrower",
+          "Roar",
+          "Roost",
+          "U-turn"
+        ]
+      },
+      {
+        "species": "Ting-Lu",
+        "item": "Weakness Policy",
+        "ability": "Vessel of Ruin",
+        "teraType": "Ghost",
+        "evs": {
+          "hp": 160,
+          "atk": 96,
+          "def": 72,
+          "spd": 164,
+          "spe": 16
+        },
+        "nature": "Adamant",
+        "moves": [
+          "Earthquake",
+          "Payback",
+          "Stealth Rock",
+          "Stone Edge"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "SD Scor Hstack",
+    "author": "bbeeaa",
+    "data": [
+      {
+        "species": "Dragonite",
+        "gender": "M",
+        "item": "Heavy-Duty Boots",
+        "ability": "Multiscale",
+        "teraType": "Normal",
+        "evs": {
+          "hp": 252,
+          "atk": 216,
+          "def": 20,
+          "spe": 20
+        },
+        "nature": "Adamant",
+        "moves": [
+          "Dragon Tail",
+          "Earthquake",
+          "Extreme Speed",
+          "Roost"
+        ]
+      },
+      {
+        "species": "Gholdengo",
+        "item": "Choice Scarf",
+        "ability": "Good as Gold",
+        "teraType": "Fairy",
+        "evs": {
+          "def": 4,
+          "spa": 252,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Make It Rain",
+          "Recover",
+          "Shadow Ball",
+          "Trick"
+        ]
+      },
+      {
+        "species": "Gliscor",
+        "gender": "M",
+        "item": "Toxic Orb",
+        "ability": "Poison Heal",
+        "teraType": "Normal",
+        "evs": {
+          "hp": 244,
+          "spd": 168,
+          "spe": 96
+        },
+        "nature": "Careful",
+        "moves": [
+          "Facade",
+          "Knock Off",
+          "Protect",
+          "Swords Dance"
+        ]
+      },
+      {
+        "species": "Moltres",
+        "item": "Heavy-Duty Boots",
+        "ability": "Flame Body",
+        "teraType": "Fairy",
+        "evs": {
+          "hp": 248,
+          "def": 16,
+          "spa": 8,
+          "spd": 208,
+          "spe": 28
+        },
+        "nature": "Calm",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Flamethrower",
+          "Roar",
+          "Roost",
+          "Will-O-Wisp"
+        ]
+      },
+      {
+        "species": "Ogerpon",
+        "item": "Heavy-Duty Boots",
+        "ability": "Defiant",
+        "evs": {
+          "atk": 252,
+          "def": 4,
+          "spe": 252
+        },
+        "nature": "Jolly",
+        "moves": [
+          "Encore",
+          "Ivy Cudgel",
+          "Knock Off",
+          "Synthesis"
+        ],
+        "teraType": "Grass",
+        "hpType": "Poison"
+      },
+      {
+        "species": "Ting-Lu",
+        "item": "Leftovers",
+        "ability": "Vessel of Ruin",
+        "teraType": "Water",
+        "evs": {
+          "hp": 252,
+          "def": 60,
+          "spd": 196
+        },
+        "nature": "Sassy",
+        "moves": [
+          "Earthquake",
+          "Ruination",
+          "Spikes",
+          "Stealth Rock"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Boots Moth + Ting Lu",
+    "author": "Separation",
+    "data": [
+      {
+        "species": "Clefable",
+        "gender": "M",
+        "item": "Leftovers",
+        "ability": "Magic Guard",
+        "teraType": "Water",
+        "evs": {
+          "hp": 252,
+          "def": 232,
+          "spd": 24
+        },
+        "nature": "Bold",
+        "moves": [
+          "Calm Mind",
+          "Knock Off",
+          "Moonblast",
+          "Moonlight"
+        ]
+      },
+      {
+        "species": "Dragonite",
+        "gender": "M",
+        "item": "Heavy-Duty Boots",
+        "ability": "Multiscale",
+        "teraType": "Normal",
+        "evs": {
+          "hp": 248,
+          "atk": 172,
+          "def": 68,
+          "spe": 20
+        },
+        "nature": "Adamant",
+        "moves": [
+          "Dragon Tail",
+          "Earthquake",
+          "Extreme Speed",
+          "Roost"
+        ]
+      },
+      {
+        "species": "Gholdengo",
+        "item": "Choice Scarf",
+        "ability": "Good as Gold",
+        "teraType": "Ghost",
+        "evs": {
+          "hp": 4,
+          "spa": 252,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Make It Rain",
+          "Recover",
+          "Shadow Ball",
+          "Trick"
+        ]
+      },
+      {
+        "species": "Iron Moth",
+        "item": "Heavy-Duty Boots",
+        "ability": "Quark Drive",
+        "evs": {
+          "hp": 72,
+          "def": 8,
+          "spa": 176,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Fiery Dance",
+          "Morning Sun",
+          "Overheat",
+          "Toxic"
+        ],
+        "teraType": "Fire"
+      },
+      {
+        "species": "Skarmory",
+        "gender": "M",
+        "item": "Rocky Helmet",
+        "ability": "Sturdy",
+        "teraType": "Dragon",
+        "evs": {
+          "hp": 248,
+          "def": 252,
+          "spd": 8
+        },
+        "nature": "Impish",
+        "moves": [
+          "Brave Bird",
+          "Roost",
+          "Spikes",
+          "Whirlwind"
+        ]
+      },
+      {
+        "species": "Ting-Lu",
+        "item": "Rocky Helmet",
+        "ability": "Vessel of Ruin",
+        "teraType": "Water",
+        "evs": {
+          "hp": 252,
+          "def": 16,
+          "spd": 240
+        },
+        "nature": "Impish",
+        "moves": [
+          "Earthquake",
+          "Rest",
+          "Ruination",
+          "Stealth Rock"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Boots Ghold Hstack",
+    "author": "Attribute",
+    "data": [
+      {
+        "species": "Gholdengo",
+        "item": "Heavy-Duty Boots",
+        "ability": "Good as Gold",
+        "teraType": "Fairy",
+        "evs": {
+          "hp": 248,
+          "def": 76,
+          "spe": 184
+        },
+        "nature": "Bold",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Dazzling Gleam",
+          "Nasty Plot",
+          "Recover",
+          "Shadow Ball"
+        ]
+      },
+      {
+        "species": "Gliscor",
+        "gender": "F",
+        "item": "Toxic Orb",
+        "ability": "Poison Heal",
+        "teraType": "Water",
+        "evs": {
+          "hp": 244,
+          "def": 12,
+          "spd": 252
+        },
+        "nature": "Careful",
+        "moves": [
+          "Earthquake",
+          "Protect",
+          "Stealth Rock",
+          "Toxic"
+        ]
+      },
+      {
+        "species": "Moltres",
+        "item": "Heavy-Duty Boots",
+        "ability": "Flame Body",
+        "teraType": "Fairy",
+        "evs": {
+          "hp": 248,
+          "def": 40,
+          "spd": 208,
+          "spe": 12
+        },
+        "nature": "Calm",
+        "moves": [
+          "Flamethrower",
+          "Roar",
+          "Roost",
+          "U-turn"
+        ]
+      },
+      {
+        "species": "Ogerpon",
+        "item": "Heavy-Duty Boots",
+        "ability": "Defiant",
+        "evs": {
+          "atk": 252,
+          "def": 4,
+          "spe": 252
+        },
+        "nature": "Jolly",
+        "moves": [
+          "Encore",
+          "Ivy Cudgel",
+          "Knock Off",
+          "Synthesis"
+        ],
+        "teraType": "Grass",
+        "hpType": "Poison"
+      },
+      {
+        "species": "Samurott-Hisui",
+        "gender": "F",
+        "item": "Heavy-Duty Boots",
+        "ability": "Sharpness",
+        "teraType": "Poison",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "nature": "Adamant",
+        "moves": [
+          "Aqua Cutter",
+          "Ceaseless Edge",
+          "Sucker Punch",
+          "Taunt"
+        ]
+      },
+      {
+        "species": "Zamazenta",
+        "item": "Leftovers",
+        "ability": "Dauntless Shield",
+        "teraType": "Steel",
+        "evs": {
+          "atk": 56,
+          "def": 200,
+          "spe": 252
+        },
+        "nature": "Jolly",
+        "moves": [
+          "Body Press",
+          "Crunch",
+          "Iron Defense",
+          "Substitute"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Garg+Latios Balance",
+    "author": "ong + kDCA",
+    "data": [
+      {
+        "species": "Garganacl",
+        "gender": "M",
+        "item": "Leftovers",
+        "ability": "Purifying Salt",
+        "teraType": "Water",
+        "evs": {
+          "hp": 252,
+          "def": 52,
+          "spd": 204
+        },
+        "nature": "Careful",
+        "moves": [
+          "Protect",
+          "Recover",
+          "Salt Cure",
+          "Stealth Rock"
+        ]
+      },
+      {
+        "species": "Great Tusk",
+        "item": "Heavy-Duty Boots",
+        "ability": "Protosynthesis",
+        "teraType": "Fighting",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "nature": "Adamant",
+        "moves": [
+          "Close Combat",
+          "Headlong Rush",
+          "Ice Spinner",
+          "Rapid Spin"
+        ],
+        "hpType": "Fighting"
+      },
+      {
+        "species": "Latios",
+        "item": "Soul Dew",
+        "ability": "Levitate",
+        "teraType": "Steel",
+        "evs": {
+          "def": 4,
+          "spa": 252,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Calm Mind",
+          "Draco Meteor",
+          "Psychic Noise",
+          "Recover"
+        ]
+      },
+      {
+        "species": "Samurott-Hisui",
+        "gender": "M",
+        "item": "Heavy-Duty Boots",
+        "ability": "Sharpness",
+        "teraType": "Dark",
+        "evs": {
+          "atk": 252,
+          "def": 4,
+          "spe": 252
+        },
+        "nature": "Adamant",
+        "moves": [
+          "Ceaseless Edge",
+          "Encore",
+          "Knock Off",
+          "Razor Shell"
+        ]
+      },
+      {
+        "species": "Slowking-Galar",
+        "gender": "M",
+        "item": "Shuca Berry",
+        "ability": "Regenerator",
+        "teraType": "Grass",
+        "evs": {
+          "hp": 252,
+          "def": 252,
+          "spd": 4
+        },
+        "nature": "Relaxed",
+        "ivs": {
+          "atk": 0,
+          "spe": 0
+        },
+        "moves": [
+          "Chilly Reception",
+          "Flamethrower",
+          "Future Sight",
+          "Ice Beam"
+        ]
+      },
+      {
+        "species": "Zamazenta",
+        "item": "Leftovers",
+        "ability": "Dauntless Shield",
+        "teraType": "Steel",
+        "evs": {
+          "hp": 40,
+          "atk": 40,
+          "def": 176,
+          "spe": 252
+        },
+        "nature": "Jolly",
+        "moves": [
+          "Body Press",
+          "Crunch",
+          "Iron Defense",
+          "Substitute"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Apple Sand",
+    "author": "clean",
+    "data": [
+      {
+        "species": "Excadrill",
+        "gender": "M",
+        "item": "Leftovers",
+        "ability": "Sand Rush",
+        "teraType": "Ground",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "nature": "Adamant",
+        "moves": [
+          "Earthquake",
+          "Rapid Spin",
+          "Rock Slide",
+          "Substitute"
+        ]
+      },
+      {
+        "species": "Gholdengo",
+        "item": "Choice Scarf",
+        "ability": "Good as Gold",
+        "teraType": "Ghost",
+        "evs": {
+          "def": 4,
+          "spa": 252,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Make It Rain",
+          "Shadow Ball",
+          "Thunder Wave",
+          "Trick"
+        ]
+      },
+      {
+        "species": "Hydrapple",
+        "gender": "M",
+        "item": "Heavy-Duty Boots",
+        "ability": "Regenerator",
+        "teraType": "Poison",
+        "evs": {
+          "hp": 248,
+          "def": 232,
+          "spe": 28
+        },
+        "nature": "Bold",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Earth Power",
+          "Fickle Beam",
+          "Giga Drain",
+          "Nasty Plot"
+        ]
+      },
+      {
+        "species": "Moltres",
+        "item": "Heavy-Duty Boots",
+        "ability": "Flame Body",
+        "teraType": "Fairy",
+        "evs": {
+          "hp": 248,
+          "def": 44,
+          "spd": 216
+        },
+        "nature": "Calm",
+        "ivs": {
+          "spe": 29
+        },
+        "moves": [
+          "Flamethrower",
+          "Roar",
+          "Roost",
+          "U-turn"
+        ]
+      },
+      {
+        "species": "Tyranitar",
+        "gender": "M",
+        "item": "Smooth Rock",
+        "ability": "Sand Stream",
+        "teraType": "Bug",
+        "evs": {
+          "hp": 252,
+          "atk": 4,
+          "spd": 252
+        },
+        "nature": "Sassy",
+        "moves": [
+          "Ice Beam",
+          "Knock Off",
+          "Stealth Rock",
+          "Thunder Wave"
+        ]
+      },
+      {
+        "species": "Zamazenta",
+        "item": "Leftovers",
+        "ability": "Dauntless Shield",
+        "teraType": "Steel",
+        "evs": {
+          "hp": 40,
+          "atk": 40,
+          "def": 176,
+          "spe": 252
+        },
+        "nature": "Jolly",
+        "moves": [
+          "Body Press",
+          "Crunch",
+          "Iron Defense",
+          "Substitute"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Kix Alo Luna Balance",
+    "author": "Separation + Dib",
+    "data": [
+      {
+        "species": "Alomomola",
+        "gender": "F",
+        "item": "Rocky Helmet",
+        "ability": "Regenerator",
+        "teraType": "Ghost",
+        "evs": {
+          "hp": 252,
+          "def": 236,
+          "spd": 20
+        },
+        "nature": "Relaxed",
+        "ivs": {
+          "spe": 0
+        },
+        "moves": [
+          "Flip Turn",
+          "Protect",
+          "Tickle",
+          "Wish"
+        ]
+      },
+      {
+        "species": "Corviknight",
+        "gender": "F",
+        "item": "Leftovers",
+        "ability": "Pressure",
+        "teraType": "Ice",
+        "evs": {
+          "hp": 252,
+          "def": 4,
+          "spd": 252
+        },
+        "nature": "Sassy",
+        "ivs": {
+          "spe": 0
+        },
+        "moves": [
+          "Brave Bird",
+          "Defog",
+          "Roost",
+          "U-turn"
+        ]
+      },
+      {
+        "species": "Dragapult",
+        "gender": "F",
+        "item": "Choice Specs",
+        "ability": "Infiltrator",
+        "teraType": "Ghost",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "nature": "Timid",
+        "moves": [
+          "Draco Meteor",
+          "Flamethrower",
+          "Shadow Ball",
+          "U-turn"
+        ]
+      },
+      {
+        "species": "Lokix",
+        "gender": "M",
+        "item": "Choice Band",
+        "ability": "Tinted Lens",
+        "teraType": "Bug",
+        "evs": {
+          "atk": 252,
+          "def": 4,
+          "spe": 252
+        },
+        "nature": "Adamant",
+        "moves": [
+          "First Impression",
+          "Knock Off",
+          "Leech Life",
+          "U-turn"
+        ]
+      },
+      {
+        "species": "Ursaluna",
+        "gender": "M",
+        "item": "Flame Orb",
+        "ability": "Guts",
+        "teraType": "Fairy",
+        "evs": {
+          "atk": 252,
+          "def": 4,
+          "spe": 252
+        },
+        "nature": "Jolly",
+        "moves": [
+          "Facade",
+          "Fire Punch",
+          "Headlong Rush",
+          "Swords Dance"
+        ]
+      },
+      {
+        "species": "Weezing-Galar",
+        "gender": "F",
+        "item": "Leftovers",
+        "ability": "Neutralizing Gas",
+        "teraType": "Grass",
+        "evs": {
+          "hp": 248,
+          "def": 248,
+          "spe": 12
+        },
+        "nature": "Bold",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Defog",
+          "Protect",
+          "Sludge Bomb",
+          "Will-O-Wisp"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Synth Pon + Bell Bliss Semi Stall",
+    "author": "Ewin",
+    "data": [
+      {
+        "species": "Blissey",
+        "item": "Heavy-Duty Boots",
+        "ability": "Natural Cure",
+        "teraType": "Water",
+        "evs": {
+          "hp": 4,
+          "def": 252,
+          "spd": 252
+        },
+        "nature": "Careful",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Heal Bell",
+          "Seismic Toss",
+          "Soft-Boiled",
+          "Thunder Wave"
+        ]
+      },
+      {
+        "species": "Great Tusk",
+        "item": "Leftovers",
+        "ability": "Protosynthesis",
+        "teraType": "Dark",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "nature": "Jolly",
+        "moves": [
+          "Headlong Rush",
+          "Knock Off",
+          "Rapid Spin",
+          "Taunt"
+        ],
+        "hpType": "Fighting"
+      },
+      {
+        "species": "Heatran",
+        "gender": "M",
+        "item": "Leftovers",
+        "ability": "Flash Fire",
+        "teraType": "Normal",
+        "evs": {
+          "hp": 244,
+          "def": 88,
+          "spa": 8,
+          "spe": 168
+        },
+        "nature": "Bold",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Magma Storm",
+          "Stealth Rock",
+          "Taunt",
+          "Will-O-Wisp"
+        ]
+      },
+      {
+        "species": "Ogerpon-Wellspring",
+        "item": "Wellspring Mask",
+        "ability": "Water Absorb",
+        "evs": {
+          "hp": 4,
+          "atk": 252,
+          "spe": 252
+        },
+        "nature": "Adamant",
+        "moves": [
+          "Ivy Cudgel",
+          "Play Rough",
+          "Power Whip",
+          "Synthesis"
+        ],
+        "teraType": "Water",
+        "hpType": "Poison"
+      },
+      {
+        "species": "Pecharunt",
+        "item": "Heavy-Duty Boots",
+        "ability": "Poison Puppeteer",
+        "teraType": "Dark",
+        "evs": {
+          "hp": 252,
+          "def": 216,
+          "spe": 40
+        },
+        "nature": "Bold",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Foul Play",
+          "Malignant Chain",
+          "Parting Shot",
+          "Recover"
+        ]
+      },
+      {
+        "species": "Skarmory",
+        "gender": "M",
+        "item": "Heavy-Duty Boots",
+        "ability": "Sturdy",
+        "teraType": "Ghost",
+        "evs": {
+          "hp": 252,
+          "def": 240,
+          "spe": 16
+        },
+        "nature": "Impish",
+        "moves": [
+          "Brave Bird",
+          "Roost",
+          "Spikes",
+          "Whirlwind"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "SD Scor Bootspam Stall",
+    "data": [
+      {
+        "species": "Blissey",
+        "item": "Heavy-Duty Boots",
+        "ability": "Natural Cure",
+        "teraType": "Dark",
+        "evs": {
+          "hp": 4,
+          "def": 252,
+          "spd": 252
+        },
+        "nature": "Calm",
+        "moves": [
+          "Calm Mind",
+          "Seismic Toss",
+          "Soft-Boiled",
+          "Stealth Rock"
+        ]
+      },
+      {
+        "species": "Clodsire",
+        "gender": "M",
+        "item": "Heavy-Duty Boots",
+        "ability": "Unaware",
+        "teraType": "Steel",
+        "evs": {
+          "hp": 248,
+          "def": 8,
+          "spd": 252
+        },
+        "nature": "Careful",
+        "moves": [
+          "Earthquake",
+          "Poison Jab",
+          "Recover",
+          "Spikes"
+        ]
+      },
+      {
+        "species": "Corviknight",
+        "gender": "M",
+        "item": "Rocky Helmet",
+        "ability": "Pressure",
+        "teraType": "Dragon",
+        "evs": {
+          "hp": 252,
+          "def": 136,
+          "spe": 120
+        },
+        "nature": "Bold",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Body Press",
+          "Defog",
+          "Iron Defense",
+          "Roost"
+        ]
+      },
+      {
+        "species": "Dondozo",
+        "gender": "M",
+        "item": "Heavy-Duty Boots",
+        "ability": "Unaware",
+        "teraType": "Fighting",
+        "evs": {
+          "hp": 252,
+          "def": 248,
+          "spd": 8
+        },
+        "nature": "Impish",
+        "moves": [
+          "Curse",
+          "Rest",
+          "Sleep Talk",
+          "Waterfall"
+        ]
+      },
+      {
+        "species": "Gliscor",
+        "gender": "M",
+        "item": "Toxic Orb",
+        "ability": "Poison Heal",
+        "teraType": "Normal",
+        "evs": {
+          "hp": 244,
+          "def": 36,
+          "spd": 220,
+          "spe": 8
+        },
+        "nature": "Jolly",
+        "moves": [
+          "Facade",
+          "Knock Off",
+          "Protect",
+          "Swords Dance"
+        ]
+      },
+      {
+        "species": "Toxapex",
+        "gender": "M",
+        "item": "Heavy-Duty Boots",
+        "ability": "Regenerator",
+        "teraType": "Steel",
+        "evs": {
+          "hp": 248,
+          "def": 136,
+          "spd": 124
+        },
+        "nature": "Bold",
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "Haze",
+          "Recover",
+          "Toxic",
+          "Toxic Spikes"
+        ]
+      }
+    ]
+  }
+]

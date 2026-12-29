@@ -1,0 +1,824 @@
+{
+    "validation_version": 3,
+    "normalization": "Partial IV objects filled with 31",
+    "formats": {
+        "gen9ou": {
+            "format": "gen9ou",
+            "total_candidates": 50,
+            "legal_candidates": 50,
+            "rejected_candidates": 0,
+            "results": [
+                {
+                    "rank": 1,
+                    "name": "PokemonPilot Original 34",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 2,
+                    "name": "PokemonPilot Original 4",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 3,
+                    "name": "PokemonPilot Original 43",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 4,
+                    "name": "PokemonPilot Original 24",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 5,
+                    "name": "PokemonPilot Original 18",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 6,
+                    "name": "PokemonPilot Original 45",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 7,
+                    "name": "PokemonPilot Original 47",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 8,
+                    "name": "PokemonPilot Original 17",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 9,
+                    "name": "PokemonPilot Original 42",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 10,
+                    "name": "PokemonPilot Original 2",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 11,
+                    "name": "PokemonPilot Original 48",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 12,
+                    "name": "PokemonPilot Original 15",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 13,
+                    "name": "PokemonPilot Original 40",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 14,
+                    "name": "PokemonPilot Original 39",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 15,
+                    "name": "PokemonPilot Original 6",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 16,
+                    "name": "PokemonPilot Original 36",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 17,
+                    "name": "PokemonPilot Original 49",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 18,
+                    "name": "PokemonPilot Original 28",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 19,
+                    "name": "PokemonPilot Original 20",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 20,
+                    "name": "PokemonPilot Original 8",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 21,
+                    "name": "PokemonPilot Original 25",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 22,
+                    "name": "PokemonPilot Original 16",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 23,
+                    "name": "PokemonPilot Original 41",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 24,
+                    "name": "PokemonPilot Original 7",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 25,
+                    "name": "PokemonPilot Original 46",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 26,
+                    "name": "PokemonPilot Original 10",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 27,
+                    "name": "PokemonPilot Original 38",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 28,
+                    "name": "PokemonPilot Original 21",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 29,
+                    "name": "PokemonPilot Original 29",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 30,
+                    "name": "PokemonPilot Original 31",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 31,
+                    "name": "PokemonPilot Original 50",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 32,
+                    "name": "PokemonPilot Original 11",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 33,
+                    "name": "PokemonPilot Original 12",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 34,
+                    "name": "PokemonPilot Original 32",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 35,
+                    "name": "PokemonPilot Original 30",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 36,
+                    "name": "PokemonPilot Original 44",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 37,
+                    "name": "PokemonPilot Original 26",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 38,
+                    "name": "PokemonPilot Original 27",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 39,
+                    "name": "PokemonPilot Original 13",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 40,
+                    "name": "PokemonPilot Original 23",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 41,
+                    "name": "PokemonPilot Original 3",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 42,
+                    "name": "PokemonPilot Original 37",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 43,
+                    "name": "PokemonPilot Original 9",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 44,
+                    "name": "PokemonPilot Original 35",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 45,
+                    "name": "PokemonPilot Original 1",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 46,
+                    "name": "PokemonPilot Original 22",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 47,
+                    "name": "PokemonPilot Original 14",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 48,
+                    "name": "PokemonPilot Original 19",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 49,
+                    "name": "PokemonPilot Original 5",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 50,
+                    "name": "PokemonPilot Original 33",
+                    "format": "gen9ou",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                }
+            ],
+            "legal_candidates_file": "C:\\Users\\murug\\Desktop\\PokemonPilot\\data\\competitive\\generated\\gen9ou_legal_candidates.json"
+        },
+        "gen9nationaldex": {
+            "format": "gen9nationaldex",
+            "total_candidates": 50,
+            "legal_candidates": 50,
+            "rejected_candidates": 0,
+            "results": [
+                {
+                    "rank": 1,
+                    "name": "PokemonPilot Original 32",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 2,
+                    "name": "PokemonPilot Original 17",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 3,
+                    "name": "PokemonPilot Original 24",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 4,
+                    "name": "PokemonPilot Original 45",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 5,
+                    "name": "PokemonPilot Original 16",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 6,
+                    "name": "PokemonPilot Original 1",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 7,
+                    "name": "PokemonPilot Original 28",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 8,
+                    "name": "PokemonPilot Original 23",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 9,
+                    "name": "PokemonPilot Original 44",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 10,
+                    "name": "PokemonPilot Original 48",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 11,
+                    "name": "PokemonPilot Original 20",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 12,
+                    "name": "PokemonPilot Original 31",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 13,
+                    "name": "PokemonPilot Original 21",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 14,
+                    "name": "PokemonPilot Original 50",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 15,
+                    "name": "PokemonPilot Original 46",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 16,
+                    "name": "PokemonPilot Original 42",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 17,
+                    "name": "PokemonPilot Original 27",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 18,
+                    "name": "PokemonPilot Original 18",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 19,
+                    "name": "PokemonPilot Original 9",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 20,
+                    "name": "PokemonPilot Original 29",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 21,
+                    "name": "PokemonPilot Original 26",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 22,
+                    "name": "PokemonPilot Original 10",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 23,
+                    "name": "PokemonPilot Original 25",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 24,
+                    "name": "PokemonPilot Original 40",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 25,
+                    "name": "PokemonPilot Original 3",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 26,
+                    "name": "PokemonPilot Original 8",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 27,
+                    "name": "PokemonPilot Original 37",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 28,
+                    "name": "PokemonPilot Original 22",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 29,
+                    "name": "PokemonPilot Original 11",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 30,
+                    "name": "PokemonPilot Original 34",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 31,
+                    "name": "PokemonPilot Original 6",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 32,
+                    "name": "PokemonPilot Original 30",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 33,
+                    "name": "PokemonPilot Original 38",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 34,
+                    "name": "PokemonPilot Original 14",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 35,
+                    "name": "PokemonPilot Original 36",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 36,
+                    "name": "PokemonPilot Original 7",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 37,
+                    "name": "PokemonPilot Original 4",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 38,
+                    "name": "PokemonPilot Original 19",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 39,
+                    "name": "PokemonPilot Original 2",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 40,
+                    "name": "PokemonPilot Original 12",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 41,
+                    "name": "PokemonPilot Original 5",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 42,
+                    "name": "PokemonPilot Original 41",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 43,
+                    "name": "PokemonPilot Original 47",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 44,
+                    "name": "PokemonPilot Original 35",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 45,
+                    "name": "PokemonPilot Original 39",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 46,
+                    "name": "PokemonPilot Original 15",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 47,
+                    "name": "PokemonPilot Original 43",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 48,
+                    "name": "PokemonPilot Original 49",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 49,
+                    "name": "PokemonPilot Original 13",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                },
+                {
+                    "rank": 50,
+                    "name": "PokemonPilot Original 33",
+                    "format": "gen9nationaldex",
+                    "valid": true,
+                    "problems": [],
+                    "error": null
+                }
+            ],
+            "legal_candidates_file": "C:\\Users\\murug\\Desktop\\PokemonPilot\\data\\competitive\\generated\\gen9nationaldex_legal_candidates.json"
+        }
+    }
+}

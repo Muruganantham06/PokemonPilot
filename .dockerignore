@@ -1,0 +1,11 @@
+.git
+.venv
+node_modules
+__pycache__
+*.pyc
+data/*.db
+data/*.db-*
+.env
+*.log
+tests
+archive

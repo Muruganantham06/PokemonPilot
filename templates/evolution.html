@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PokémonPilot — AI Team Evolution</title>
+<link rel="icon" type="image/jpeg" href="/static/sirfetchd-logo-3d.jpg">
+<link rel="stylesheet" href="/static/theme.css">
+<script src="/static/theme.js"></script>
+<script src="/static/library.js"></script>
+<style>
+:root{
+  --ps-bg:#22262e;--ps-surface:#2c313c;--ps-panel:#252a33;--ps-input:#1d2128;
+  --ps-border:#454f61;--ps-text:#e9eef5;--ps-muted:#9eacc2;
+  --ps-accent:#4e78b5;--good:#42c88a;--warn:#f0b84e;--bad:#eb6c78;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ps-bg);color:var(--ps-text);font-family:Verdana,Arial,sans-serif;font-size:12.5px;line-height:1.4}
+header{
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  gap:10px;flex-wrap:wrap;padding:8px 18px;background:linear-gradient(180deg,#3d4f69,#2e3b4f);
+  border-bottom:2px solid #5f82b0;box-shadow:0 2px 6px #0006;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:52px;height:52px;border-radius:10px;background:#222b3a;border:none;overflow:hidden;flex-shrink:0}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.brand h1{margin:0;font-size:16px;color:#fff}
+.brand small{color:#c9d7eb;font-size:11px}
+nav{display:flex;gap:5px;flex-wrap:wrap}
+nav a{color:#e0e8f5;text-decoration:none;background:#263242;border:1px solid #4c6485;border-radius:4px;padding:6px 11px;font-size:12px;font-weight:bold}
+nav a:hover{background:#344459}
+nav a.active{background:#5f82b0;border-color:#91b3e0;color:#fff}
+
+.wrap{max-width:1320px;margin:0 auto;padding:14px 16px 50px}
+.box{background:var(--ps-surface);border:1px solid var(--ps-border);border-radius:6px;padding:14px;margin-bottom:14px}
+.box-title{font-size:11.5px;font-weight:bold;text-transform:uppercase;letter-spacing:.5px;color:#9cc0f2;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+select,input,button{font-family:inherit;font-size:12.5px;color:var(--ps-text);background:var(--ps-input);border:1px solid #505b70;border-radius:4px;padding:7px 9px}
+button{cursor:pointer;font-weight:bold;background:#374050;border:1px solid #58657c}
+button:hover{background:#445064}
+button:disabled{opacity:.55;cursor:not-allowed}
+.primary{background:linear-gradient(180deg,#5982bd,#41669c);border-color:#7ba4de;color:#fff}
+.primary:hover{background:linear-gradient(180deg,#6892cf,#4d74ad)}
+.mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.mode-btn{padding:11px;text-align:center;background:#242a35;border:1px solid #455166;border-radius:5px;font-size:13px}
+.mode-btn.active{background:#324a6e;border-color:#84b0f0;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11px;color:#b1c2db;font-weight:bold}
+.lock-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.lock-chip{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--ps-panel);border:1px solid #3f4a5e;border-radius:4px;cursor:pointer;font-size:12px}
+.lock-chip img{width:28px;height:26px;object-fit:contain;image-rendering:pixelated}
+.progress-wrap{height:14px;background:#181c23;border:1px solid #455268;border-radius:4px;overflow:hidden;margin:8px 0}
+.progress-fill{height:100%;background:linear-gradient(90deg,#4e78b5,#42c88a);transition:width .25s}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--ps-panel);border:1px solid #3f4a5e;border-radius:5px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:22px;color:#fff}
+.kpi.good b{color:var(--good)}
+.kpi span{font-size:11px;color:var(--ps-muted)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:7px 8px;border-bottom:1px solid #364052;text-align:left}
+th{background:#303d52;color:#dce8fa;font-size:11px;text-transform:uppercase}
+.poke-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.poke-card{background:var(--ps-panel);border:1px solid #3f4a5e;border-radius:5px;padding:9px;display:flex;gap:8px;align-items:center}
+.poke-card img{width:48px;height:44px;object-fit:contain;image-rendering:pixelated;flex-shrink:0}
+.disclaimer{background:#2d2a1f;border:1px solid #75683d;color:#f0dfaa;border-radius:5px;padding:9px 12px;font-size:11.5px;margin-top:10px}
+.change-item{padding:7px 10px;background:var(--ps-panel);border-left:3px solid var(--good);border-radius:3px;margin-bottom:6px}
+.err{background:#422126;border:1px solid #eb6c78;color:#ffc4ce;padding:10px;border-radius:5px;margin-bottom:12px;display:none}
+@media(max-width:900px){.grid,.kpi-grid,.poke-grid,.lock-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.grid,.kpi-grid,.poke-grid,.lock-grid,.mode-tabs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><img src="/static/sirfetchd-logo-3d.jpg" alt="PokémonPilot 3D Sirfetch'd"></div>
+    <div>
+      <h1>PokémonPilot</h1>
+      <small>AI Team Evolution Engine (Local BattleStream)</small>
+    </div>
+  </div>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/generator">Generator</a>
+    <a href="/team">Team</a>
+    <a href="/calculator">Calc</a>
+    <a href="/evolution" class="active">Evolve</a>
+    <a href="/arena">Arena</a>
+    <a href="/history">History</a>
+    <a href="/analytics">Stats</a>
+    <a href="/battle">Live</a>
+    <a href="/live-coach">Coach</a>
+    <a href="/settings">⚙</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div id="errBox" class="err"></div>
+
+  <section class="box">
+    <div class="box-title"><span>Optimization Mode & Settings</span></div>
+    <div class="mode-tabs">
+      <button type="button" class="mode-btn active" id="modeScratch" onclick="setMode('scratch')">Mode A · Create Team from Scratch</button>
+      <button type="button" class="mode-btn" id="modeImprove" onclick="setMode('improve')">Mode B · Improve My Existing Team</button>
+    </div>
+
+    <div class="grid">
+      <div class="field"><label>Format</label>
+        <select id="format">
+          <option value="gen9ou">Gen 9 OU</option>
+          <option value="gen9nationaldex">National Dex OU</option>
+        </select>
+      </div>
+      <div class="field"><label>Playstyle</label>
+        <select id="playstyle">
+          <option value="any">Best Overall</option>
+          <option value="balanced">Balance</option>
+          <option value="hyper_offense">Hyper Offense</option>
+          <option value="bulky_offense">Bulky Offense</option>
+          <option value="stall">Stall</option>
+          <option value="hazard_stack">Hazard Stack</option>
+          <option value="volt_turn">Volt-Turn</option>
+          <option value="rain">Rain</option>
+          <option value="sun">Sun</option>
+          <option value="sand">Sand</option>
+          <option value="snow">Snow / Veil</option>
+        </select>
+      </div>
+      <div class="field"><label>Battles per Candidate</label>
+        <select id="battles">
+          <option value="25" selected>25 battles (Fast)</option>
+          <option value="100">100 battles (Balanced)</option>
+          <option value="250">250 battles (Deep)</option>
+          <option value="500">500 battles (Rigorous)</option>
+        </select>
+      </div>
+      <div class="field"><label>Candidates × Generations</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+          <select id="candidates"><option value="2">2 cand</option><option value="3" selected>3 cand</option><option value="4">4 cand</option><option value="5">5 cand</option></select>
+          <select id="generations"><option value="1">1 gen</option><option value="2" selected>2 gen</option><option value="3">3 gen</option><option value="4">4 gen</option></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:10px">
+      <div class="field"><label>Required Pokémon (comma-separated, kept unchanged)</label>
+        <input id="requiredInput" placeholder="e.g. Great Tusk, Gholdengo">
+      </div>
+      <div class="field"><label>Excluded Pokémon (comma-separated, never used)</label>
+        <input id="excludedInput" placeholder="e.g. Kingambit">
+      </div>
+    </div>
+
+    <div id="improveTeamBox" style="display:none;margin-top:12px">
+      <div class="box-title" style="margin-bottom:6px">
+        <span>Your Active Team — Check Pokémon to Lock / Preserve</span>
+        <span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <button type="button" onclick="loadRandomSampleForEvo()" style="padding:4px 9px;font-size:11px;text-transform:none">🎲 Random Sample</button>
+          <select id="evoLibSelect" onchange="loadLibraryForEvo(this.value)" style="max-width:230px;font-weight:normal;text-transform:none"><option value="">Load from Library…</option></select>
+        </span>
+      </div>
+      <div id="lockGrid" class="lock-grid"></div>
+    </div>
+
+    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <button id="startBtn" class="primary" style="padding:10px 22px;font-size:14px" onclick="startEvolution()">▶ Start Team Evolution</button>
+      <span style="font-size:11.5px;color:var(--ps-muted)">Runs locally via Pokémon Showdown's official <b>BattleStream</b> in a background worker.</span>
+    </div>
+  </section>
+
+  <section id="progressBox" class="box" style="display:none">
+    <div class="box-title"><span>Live Evolution Progress</span><span id="progPct">0%</span></div>
+    <div class="progress-wrap"><div class="progress-fill" id="progBar" style="width:0%"></div></div>
+    <div id="progMsg" style="color:#c9d8f0;font-size:12.5px">Starting...</div>
+  </section>
+
+  <section id="reportArea" style="display:none"></section>
+</main>
+
+<script>
+let mode = "scratch";
+let savedTeam = [];
+let spriteMap = {};
+let itemSprites = {};
+let pollTimer = null;
+let lastResult = null;
+
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function spriteSlug(n){const l=String(n||"").toLowerCase().trim();return spriteMap[l]||spriteMap[l.replace(/[^a-z0-9]/g,"")]||l.replace(/[^a-z0-9]/g,"");}
+function itemIcon(n,sz=18){const l=String(n||"").toLowerCase().trim();const num=typeof itemSprites[l]==="number"?itemSprites[l]:(typeof itemSprites[l.replace(/[^a-z0-9]/g,"")]==="number"?itemSprites[l.replace(/[^a-z0-9]/g,"")]:-1);if(num<0)return"";const t=Math.floor(num/16)*24,lf=(num%16)*24;return`<span style="display:inline-block;width:${sz}px;height:${sz}px;overflow:hidden;vertical-align:-4px"><span style="display:block;width:24px;height:24px;background:transparent url(https://play.pokemonshowdown.com/sprites/itemicons-sheet.png) no-repeat -${lf}px -${t}px;image-rendering:pixelated;transform:scale(${sz/24});transform-origin:top left"></span></span>`;}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById("modeScratch").classList.toggle("active", m === "scratch");
+  document.getElementById("modeImprove").classList.toggle("active", m === "improve");
+  document.getElementById("improveTeamBox").style.display = m === "improve" ? "block" : "none";
+}
+
+function renderLockGrid() {
+  const box = document.getElementById("lockGrid");
+  if (savedTeam.length !== 6) {
+    box.innerHTML = `<div style="grid-column:1/-1;color:#ffd08a;font-size:12px">Need a 6-Pokémon saved team for Mode B. <a href="/generator" style="color:#7cc4ff">Generate one</a> or <a href="/team" style="color:#7cc4ff">build one</a> first!</div>`;
+    return;
+  }
+  box.innerHTML = savedTeam.map(p => `
+    <label class="lock-chip">
+      <input type="checkbox" class="lock-cb" value="${esc(p.name||p.species)}" style="accent-color:#5f82b0">
+      <img src="https://play.pokemonshowdown.com/sprites/gen5/${encodeURIComponent(spriteSlug(p.name||p.species))}.png" alt="" onerror="this.style.visibility='hidden'">
+      <span><b>${esc(p.name||p.species)}</b><br><small style="color:var(--ps-muted)">${esc(p.item||"No item")}</small></span>
+    </label>
+  `).join("");
+}
+
+async function startEvolution() {
+  const err = document.getElementById("errBox");
+  err.style.display = "none";
+  const reqText = document.getElementById("requiredInput").value;
+  const required = reqText.split(",").map(s=>s.trim()).filter(Boolean);
+  if (mode === "improve") {
+    document.querySelectorAll(".lock-cb:checked").forEach(cb => {
+      if (!required.includes(cb.value)) required.push(cb.value);
+    });
+  }
+  const excluded = document.getElementById("excludedInput").value.split(",").map(s=>s.trim()).filter(Boolean);
+
+  document.getElementById("startBtn").disabled = true;
+  document.getElementById("progressBox").style.display = "block";
+  document.getElementById("reportArea").style.display = "none";
+  document.getElementById("progBar").style.width = "4%";
+  document.getElementById("progPct").textContent = "4%";
+  document.getElementById("progMsg").textContent = "Submitting evolution job...";
+
+  try {
+    const res = await fetch("/api/evolution/start", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        format: document.getElementById("format").value,
+        mode,
+        playstyle: document.getElementById("playstyle").value,
+        battles_per_candidate: Number(document.getElementById("battles").value) || 25,
+        candidates: Number(document.getElementById("candidates").value) || 3,
+        generations: Number(document.getElementById("generations").value) || 2,
+        required,
+        excluded,
+        base_team: mode === "improve" ? savedTeam : undefined,
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Could not start evolution");
+    pollJob(data.job_id);
+  } catch (e) {
+    err.style.display = "block"; err.textContent = e.message;
+    document.getElementById("startBtn").disabled = false;
+  }
+}
+
+function pollJob(jobId) {
+  clearInterval(pollTimer);
+  pollTimer = setInterval(async () => {
+    try {
+      const res = await fetch(`/api/evolution/job/${encodeURIComponent(jobId)}`);
+      const job = await res.json();
+      document.getElementById("progBar").style.width = `${job.progress || 0}%`;
+      document.getElementById("progPct").textContent = `${job.progress || 0}%`;
+      document.getElementById("progMsg").textContent = job.message || "";
+      if (job.status === "completed") {
+        clearInterval(pollTimer);
+        document.getElementById("startBtn").disabled = false;
+        lastResult = job.result;
+        renderReport(job.result);
+      } else if (job.status === "failed") {
+        clearInterval(pollTimer);
+        document.getElementById("startBtn").disabled = false;
+        const err = document.getElementById("errBox");
+        err.style.display = "block"; err.textContent = job.error || "Evolution failed.";
+      }
+    } catch {}
+  }, 600);
+}
+
+function renderReport(r) {
+  const b = r.baseline_stats, o = r.optimized_stats;
+  const deltaSign = r.win_rate_delta > 0 ? "+" : "";
+  const area = document.getElementById("reportArea");
+  area.style.display = "block";
+  area.innerHTML = `
+    <div class="box">
+      <div class="box-title">
+        <span>Final Evolution Report (${esc(r.format_label)} · ${r.battles_per_candidate} battles/candidate)</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button onclick="saveOptimizedToLibrary()" id="evoSaveLibBtn">📚 Save Optimized</button>
+          <button onclick="copyPaste()">Copy Showdown</button>
+          <button onclick="openInBuilder()" class="primary">Open in Team Builder</button>
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><b>${b.win_rate}%</b><span>Baseline (${b.wins}W–${b.losses}L)${r.baseline_ci_95?`<br>95% CI: ${r.baseline_ci_95[0]}–${r.baseline_ci_95[1]}%`:""}</span></div>
+        <div class="kpi good"><b>${o.win_rate}%</b><span>Optimized (${o.wins}W–${o.losses}L)${r.optimized_ci_95?`<br>95% CI: ${r.optimized_ci_95[0]}–${r.optimized_ci_95[1]}%`:""}</span></div>
+        <div class="kpi ${r.win_rate_delta>=0?"good":""}"><b>${deltaSign}${r.win_rate_delta}%</b><span>Win Rate Delta<br>${r.trials_tested ?? 0} trials · ${r.rejected_illegal ?? 0} illegal skipped</span></div>
+        <div class="kpi"><b>${o.avg_turns}</b><span>Avg Turns / Battle</span></div>
+      </div>
+
+      ${r.confidence_note ? `<div style="background:#1c2d42;border:1px solid #4e78b5;color:#cfe3ff;padding:8px 11px;border-radius:5px;font-size:12px;margin-bottom:10px"><b>Statistical Note:</b> ${esc(r.confidence_note)}</div>` : ""}
+
+      ${renderHistoryChart(r.history || [])}
+
+      ${(r.remaining_weaknesses || []).length ? `
+        <div style="margin-bottom:12px;font-size:12px">
+          <b style="color:#ffd08a">Remaining Weaknesses (&lt;50% WR):</b>
+          ${r.remaining_weaknesses.map(w => `<span style="display:inline-block;margin:2px 4px 0 0;padding:2px 8px;border-radius:99px;background:#422126;border:1px solid #c96570;color:#ffc4ce;font-size:11px">${esc(w.archetype)} (${w.win_rate}%, ${w.wins}W–${w.losses}L)</span>`).join("")}
+        </div>
+      ` : ""}
+
+      <div class="box-title"><span>Optimized Team</span></div>
+      <div class="poke-grid">
+        ${r.optimized_team.map(p => `
+          <div class="poke-card">
+            <img src="https://play.pokemonshowdown.com/sprites/gen5/${encodeURIComponent(p.sprite || spriteSlug(p.name))}.png" alt="" onerror="this.style.visibility='hidden'">
+            <div style="min-width:0">
+              <div style="font-weight:bold;color:#fff">${esc(p.name)}</div>
+              <div style="font-size:11px;color:#b2c4de">${itemIcon(p.item,16)} ${esc(p.item||"No item")} · ${esc(p.ability||"")}</div>
+              <div style="font-size:10.5px;color:var(--ps-muted);margin-top:2px">${esc((p.moves||[]).join(" / "))}</div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px">
+        <div>
+          <div class="box-title"><span>Generation History</span></div>
+          <table>
+            <thead><tr><th>Gen</th><th>Win Rate</th><th>Record</th><th>Change</th></tr></thead>
+            <tbody>
+              ${r.history.map(h => `<tr><td><b>${esc(h.label)}</b></td><td><b>${h.win_rate}%</b></td><td>${h.wins}W–${h.losses}L</td><td>${esc(h.change)}</td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div class="box-title"><span>Matchup Performance by Archetype</span></div>
+          <table>
+            <thead><tr><th>Archetype</th><th>Win Rate</th><th>Record</th></tr></thead>
+            <tbody>
+              ${(o.matchups||[]).map(m => `<tr><td>${esc(m.archetype)}</td><td><b>${m.win_rate}%</b></td><td>${m.wins}W–${m.losses}L</td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="margin-top:14px">
+        <div class="box-title"><span>Changes Made & Reasons</span></div>
+        ${(r.changes||[]).length
+          ? r.changes.map(c => `<div class="change-item"><b>${esc(c.summary)}</b><br><small style="color:var(--ps-muted)">${esc(c.reason)}</small></div>`).join("")
+          : `<div style="color:var(--ps-muted)">Original team already outperformed all tested mutations!</div>`}
+      </div>
+
+      ${(r.trial_log || []).length ? `
+        <details style="margin-top:12px">
+          <summary style="cursor:pointer;font-weight:bold;color:#9cc0f2;font-size:12px">Full Mutation Trial Log (${r.trial_log.length} tested)</summary>
+          <div style="overflow-x:auto;margin-top:6px">
+            <table>
+              <thead><tr><th>Gen</th><th>Mutation</th><th>Status</th><th>WR</th><th>Delta</th><th>Diagnosis / Reason</th></tr></thead>
+              <tbody>
+                ${r.trial_log.map(t => `
+                  <tr>
+                    <td>${t.generation}</td>
+                    <td>${esc(t.change)}</td>
+                    <td style="color:${t.status==='accepted'?'var(--good)':t.status==='illegal'?'var(--warn)':'var(--ps-muted)'};font-weight:bold">${esc(t.status)}</td>
+                    <td>${t.win_rate !== null && t.win_rate !== undefined ? `${t.win_rate}%` : "—"}</td>
+                    <td>${t.delta !== null && t.delta !== undefined ? `${t.delta>0?"+":""}${t.delta}%` : "—"}</td>
+                    <td>${esc(t.reason || "")}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      ` : ""}
+
+      <div class="disclaimer">⚠ ${esc(r.disclaimer)}</div>
+    </div>
+  `;
+}
+
+function renderHistoryChart(history) {
+  if (!history || history.length < 2) return "";
+  const W = 680, H = 150, padL = 42, padR = 18, padT = 18, padB = 28;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const xAt = i => padL + (history.length === 1 ? plotW / 2 : (i / (history.length - 1)) * plotW);
+  const yAt = v => padT + plotH - (Math.max(0, Math.min(100, Number(v) || 0)) / 100) * plotH;
+
+  const linePts = history.map((h, i) => `${xAt(i).toFixed(1)},${yAt(h.win_rate).toFixed(1)}`).join(" ");
+  const hasCI = history.every(h => typeof h.ci_low === "number" && typeof h.ci_high === "number");
+  const ciPoly = hasCI
+    ? [
+        ...history.map((h, i) => `${xAt(i).toFixed(1)},${yAt(h.ci_high).toFixed(1)}`),
+        ...history.slice().reverse().map((h, i) => `${xAt(history.length - 1 - i).toFixed(1)},${yAt(h.ci_low).toFixed(1)}`)
+      ].join(" ")
+    : "";
+
+  const gridLines = [0, 25, 50, 75, 100].map(pct => `
+    <line x1="${padL}" y1="${yAt(pct).toFixed(1)}" x2="${W - padR}" y2="${yAt(pct).toFixed(1)}" stroke="#3b465a" stroke-dasharray="${pct===50?"4,3":"none"}" stroke-width="1"/>
+    <text x="${padL - 6}" y="${(yAt(pct) + 4).toFixed(1)}" text-anchor="end" fill="#9eacc2" font-size="10">${pct}%</text>
+  `).join("");
+
+  const dots = history.map((h, i) => `
+    <circle cx="${xAt(i).toFixed(1)}" cy="${yAt(h.win_rate).toFixed(1)}" r="4.5" fill="${h.accepted ? "#42c88a" : "#7ea6e0"}" stroke="#1c222d" stroke-width="1.5"/>
+    <text x="${xAt(i).toFixed(1)}" y="${(yAt(h.win_rate) - 8).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">${h.win_rate}%</text>
+    <text x="${xAt(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#9eacc2" font-size="10">${esc(h.label)}</text>
+  `).join("");
+
+  return `
+    <div style="background:var(--ps-panel);border:1px solid #3f4a5e;border-radius:6px;padding:8px 10px;margin-bottom:12px">
+      <div style="font-size:10.5px;color:#9cc0f2;font-weight:bold;text-transform:uppercase;margin-bottom:4px">Win-Rate Progression${hasCI ? " (shaded 95% Wilson CI)" : ""}</div>
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-height:175px;display:block">
+        ${gridLines}
+        ${ciPoly ? `<polygon points="${ciPoly}" fill="#4e78b5" fill-opacity="0.22"/>` : ""}
+        <polyline points="${linePts}" fill="none" stroke="#42c88a" stroke-width="2.5" stroke-linejoin="round"/>
+        ${dots}
+      </svg>
+    </div>
+  `;
+}
+
+function copyPaste() {
+  if (!lastResult) return;
+  navigator.clipboard.writeText(lastResult.showdown_paste || "").then(() => alert("Copied Showdown paste!"));
+}
+function openInBuilder() {
+  if (!lastResult) return;
+  localStorage.setItem("pokemonpilot-team", JSON.stringify({format: lastResult.format, team: lastResult.optimized_team}));
+  window.location.href = "/team";
+}
+
+async function loadRandomSampleForEvo() {
+  const fmt = document.getElementById("format").value;
+  try {
+    const res = await fetch(`/api/team/random-sample?format=${encodeURIComponent(fmt)}`);
+    const data = await res.json();
+    if (!res.ok || !(data.team || []).length) throw new Error(data.error || "No sample team available.");
+    savedTeam = data.team;
+    renderLockGrid();
+  } catch (e) {
+    const err = document.getElementById("errBox");
+    err.style.display = "block"; err.textContent = e.message;
+  }
+}
+
+async function loadLibraryForEvo(teamId) {
+  if (!teamId || !window.PokemonPilotLib) return;
+  try {
+    const data = await window.PokemonPilotLib.loadTeam(teamId);
+    savedTeam = data.team || [];
+    document.getElementById("format").value = data.format;
+    renderLockGrid();
+  } catch (e) {
+    const err = document.getElementById("errBox");
+    err.style.display = "block"; err.textContent = e.message;
+  }
+}
+
+async function saveOptimizedToLibrary() {
+  if (!lastResult?.optimized_team?.length || !window.PokemonPilotLib) return;
+  const name = prompt("Save optimized team as:", `Evolved ${lastResult.format_label || "OU"} (${lastResult.optimized_stats?.win_rate ?? 0}% WR)`);
+  if (!name || !name.trim()) return;
+  const btn = document.getElementById("evoSaveLibBtn");
+  if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
+  try {
+    await window.PokemonPilotLib.saveTeam({
+      name: name.trim(),
+      format: lastResult.format,
+      team: lastResult.optimized_team,
+      notes: `Evolved WR: ${lastResult.optimized_stats?.win_rate ?? 0}% (Delta ${lastResult.win_rate_delta >= 0 ? "+" : ""}${lastResult.win_rate_delta}%)`
+    });
+    if (btn) btn.textContent = "✓ Saved!";
+    window.PokemonPilotLib.populateSelect(document.getElementById("evoLibSelect"), { placeholder: "Load from Library…" });
+  } catch (e) {
+    const err = document.getElementById("errBox");
+    err.style.display = "block"; err.textContent = e.message;
+    if (btn) { btn.disabled = false; btn.textContent = "📚 Save Optimized"; }
+  }
+}
+
+(async () => {
+  try {
+    const [sp, it] = await Promise.all([fetch("/api/sprite-map").then(r=>r.json()), fetch("/api/item-sprites").then(r=>r.json())]);
+    spriteMap = sp; itemSprites = it;
+  } catch {}
+  try {
+    const raw = localStorage.getItem("pokemonpilot-team");
+    if (raw) {
+      const s = JSON.parse(raw);
+      savedTeam = s.team || [];
+      if (s.format) document.getElementById("format").value = s.format === "nationaldex" ? "gen9nationaldex" : s.format;
+    }
+  } catch {}
+  renderLockGrid();
+  if (window.PokemonPilotLib) {
+    window.PokemonPilotLib.populateSelect(document.getElementById("evoLibSelect"), { placeholder: "Load from Library…" });
+  }
+})();
+</script>
+</body>
+</html>

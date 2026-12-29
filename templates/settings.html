@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PokémonPilot — Settings</title>
+<link rel="icon" type="image/jpeg" href="/static/sirfetchd-logo-3d.jpg">
+<link rel="stylesheet" href="/static/theme.css">
+<script src="/static/theme.js"></script>
+<style>
+:root{--ps-bg:#22262e;--ps-surface:#2c313c;--ps-panel:#252a33;--ps-input:#1d2128;--ps-border:#454f61;--ps-text:#e9eef5;--ps-muted:#9eacc2;--good:#42c88a;--warn:#f0b84e}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ps-bg);color:var(--ps-text);font-family:Verdana,Arial,sans-serif;font-size:12.5px}
+header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 16px;background:linear-gradient(180deg,#3d4f69,#2e3b4f);border-bottom:2px solid #5f82b0}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:50px;height:50px;border-radius:10px;overflow:hidden;flex-shrink:0}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.brand h1{margin:0;font-size:16px;color:#fff}.brand small{color:#c9d7eb;font-size:11px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#e0e8f5;text-decoration:none;background:#263242;border:1px solid #4c6485;border-radius:4px;padding:5px 8px;font-size:11.5px;font-weight:bold}
+nav a.active{background:#5f82b0;border-color:#91b3e0;color:#fff}
+.wrap{max-width:960px;margin:0 auto;padding:16px 16px 50px}
+.box{background:var(--ps-surface);border:1px solid var(--ps-border);border-radius:6px;padding:16px;margin-bottom:14px}
+.title{font-size:11.5px;font-weight:bold;text-transform:uppercase;letter-spacing:.5px;color:#9cc0f2;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11.5px;color:#b2c4de;font-weight:bold}
+select,input,button{font-family:inherit;font-size:13px;color:var(--ps-text);background:var(--ps-input);border:1px solid #505b70;border-radius:4px;padding:8px 10px}
+button.primary{background:linear-gradient(180deg,#5982bd,#41669c);border-color:#7ba4de;color:#fff;font-weight:bold;cursor:pointer;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:7px 8px;border-bottom:1px solid #364052;text-align:left}
+th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
+.ok{color:var(--good);font-weight:bold}.perm{color:var(--warn);font-weight:bold}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><img src="/static/sirfetchd-logo-3d.jpg" alt="PokémonPilot"></div>
+    <div><h1>PokémonPilot</h1><small>Platform Settings & Adapter Status</small></div>
+  </div>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/generator">Generator</a>
+    <a href="/team">Team</a>
+    <a href="/calculator">Calc</a>
+    <a href="/evolution">Evolve</a>
+    <a href="/arena">Arena</a>
+    <a href="/history">History</a>
+    <a href="/analytics">Stats</a>
+    <a href="/battle">Live</a>
+    <a href="/settings" class="active">⚙</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="box">
+    <div class="title">User Preferences (Saved Locally in Browser)</div>
+    <div class="grid">
+      <div class="field"><label>Default Format</label>
+        <select id="defFormat"><option value="gen9ou">Gen 9 OU</option><option value="gen9nationaldex">National Dex OU</option></select>
+      </div>
+      <div class="field"><label>Default PokéPaste Author</label>
+        <input id="defAuthor" value="PokemonPilot">
+      </div>
+      <div class="field"><label>Adaptive Battle Elo — Default Max</label>
+        <input id="thDef" type="number" value="1300" min="1000" max="2000">
+      </div>
+      <div class="field"><label>Adaptive Battle Elo — High Max</label>
+        <input id="thHigh" type="number" value="1650" min="1100" max="2200">
+      </div>
+      <div class="field"><label>Default Auto Battle Limit</label>
+        <select id="defLimit"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select>
+      </div>
+      <div class="field"><label>Showdown Theme</label>
+        <select id="themeSelect" onchange="window.PPTheme && window.PPTheme.set(this.value)">
+          <option value="dark">Dark (Showdown Slate)</option>
+          <option value="light">Light (Classic Showdown)</option>
+        </select>
+      </div>
+    </div>
+    <button class="primary" onclick="saveSettings()">Save Settings</button>
+    <span id="savedMsg" style="margin-left:10px;color:var(--good);font-size:12px"></span>
+  </section>
+
+  <section class="box">
+    <div class="title">Platform Recognition & Execution Adapters</div>
+    <table>
+      <thead><tr><th>Adapter</th><th>Recognition</th><th>Can Auto-Act?</th><th>Status</th><th>Notes</th></tr></thead>
+      <tbody id="adaptersBody"></tbody>
+    </table>
+  </section>
+</main>
+
+<script>
+function saveSettings() {
+  if (window.PPTheme) window.PPTheme.set(document.getElementById("themeSelect").value);
+  localStorage.setItem("pokemonpilot-battle-settings", JSON.stringify({
+    default_max: Number(document.getElementById("thDef").value) || 1300,
+    high_max: Number(document.getElementById("thHigh").value) || 1650,
+    auto_level: true,
+    level: "default"
+  }));
+  localStorage.setItem("pokemonpilot-prefs", JSON.stringify({
+    format: document.getElementById("defFormat").value,
+    author: document.getElementById("defAuthor").value.trim() || "PokemonPilot",
+    battle_limit: Number(document.getElementById("defLimit").value) || 1,
+  }));
+  document.getElementById("savedMsg").textContent = "✓ Settings saved!";
+}
+
+(async () => {
+  try {
+    const bs = JSON.parse(localStorage.getItem("pokemonpilot-battle-settings") || "{}");
+    if (bs.default_max) document.getElementById("thDef").value = bs.default_max;
+    if (bs.high_max) document.getElementById("thHigh").value = bs.high_max;
+    const pr = JSON.parse(localStorage.getItem("pokemonpilot-prefs") || "{}");
+    if (pr.format) document.getElementById("defFormat").value = pr.format;
+    if (pr.author) document.getElementById("defAuthor").value = pr.author;
+    if (pr.battle_limit) document.getElementById("defLimit").value = pr.battle_limit;
+  } catch {}
+
+  const d = await (await fetch("/api/battle/adapters")).json();
+  document.getElementById("adaptersBody").innerHTML = (d.adapters||[]).map(a => `
+    <tr>
+      <td><b>${a.platform}</b></td>
+      <td>${a.recognition}</td>
+      <td>${a.can_execute_actions ? "Yes (Local)" : "No"}</td>
+      <td class="${a.status==='active'?'ok':'perm'}">${a.status}</td>
+      <td>${a.notes}</td>
+    </tr>
+  `).join("");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PokémonPilot — Battle History & Stats</title>
+<link rel="icon" type="image/jpeg" href="/static/sirfetchd-logo-3d.jpg">
+<link rel="stylesheet" href="/static/theme.css">
+<script src="/static/theme.js"></script>
+<style>
+:root{--ps-bg:#22262e;--ps-surface:#2c313c;--ps-panel:#252a33;--ps-border:#454f61;--ps-text:#e9eef5;--ps-muted:#9eacc2;--good:#42c88a;--warn:#f0b84e;--bad:#eb6c78}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ps-bg);color:var(--ps-text);font-family:Verdana,Arial,sans-serif;font-size:12.5px}
+header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 16px;background:linear-gradient(180deg,#3d4f69,#2e3b4f);border-bottom:2px solid #5f82b0}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:50px;height:50px;border-radius:10px;overflow:hidden;flex-shrink:0}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.brand h1{margin:0;font-size:16px;color:#fff}.brand small{color:#c9d7eb;font-size:11px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#e0e8f5;text-decoration:none;background:#263242;border:1px solid #4c6485;border-radius:4px;padding:5px 9px;font-size:11.5px;font-weight:bold}
+nav a.active{background:#5f82b0;border-color:#91b3e0;color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:14px 16px 50px}
+.box{background:var(--ps-surface);border:1px solid var(--ps-border);border-radius:6px;padding:14px;margin-bottom:14px}
+.title{font-size:11.5px;font-weight:bold;text-transform:uppercase;letter-spacing:.5px;color:#9cc0f2;margin:0 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--ps-panel);border:1px solid #3f4a5e;border-radius:5px;padding:12px;text-align:center}
+.kpi b{display:block;font-size:24px;color:#fff}.kpi span{font-size:11px;color:var(--ps-muted)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:7px 8px;border-bottom:1px solid #364052;text-align:left}
+th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
+tr.click{cursor:pointer}tr.click:hover{background:#324056}
+.chip{display:inline-block;padding:3px 8px;border-radius:999px;background:#3a1d24;border:1px solid #8f3a47;color:#ffadb9;font-size:11px;margin:2px}
+.badge{padding:2px 7px;border-radius:3px;font-size:10.5px;font-weight:bold;text-transform:uppercase}
+.win{background:#1a3a2d;color:#8ef0be}.loss{background:#422126;color:#ffadb9}.tie{background:#2c3442;color:#c9d7eb}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><img src="/static/sirfetchd-logo-3d.jpg" alt="PokémonPilot"></div>
+    <div><h1>PokémonPilot</h1><small>Battle History & Training Analytics</small></div>
+  </div>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/generator">Generator</a>
+    <a href="/team">Team</a>
+    <a href="/calculator">Calc</a>
+    <a href="/evolution">Evolve</a>
+    <a href="/arena">Arena</a>
+    <a href="/history" class="active">History</a>
+    <a href="/analytics">Stats</a>
+    <a href="/battle">Live</a>
+    <a href="/settings">⚙</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="kpis" id="kpiRow"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+    <section class="box">
+      <div class="title">Performance by Bot Difficulty</div>
+      <table>
+        <thead><tr><th>Difficulty</th><th>Battles</th><th>Record</th><th>Win Rate</th><th>Avg Score</th></tr></thead>
+        <tbody id="diffBody"></tbody>
+      </table>
+    </section>
+    <section class="box">
+      <div class="title">Recurring Mistakes</div>
+      <div id="mistakesBox" style="color:var(--ps-muted)">No recorded mistakes yet. Play a match in the <a href="/arena" style="color:#7cc4ff">PvP Arena</a>!</div>
+    </section>
+  </div>
+
+  <section class="box">
+    <div class="title"><span>Replay Analyzer — Paste Showdown Replay URL or Raw Log</span></div>
+    <div style="display:grid;grid-template-columns:1fr 180px 160px;gap:8px;margin-bottom:8px">
+      <input id="replayUrl" placeholder="https://replay.pokemonshowdown.com/gen9ou-..." style="padding:7px 9px;background:#1d2128;color:#e9eef5;border:1px solid #505b70;border-radius:4px">
+      <input id="replayPlayer" placeholder="Your username (opt.)" style="padding:7px 9px;background:#1d2128;color:#e9eef5;border:1px solid #505b70;border-radius:4px">
+      <select id="replaySide" style="padding:7px 9px;background:#1d2128;color:#e9eef5;border:1px solid #505b70;border-radius:4px"><option value="p1">Side: p1</option><option value="p2">Side: p2</option></select>
+    </div>
+    <textarea id="replayLog" rows="5" placeholder="Or paste raw Showdown replay log (|turn|, |move|, |switch|, |win|...) here" style="width:100%;font-family:Consolas,monospace;font-size:11.5px;background:#1d2128;color:#e9eef5;border:1px solid #505b70;border-radius:4px;padding:8px"></textarea>
+    <div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button type="button" onclick="analyzeReplay()" style="background:#4e78b5;color:#fff;border:1px solid #7ba4de;border-radius:4px;padding:7px 14px;font-weight:bold;cursor:pointer">Analyze Replay</button>
+      <label style="font-size:12px;cursor:pointer"><input type="checkbox" id="replaySave" checked> Save to Battle History</label>
+      <span id="replayMsg" style="font-size:12px;color:#ffd08a"></span>
+    </div>
+    <div id="replayResult" style="margin-top:12px;display:none"></div>
+  </section>
+
+  <section class="box">
+    <div class="title">Completed Battles (Click a row to view Coach Report)</div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>ID</th><th>Format</th><th>Difficulty</th><th>Opponent</th><th>Result</th><th>Turns</th><th>Score</th><th>Mistakes</th></tr></thead>
+        <tbody id="battlesBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="box" id="detailBox" style="display:none"></section>
+</main>
+
+<script>
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function openDetail(id) {
+  const d = await (await fetch(`/api/history/battle/${id}`)).json();
+  const c = d.coaching || {};
+  const box = document.getElementById("detailBox");
+  box.style.display = "block";
+  box.innerHTML = `
+    <div class="title">Coach Report — Battle #${d.id} (${esc(d.format)} vs ${esc(d.bot_level||"bot")})</div>
+    <ul style="color:#d6e2f5;padding-left:18px">${(c.recommendations||[]).map(r=>`<li>${esc(r)}</li>`).join("")}</ul>
+    <table><thead><tr><th>Turn</th><th>Played</th><th>Better</th><th>Verdict</th><th>Why</th></tr></thead>
+    <tbody>${(c.turns||[]).map(t=>`<tr><td>${t.turn}</td><td>${esc(t.actual_action)}</td><td>${esc(t.better_alternative)}</td><td>${esc(t.verdict)}</td><td>${esc(t.why)}</td></tr>`).join("")}</tbody></table>
+  `;
+  box.scrollIntoView({behavior:"smooth"});
+}
+
+async function analyzeReplay() {
+  const msg = document.getElementById("replayMsg");
+  const out = document.getElementById("replayResult");
+  msg.textContent = "Analyzing replay...";
+  try {
+    const res = await fetch("/api/replay/analyze", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        url: document.getElementById("replayUrl").value,
+        log: document.getElementById("replayLog").value,
+        player_name: document.getElementById("replayPlayer").value,
+        player_side: document.getElementById("replaySide").value,
+        save_to_history: document.getElementById("replaySave").checked,
+      })
+    });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || "Replay analysis failed");
+    const c = d.coaching || {};
+    msg.textContent = d.battle_id ? `Saved as Battle #${d.battle_id}!` : "Analysis complete!";
+    out.style.display = "block";
+    out.innerHTML = `
+      <div style="font-weight:bold;margin-bottom:6px">${esc(d.player_name)} vs ${esc(d.opponent_name)} · ${esc(d.result.toUpperCase())} (${d.turns} turns) · Coach Score: <span style="color:#42c88a">${c.performance_score}/100</span></div>
+      <ul style="color:#d6e2f5;padding-left:18px;margin:4px 0 8px">${(c.recommendations||[]).map(r=>`<li>${esc(r)}</li>`).join("")}</ul>
+      <table><thead><tr><th>Turn</th><th>Played</th><th>Better</th><th>Verdict</th><th>Why</th></tr></thead>
+      <tbody>${(c.turns||[]).slice(0,25).map(t=>`<tr><td>${t.turn}</td><td>${esc(t.actual_action)}</td><td>${esc(t.better_alternative)}</td><td>${esc(t.verdict)}</td><td>${esc(t.why)}</td></tr>`).join("")}</tbody></table>
+    `;
+  } catch (e) {
+    msg.textContent = e.message;
+  }
+}
+
+(async () => {
+  const data = await (await fetch("/api/history/battles")).json();
+  const s = data.stats || {};
+  document.getElementById("kpiRow").innerHTML = `
+    <div class="kpi"><b>${s.total_battles||0}</b><span>Total Battles</span></div>
+    <div class="kpi"><b>${s.win_rate||0}%</b><span>Win Rate (${s.wins||0}W–${s.losses||0}L)</span></div>
+    <div class="kpi"><b>${s.avg_performance_score||0}</b><span>Avg Coach Score</span></div>
+    <div class="kpi"><b>${(s.common_mistakes||[]).length}</b><span>Tracked Leak Areas</span></div>
+  `;
+  document.getElementById("diffBody").innerHTML = (s.by_difficulty||[]).map(r =>
+    `<tr><td><b>${esc(r.level.toUpperCase())}</b></td><td>${r.total}</td><td>${r.wins}W–${r.losses}L</td><td><b>${r.win_rate}%</b></td><td>${r.avg_score}</td></tr>`
+  ).join("") || `<tr><td colspan="5" style="color:var(--ps-muted)">No training battles yet.</td></tr>`;
+
+  if ((s.common_mistakes||[]).length) {
+    document.getElementById("mistakesBox").innerHTML = s.common_mistakes.map(m =>
+      `<span class="chip">${esc(m.tag)} (${m.count})</span>`
+    ).join("");
+  }
+  document.getElementById("battlesBody").innerHTML = (data.battles||[]).map(b => `
+    <tr class="click" onclick="openDetail(${b.id})">
+      <td>#${b.id}</td><td>${esc(b.format)}</td><td>${esc((b.bot_level||"").toUpperCase())}</td>
+      <td>${esc(b.opponent_label||"Bot")}</td>
+      <td><span class="badge ${b.result==='win'?'win':b.result==='tie'?'tie':'loss'}">${esc(b.result)}</span></td>
+      <td>${b.turns}</td><td><b>${b.performance_score}</b></td><td>${b.mistakes}</td>
+    </tr>
+  `).join("") || `<tr><td colspan="8" style="color:var(--ps-muted);text-align:center;padding:16px">No battles saved yet — play your first match in <a href="/arena" style="color:#7cc4ff">PvP Arena</a>!</td></tr>`;
+})();
+</script>
+</body>
+</html>

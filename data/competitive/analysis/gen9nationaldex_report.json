@@ -1,0 +1,7463 @@
+{
+  "format": "gen9nationaldex",
+  "battle_count": 341557,
+  "pokemon_count": 449,
+  "top_pokemon": [
+    {
+      "name": "Alomomola",
+      "usage_raw": 0.1528,
+      "usage_real": 0.1643,
+      "usage_weighted": 0.2353,
+      "count": 111325,
+      "weight": 0.2638,
+      "abilities": [
+        [
+          "Regenerator",
+          0.9991
+        ],
+        [
+          "Healer",
+          0.0009
+        ]
+      ],
+      "items": [
+        [
+          "Heavy-Duty Boots",
+          0.3262
+        ],
+        [
+          "Assault Vest",
+          0.298
+        ],
+        [
+          "Rocky Helmet",
+          0.2426
+        ],
+        [
+          "Leftovers",
+          0.1181
+        ],
+        [
+          "Choice Band",
+          0.0096
+        ]
+      ],
+      "moves": [
+        [
+          "Flip Turn",
+          0.9983
+        ],
+        [
+          "Wish",
+          0.6964
+        ],
+        [
+          "Protect",
+          0.6326
+        ],
+        [
+          "Toxic",
+          0.6281
+        ],
+        [
+          "Mirror Coat",
+          0.2996
+        ],
+        [
+          "Knock Off",
+          0.2744
+        ],
+        [
+          "Aqua Jet",
+          0.1575
+        ],
+        [
+          "Liquidation",
+          0.1009
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Relaxed:252/0/252/0/4/0",
+          0.1801
+        ],
+        [
+          "Sassy:252/0/4/0/252/0",
+          0.1364
+        ],
+        [
+          "Relaxed:8/0/252/0/248/0",
+          0.1048
+        ],
+        [
+          "Sassy:8/0/248/0/252/0",
+          0.0998
+        ],
+        [
+          "Impish:252/0/252/0/4/0",
+          0.0396
+        ]
+      ]
+    },
+    {
+      "name": "Landorus-Therian",
+      "usage_raw": 0.1273,
+      "usage_real": 0.1425,
+      "usage_weighted": 0.1858,
+      "count": 92718,
+      "weight": 0.2501,
+      "abilities": [
+        [
+          "Intimidate",
+          1
+        ]
+      ],
+      "items": [
+        [
+          "Rocky Helmet",
+          0.339
+        ],
+        [
+          "Choice Scarf",
+          0.214
+        ],
+        [
+          "Leftovers",
+          0.143
+        ],
+        [
+          "Flyinium Z",
+          0.1419
+        ],
+        [
+          "Focus Sash",
+          0.0657
+        ]
+      ],
+      "moves": [
+        [
+          "Earthquake",
+          0.9348
+        ],
+        [
+          "U-turn",
+          0.7815
+        ],
+        [
+          "Stealth Rock",
+          0.5833
+        ],
+        [
+          "Defog",
+          0.3595
+        ],
+        [
+          "Stone Edge",
+          0.271
+        ],
+        [
+          "Taunt",
+          0.2272
+        ],
+        [
+          "Fly",
+          0.1432
+        ],
+        [
+          "Knock Off",
+          0.1356
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Jolly:0/252/0/0/4/252",
+          0.2317
+        ],
+        [
+          "Jolly:252/0/32/0/0/224",
+          0.0736
+        ],
+        [
+          "Jolly:8/248/0/0/0/252",
+          0.058
+        ],
+        [
+          "Impish:248/0/116/0/0/144",
+          0.0455
+        ],
+        [
+          "Jolly:4/252/0/0/0/252",
+          0.0411
+        ]
+      ]
+    },
+    {
+      "name": "Gholdengo",
+      "usage_raw": 0.1209,
+      "usage_real": 0.1197,
+      "usage_weighted": 0.178,
+      "count": 87739,
+      "weight": 0.2529,
+      "abilities": [
+        [
+          "Good as Gold",
+          1
+        ]
+      ],
+      "items": [
+        [
+          "Air Balloon",
+          0.3254
+        ],
+        [
+          "Choice Scarf",
+          0.2458
+        ],
+        [
+          "Ghostium Z",
+          0.1702
+        ],
+        [
+          "Fightinium Z",
+          0.0627
+        ],
+        [
+          "Leftovers",
+          0.061
+        ]
+      ],
+      "moves": [
+        [
+          "Shadow Ball",
+          0.7065
+        ],
+        [
+          "Make It Rain",
+          0.7042
+        ],
+        [
+          "Recover",
+          0.6789
+        ],
+        [
+          "Focus Blast",
+          0.4655
+        ],
+        [
+          "Nasty Plot",
+          0.4415
+        ],
+        [
+          "Thunder Wave",
+          0.3091
+        ],
+        [
+          "Hex",
+          0.2977
+        ],
+        [
+          "Trick",
+          0.2477
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Timid:0/0/0/252/4/252",
+          0.2229
+        ],
+        [
+          "Timid:4/0/0/252/0/252",
+          0.099
+        ],
+        [
+          "Bold:252/0/112/0/84/60",
+          0.0976
+        ],
+        [
+          "Bold:252/0/124/0/40/92",
+          0.0409
+        ],
+        [
+          "Modest:4/0/0/252/0/252",
+          0.0379
+        ]
+      ]
+    },
+    {
+      "name": "Great Tusk",
+      "usage_raw": 0.1236,
+      "usage_real": 0.1192,
+      "usage_weighted": 0.156,
+      "count": 89780,
+      "weight": 0.217,
+      "abilities": [
+        [
+          "Protosynthesis",
+          1
+        ]
+      ],
+      "items": [
+        [
+          "Heavy-Duty Boots",
+          0.2525
+        ],
+        [
+          "Booster Energy",
+          0.238
+        ],
+        [
+          "Rocky Helmet",
+          0.1539
+        ],
+        [
+          "Choice Scarf",
+          0.1293
+        ],
+        [
+          "Leftovers",
+          0.0865
+        ]
+      ],
+      "moves": [
+        [
+          "Headlong Rush",
+          0.898
+        ],
+        [
+          "Rapid Spin",
+          0.8888
+        ],
+        [
+          "Ice Spinner",
+          0.8417
+        ],
+        [
+          "Stealth Rock",
+          0.3934
+        ],
+        [
+          "Close Combat",
+          0.3465
+        ],
+        [
+          "Bulk Up",
+          0.1287
+        ],
+        [
+          "Stone Edge",
+          0.1204
+        ],
+        [
+          "Earthquake",
+          0.0934
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Jolly:0/252/0/0/4/252",
+          0.3215
+        ],
+        [
+          "Jolly:252/4/0/0/0/252",
+          0.1396
+        ],
+        [
+          "Jolly:4/252/0/0/0/252",
+          0.1314
+        ],
+        [
+          "Jolly:0/252/4/0/0/252",
+          0.0743
+        ],
+        [
+          "Adamant:0/252/0/0/4/252",
+          0.0407
+        ]
+      ]
+    },
+    {
+      "name": "Ferrothorn",
+      "usage_raw": 0.0933,
+      "usage_real": 0.102,
+      "usage_weighted": 0.0943,
+      "count": 68782,
+      "weight": 0.1717,
+      "abilities": [
+        [
+          "Iron Barbs",
+          0.9996
+        ],
+        [
+          "Anticipation",
+          0.0004
+        ]
+      ],
+      "items": [
+        [
+          "Leftovers",
+          0.6919
+        ],
+        [
+          "Rocky Helmet",
+          0.2843
+        ],
+        [
+          "Chople Berry",
+          0.0081
+        ],
+        [
+          "Eject Button",
+          0.006
+        ],
+        [
+          "Heavy-Duty Boots",
+          0.0054
+        ]
+      ],
+      "moves": [
+        [
+          "Leech Seed",
+          0.9502
+        ],
+        [
+          "Stealth Rock",
+          0.5364
+        ],
+        [
+          "Power Whip",
+          0.526
+        ],
+        [
+          "Knock Off",
+          0.4904
+        ],
+        [
+          "Spikes",
+          0.425
+        ],
+        [
+          "Gyro Ball",
+          0.4012
+        ],
+        [
+          "Thunder Wave",
+          0.1981
+        ],
+        [
+          "Body Press",
+          0.1538
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Impish:252/0/80/0/176/0",
+          0.1835
+        ],
+        [
+          "Relaxed:248/0/252/0/8/0",
+          0.0626
+        ],
+        [
+          "Impish:252/4/252/0/0/0",
+          0.0443
+        ],
+        [
+          "Relaxed:248/8/252/0/0/0",
+          0.0428
+        ],
+        [
+          "Relaxed:252/0/140/0/116/0",
+          0.0421
+        ]
+      ]
+    },
+    {
+      "name": "Zapdos",
+      "usage_raw": 0.0884,
+      "usage_real": 0.0943,
+      "usage_weighted": 0.1288,
+      "count": 64074,
+      "weight": 0.2512,
+      "abilities": [
+        [
+          "Static",
+          0.992
+        ],
+        [
+          "Pressure",
+          0.008
+        ]
+      ],
+      "items": [
+        [
+          "Heavy-Duty Boots",
+          0.7373
+        ],
+        [
+          "Flyinium Z",
+          0.1113
+        ],
+        [
+          "Choice Specs",
+          0.0714
+        ],
+        [
+          "Rocky Helmet",
+          0.0403
+        ],
+        [
+          "Choice Scarf",
+          0.0278
+        ]
+      ],
+      "moves": [
+        [
+          "Volt Switch",
+          0.8665
+        ],
+        [
+          "Roost",
+          0.8341
+        ],
+        [
+          "Hurricane",
+          0.7503
+        ],
+        [
+          "Heat Wave",
+          0.55
+        ],
+        [
+          "Defog",
+          0.504
+        ],
+        [
+          "Hidden Power Ice",
+          0.1198
+        ],
+        [
+          "Thunderbolt",
+          0.1148
+        ],
+        [
+          "Discharge",
+          0.0945
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Bold:248/0/252/0/8/0",
+          0.1608
+        ],
+        [
+          "Timid:0/0/0/252/4/252",
+          0.1144
+        ],
+        [
+          "Bold:248/0/188/0/0/72",
+          0.1139
+        ],
+        [
+          "Timid:0/0/4/252/0/252",
+          0.0667
+        ],
+        [
+          "Bold:252/0/252/0/4/0",
+          0.0582
+        ]
+      ]
+    },
+    {
+      "name": "Garchomp",
+      "usage_raw": 0.0898,
+      "usage_real": 0.0929,
+      "usage_weighted": 0.1155,
+      "count": 65296,
+      "weight": 0.2207,
+      "abilities": [
+        [
+          "Rough Skin",
+          1
+        ]
+      ],
+      "items": [
+        [
+          "Loaded Dice",
+          0.2588
+        ],
+        [
+          "Dragonium Z",
+          0.2157
+        ],
+        [
+          "Leftovers",
+          0.157
+        ],
+        [
+          "Rocky Helmet",
+          0.1392
+        ],
+        [
+          "Choice Scarf",
+          0.0882
+        ]
+      ],
+      "moves": [
+        [
+          "Earthquake",
+          0.9929
+        ],
+        [
+          "Stealth Rock",
+          0.6603
+        ],
+        [
+          "Swords Dance",
+          0.5418
+        ],
+        [
+          "Outrage",
+          0.3096
+        ],
+        [
+          "Scale Shot",
+          0.3075
+        ],
+        [
+          "Toxic",
+          0.2376
+        ],
+        [
+          "Stone Edge",
+          0.1753
+        ],
+        [
+          "Dragon Tail",
+          0.139
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Jolly:0/252/0/0/4/252",
+          0.3769
+        ],
+        [
+          "Jolly:4/252/0/0/0/252",
+          0.1852
+        ],
+        [
+          "Careful:252/0/0/0/200/56",
+          0.0879
+        ],
+        [
+          "Naive:0/4/0/252/0/252",
+          0.0365
+        ],
+        [
+          "Jolly:0/252/4/0/0/252",
+          0.0311
+        ]
+      ]
+    },
+    {
+      "name": "Gliscor",
+      "usage_raw": 0.0846,
+      "usage_real": 0.089,
+      "usage_weighted": 0.0905,
+      "count": 62271,
+      "weight": 0.1831,
+      "abilities": [
+        [
+          "Poison Heal",
+          0.9987
+        ],
+        [
+          "Hyper Cutter",
+          0.0013
+        ]
+      ],
+      "items": [
+        [
+          "Toxic Orb",
+          0.9988
+        ],
+        [
+          "Nothing",
+          0.0005
+        ],
+        [
+          "Loaded Dice",
+          0.0002
+        ],
+        [
+          "Leftovers",
+          0.0001
+        ],
+        [
+          "Choice Scarf",
+          0.0001
+        ]
+      ],
+      "moves": [
+        [
+          "Earthquake",
+          0.8274
+        ],
+        [
+          "Protect",
+          0.8181
+        ],
+        [
+          "Toxic",
+          0.5413
+        ],
+        [
+          "Defog",
+          0.3815
+        ],
+        [
+          "Knock Off",
+          0.374
+        ],
+        [
+          "Spikes",
+          0.2675
+        ],
+        [
+          "Swords Dance",
+          0.2204
+        ],
+        [
+          "Stealth Rock",
+          0.1538
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Careful:244/0/36/0/228/0",
+          0.269
+        ],
+        [
+          "Careful:252/0/4/0/252/0",
+          0.1133
+        ],
+        [
+          "Careful:252/0/16/0/240/0",
+          0.104
+        ],
+        [
+          "Careful:244/0/0/0/152/112",
+          0.0457
+        ],
+        [
+          "Careful:244/0/12/0/252/0",
+          0.043
+        ]
+      ]
+    },
+    {
+      "name": "Ogerpon-Wellspring",
+      "usage_raw": 0.0897,
+      "usage_real": 0.087,
+      "usage_weighted": 0.1333,
+      "count": 64670,
+      "weight": 0.2571,
+      "abilities": [
+        [
+          "Water Absorb",
+          1
+        ]
+      ],
+      "items": [
+        [
+          "Wellspring Mask",
+          1
+        ]
+      ],
+      "moves": [
+        [
+          "Ivy Cudgel",
+          0.9995
+        ],
+        [
+          "Swords Dance",
+          0.7141
+        ],
+        [
+          "Power Whip",
+          0.4718
+        ],
+        [
+          "Horn Leech",
+          0.3576
+        ],
+        [
+          "Superpower",
+          0.2401
+        ],
+        [
+          "U-turn",
+          0.2368
+        ],
+        [
+          "Play Rough",
+          0.1873
+        ],
+        [
+          "Taunt",
+          0.1722
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Jolly:0/252/0/0/4/252",
+          0.4718
+        ],
+        [
+          "Jolly:4/252/0/0/0/252",
+          0.3202
+        ],
+        [
+          "Jolly:0/252/4/0/0/252",
+          0.0887
+        ],
+        [
+          "Jolly:160/96/0/0/0/252",
+          0.028
+        ],
+        [
+          "Jolly:0/252/0/0/0/252",
+          0.0154
+        ]
+      ]
+    },
+    {
+      "name": "Kingambit",
+      "usage_raw": 0.0976,
+      "usage_real": 0.0846,
+      "usage_weighted": 0.1342,
+      "count": 71112,
+      "weight": 0.2354,
+      "abilities": [
+        [
+          "Supreme Overlord",
+          0.8713
+        ],
+        [
+          "Defiant",
+          0.1264
+        ],
+        [
+          "Pressure",
+          0.0024
+        ]
+      ],
+      "items": [
+        [
+          "Black Glasses",
+          0.4219
+        ],
+        [
+          "Leftovers",
+          0.1863
+        ],
+        [
+          "Assault Vest",
+          0.1492
+        ],
+        [
+          "Choice Band",
+          0.0716
+        ],
+        [
+          "Darkinium Z",
+          0.0421
+        ]
+      ],
+      "moves": [
+        [
+          "Sucker Punch",
+          0.9902
+        ],
+        [
+          "Knock Off",
+          0.8067
+        ],
+        [
+          "Iron Head",
+          0.6012
+        ],
+        [
+          "Swords Dance",
+          0.5746
+        ],
+        [
+          "Pursuit",
+          0.5095
+        ],
+        [
+          "Low Kick",
+          0.3433
+        ],
+        [
+          "Kowtow Cleave",
+          0.1054
+        ],
+        [
+          "Brick Break",
+          0.0158
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Adamant:252/252/0/0/4/0",
+          0.19
+        ],
+        [
+          "Adamant:0/252/0/0/4/252",
+          0.1497
+        ],
+        [
+          "Jolly:0/252/0/0/4/252",
+          0.0839
+        ],
+        [
+          "Adamant:240/252/0/0/0/16",
+          0.0753
+        ],
+        [
+          "Adamant:4/252/0/0/0/252",
+          0.0654
+        ]
+      ]
+    },
+    {
+      "name": "Corviknight",
+      "usage_raw": 0.0797,
+      "usage_real": 0.0817,
+      "usage_weighted": 0.0925,
+      "count": 59066,
+      "weight": 0.198,
+      "abilities": [
+        [
+          "Pressure",
+          0.8962
+        ],
+        [
+          "Mirror Armor",
+          0.1014
+        ],
+        [
+          "Unnerve",
+          0.0024
+        ]
+      ],
+      "items": [
+        [
+          "Rocky Helmet",
+          0.5345
+        ],
+        [
+          "Leftovers",
+          0.3228
+        ],
+        [
+          "Heavy-Duty Boots",
+          0.1064
+        ],
+        [
+          "Weakness Policy",
+          0.0161
+        ],
+        [
+          "Covert Cloak",
+          0.0073
+        ]
+      ],
+      "moves": [
+        [
+          "Roost",
+          0.9918
+        ],
+        [
+          "Defog",
+          0.6722
+        ],
+        [
+          "U-turn",
+          0.5754
+        ],
+        [
+          "Body Press",
+          0.4775
+        ],
+        [
+          "Brave Bird",
+          0.4536
+        ],
+        [
+          "Iron Defense",
+          0.373
+        ],
+        [
+          "Iron Head",
+          0.1285
+        ],
+        [
+          "Protect",
+          0.1243
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Impish:248/0/204/0/56/0",
+          0.122
+        ],
+        [
+          "Impish:252/0/252/0/4/0",
+          0.0852
+        ],
+        [
+          "Careful:252/0/4/0/252/0",
+          0.0852
+        ],
+        [
+          "Impish:248/0/252/0/8/0",
+          0.0755
+        ],
+        [
+          "Bold:132/0/228/0/16/132",
+          0.065
+        ]
+      ]
+    },
+    {
+      "name": "Raging Bolt",
+      "usage_raw": 0.0806,
+      "usage_real": 0.0797,
+      "usage_weighted": 0.1171,
+      "count": 58469,
+      "weight": 0.25,
+      "abilities": [
+        [
+          "Protosynthesis",
+          1
+        ]
+      ],
+      "items": [
+        [
+          "Choice Specs",
+          0.3199
+        ],
+        [
+          "Dragonium Z",
+          0.2325
+        ],
+        [
+          "Assault Vest",
+          0.1646
+        ],
+        [
+          "Booster Energy",
+          0.1015
+        ],
+        [
+          "Leftovers",
+          0.0546
+        ]
+      ],
+      "moves": [
+        [
+          "Thunderclap",
+          0.9601
+        ],
+        [
+          "Draco Meteor",
+          0.8637
+        ],
+        [
+          "Thunderbolt",
+          0.6794
+        ],
+        [
+          "Volt Switch",
+          0.6374
+        ],
+        [
+          "Calm Mind",
+          0.2972
+        ],
+        [
+          "Dragon Pulse",
+          0.2228
+        ],
+        [
+          "Weather Ball",
+          0.2149
+        ],
+        [
+          "Rising Voltage",
+          0.0383
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Modest:0/0/0/252/4/252",
+          0.1632
+        ],
+        [
+          "Modest:252/0/0/252/4/0",
+          0.1275
+        ],
+        [
+          "Modest:0/0/4/252/0/252",
+          0.1178
+        ],
+        [
+          "Timid:0/0/0/252/4/252",
+          0.1003
+        ],
+        [
+          "Modest:4/0/0/252/0/252",
+          0.0525
+        ]
+      ]
+    },
+    {
+      "name": "Terapagos",
+      "usage_raw": 0.0819,
+      "usage_real": 0.0768,
+      "usage_weighted": 0.1443,
+      "count": 58963,
+      "weight": 0.3042,
+      "abilities": [
+        [
+          "Tera Shift",
+          1
+        ]
+      ],
+      "items": [
+        [
+          "Heavy-Duty Boots",
+          0.8824
+        ],
+        [
+          "Leftovers",
+          0.0447
+        ],
+        [
+          "Silk Scarf",
+          0.0305
+        ],
+        [
+          "Power Herb",
+          0.0112
+        ],
+        [
+          "Choice Specs",
+          0.011
+        ]
+      ],
+      "moves": [
+        [
+          "Tera Starstorm",
+          0.9707
+        ],
+        [
+          "Rapid Spin",
+          0.9697
+        ],
+        [
+          "Flamethrower",
+          0.6163
+        ],
+        [
+          "Ice Beam",
+          0.6105
+        ],
+        [
+          "Earth Power",
+          0.4996
+        ],
+        [
+          "Calm Mind",
+          0.1392
+        ],
+        [
+          "Stealth Rock",
+          0.1141
+        ],
+        [
+          "Toxic",
+          0.0205
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Timid:0/0/0/252/4/252",
+          0.3226
+        ],
+        [
+          "Timid:4/0/0/252/0/252",
+          0.2246
+        ],
+        [
+          "Modest:4/0/0/252/0/252",
+          0.1371
+        ],
+        [
+          "Modest:0/0/0/252/4/252",
+          0.1088
+        ],
+        [
+          "Timid:0/0/4/252/0/252",
+          0.0378
+        ]
+      ]
+    },
+    {
+      "name": "Diancie-Mega",
+      "usage_raw": 0.071,
+      "usage_real": 0.0755,
+      "usage_weighted": 0.1092,
+      "count": 51543,
+      "weight": 0.2644,
+      "abilities": [
+        [
+          "Magic Bounce",
+          1
+        ]
+      ],
+      "items": [
+        [
+          "Diancite",
+          1
+        ]
+      ],
+      "moves": [
+        [
+          "Moonblast",
+          0.9338
+        ],
+        [
+          "Diamond Storm",
+          0.7153
+        ],
+        [
+          "Earth Power",
+          0.5916
+        ],
+        [
+          "Mystical Fire",
+          0.5848
+        ],
+        [
+          "Stealth Rock",
+          0.336
+        ],
+        [
+          "Endeavor",
+          0.1913
+        ],
+        [
+          "Substitute",
+          0.187
+        ],
+        [
+          "Protect",
+          0.1073
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Hasty:0/4/0/252/0/252",
+          0.2331
+        ],
+        [
+          "Hasty:0/28/0/228/0/252",
+          0.2021
+        ],
+        [
+          "Naive:0/4/0/252/0/252",
+          0.0907
+        ],
+        [
+          "Timid:244/0/12/0/0/252",
+          0.0887
+        ],
+        [
+          "Timid:4/0/0/252/0/252",
+          0.0771
+        ]
+      ]
+    },
+    {
+      "name": "Iron Treads",
+      "usage_raw": 0.0704,
+      "usage_real": 0.0732,
+      "usage_weighted": 0.1132,
+      "count": 50800,
+      "weight": 0.2774,
+      "abilities": [
+        [
+          "Quark Drive",
+          1
+        ]
+      ],
+      "items": [
+        [
+          "Leftovers",
+          0.415
+        ],
+        [
+          "Booster Energy",
+          0.2274
+        ],
+        [
+          "Assault Vest",
+          0.1026
+        ],
+        [
+          "Air Balloon",
+          0.0949
+        ],
+        [
+          "Icium Z",
+          0.0517
+        ]
+      ],
+      "moves": [
+        [
+          "Rapid Spin",
+          0.9918
+        ],
+        [
+          "Earthquake",
+          0.8931
+        ],
+        [
+          "Stealth Rock",
+          0.7441
+        ],
+        [
+          "Ice Spinner",
+          0.5538
+        ],
+        [
+          "Knock Off",
+          0.26
+        ],
+        [
+          "Volt Switch",
+          0.1677
+        ],
+        [
+          "Supercell Slam",
+          0.0658
+        ],
+        [
+          "Iron Head",
+          0.0642
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Jolly:0/252/0/0/4/252",
+          0.2194
+        ],
+        [
+          "Jolly:4/252/0/0/0/252",
+          0.1327
+        ],
+        [
+          "Jolly:252/0/0/0/248/8",
+          0.0863
+        ],
+        [
+          "Jolly:0/116/0/0/140/252",
+          0.0416
+        ],
+        [
+          "Careful:252/0/0/0/232/24",
+          0.0406
+        ]
+      ]
+    },
+    {
+      "name": "Tapu Lele",
+      "usage_raw": 0.0739,
+      "usage_real": 0.0727,
+      "usage_weighted": 0.1208,
+      "count": 53550,
+      "weight": 0.2821,
+      "abilities": [
+        [
+          "Psychic Surge",
+          1
+        ]
+      ],
+      "items": [
+        [
+          "Choice Scarf",
+          0.4435
+        ],
+        [
+          "Choice Specs",
+          0.237
+        ],
+        [
+          "Psychium Z",
+          0.1049
+        ],
+        [
+          "Fightinium Z",
+          0.0653
+        ],
+        [
+          "Terrain Extender",
+          0.0632
+        ]
+      ],
+      "moves": [
+        [
+          "Moonblast",
+          0.9465
+        ],
+        [
+          "Psyshock",
+          0.6728
+        ],
+        [
+          "Focus Blast",
+          0.6384
+        ],
+        [
+          "Psychic",
+          0.6224
+        ],
+        [
+          "Hidden Power Fire",
+          0.3537
+        ],
+        [
+          "Future Sight",
+          0.1927
+        ],
+        [
+          "Calm Mind",
+          0.1473
+        ],
+        [
+          "Thunderbolt",
+          0.1366
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Timid:0/0/0/252/4/252",
+          0.38
+        ],
+        [
+          "Timid:4/0/0/252/0/252",
+          0.2855
+        ],
+        [
+          "Timid:0/0/4/252/0/252",
+          0.0771
+        ],
+        [
+          "Modest:4/0/0/252/0/252",
+          0.0409
+        ],
+        [
+          "Modest:0/0/0/252/4/252",
+          0.0325
+        ]
+      ]
+    },
+    {
+      "name": "Dragonite",
+      "usage_raw": 0.0764,
+      "usage_real": 0.0702,
+      "usage_weighted": 0.0923,
+      "count": 55563,
+      "weight": 0.2061,
+      "abilities": [
+        [
+          "Multiscale",
+          0.9837
+        ],
+        [
+          "Inner Focus",
+          0.0163
+        ]
+      ],
+      "items": [
+        [
+          "Heavy-Duty Boots",
+          0.2506
+        ],
+        [
+          "Flyinium Z",
+          0.2381
+        ],
+        [
+          "Dragonium Z",
+          0.2229
+        ],
+        [
+          "Choice Band",
+          0.1843
+        ],
+        [
+          "Loaded Dice",
+          0.0422
+        ]
+      ],
+      "moves": [
+        [
+          "Earthquake",
+          0.8787
+        ],
+        [
+          "Dragon Dance",
+          0.7235
+        ],
+        [
+          "Extreme Speed",
+          0.6232
+        ],
+        [
+          "Fire Punch",
+          0.3996
+        ],
+        [
+          "Outrage",
+          0.289
+        ],
+        [
+          "Dual Wingbeat",
+          0.225
+        ],
+        [
+          "Fly",
+          0.2187
+        ],
+        [
+          "Roost",
+          0.1783
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Adamant:0/252/0/0/4/252",
+          0.3104
+        ],
+        [
+          "Jolly:0/252/4/0/0/252",
+          0.2174
+        ],
+        [
+          "Jolly:0/252/0/0/4/252",
+          0.1902
+        ],
+        [
+          "Adamant:4/252/0/0/0/252",
+          0.0368
+        ],
+        [
+          "Adamant:0/252/4/0/0/252",
+          0.0246
+        ]
+      ]
+    },
+    {
+      "name": "Zamazenta",
+      "usage_raw": 0.0743,
+      "usage_real": 0.0701,
+      "usage_weighted": 0.1371,
+      "count": 53513,
+      "weight": 0.319,
+      "abilities": [
+        [
+          "Dauntless Shield",
+          1
+        ]
+      ],
+      "items": [
+        [
+          "Leftovers",
+          0.3122
+        ],
+        [
+          "Choice Band",
+          0.1365
+        ],
+        [
+          "Heavy-Duty Boots",
+          0.1211
+        ],
+        [
+          "Light Clay",
+          0.1111
+        ],
+        [
+          "Life Orb",
+          0.1045
+        ]
+      ],
+      "moves": [
+        [
+          "Crunch",
+          0.7577
+        ],
+        [
+          "Close Combat",
+          0.612
+        ],
+        [
+          "Stone Edge",
+          0.573
+        ],
+        [
+          "Body Press",
+          0.384
+        ],
+        [
+          "Heavy Slam",
+          0.3402
+        ],
+        [
+          "Iron Defense",
+          0.3236
+        ],
+        [
+          "Ice Fang",
+          0.3008
+        ],
+        [
+          "Substitute",
+          0.2592
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Jolly:0/252/0/0/4/252",
+          0.352
+        ],
+        [
+          "Jolly:4/252/0/0/0/252",
+          0.1353
+        ],
+        [
+          "Jolly:0/132/124/0/0/252",
+          0.0433
+        ],
+        [
+          "Jolly:0/252/4/0/0/252",
+          0.039
+        ],
+        [
+          "Jolly:252/4/0/0/0/252",
+          0.0339
+        ]
+      ]
+    },
+    {
+      "name": "Hatterene",
+      "usage_raw": 0.0687,
+      "usage_real": 0.0692,
+      "usage_weighted": 0.1016,
+      "count": 49838,
+      "weight": 0.2538,
+      "abilities": [
+        [
+          "Magic Bounce",
+          0.9969
+        ],
+        [
+          "Healer",
+          0.0031
+        ]
+      ],
+      "items": [
+        [
+          "Leftovers",
+          0.3408
+        ],
+        [
+          "Rocky Helmet",
+          0.1987
+        ],
+        [
+          "Eject Button",
+          0.1167
+        ],
+        [
+          "Focus Sash",
+          0.0954
+        ],
+        [
+          "Assault Vest",
+          0.0822
+        ]
+      ],
+      "moves": [
+        [
+          "Draining Kiss",
+          0.7365
+        ],
+        [
+          "Mystical Fire",
+          0.6526
+        ],
+        [
+          "Psychic Noise",
+          0.6114
+        ],
+        [
+          "Calm Mind",
+          0.3815
+        ],
+        [
+          "Nuzzle",
+          0.3722
+        ],
+        [
+          "Healing Wish",
+          0.3103
+        ],
+        [
+          "Psyshock",
+          0.2234
+        ],
+        [
+          "Trick Room",
+          0.1918
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Bold:252/0/252/0/4/0",
+          0.0981
+        ],
+        [
+          "Bold:252/0/204/0/0/52",
+          0.0741
+        ],
+        [
+          "Bold:252/0/124/0/0/132",
+          0.0701
+        ],
+        [
+          "Bold:252/0/252/4/0/0",
+          0.0638
+        ],
+        [
+          "Quiet:252/0/0/252/4/0",
+          0.0547
+        ]
+      ]
+    },
+    {
+      "name": "Slowking-Galar",
+      "usage_raw": 0.0656,
+      "usage_real": 0.0686,
+      "usage_weighted": 0.0795,
+      "count": 47689,
+      "weight": 0.2091,
+      "abilities": [
+        [
+          "Regenerator",
+          0.9967
+        ],
+        [
+          "Curious Medicine",
+          0.0033
+        ]
+      ],
+      "items": [
+        [
+          "Heavy-Duty Boots",
+          0.5866
+        ],
+        [
+          "Assault Vest",
+          0.0821
+        ],
+        [
+          "Black Sludge",
+          0.0787
+        ],
+        [
+          "Colbur Berry",
+          0.0427
+        ],
+        [
+          "Psychium Z",
+          0.0408
+        ]
+      ],
+      "moves": [
+        [
+          "Chilly Reception",
+          0.9
+        ],
+        [
+          "Sludge Bomb",
+          0.8893
+        ],
+        [
+          "Future Sight",
+          0.8643
+        ],
+        [
+          "Ice Beam",
+          0.3157
+        ],
+        [
+          "Flamethrower",
+          0.267
+        ],
+        [
+          "Thunder Wave",
+          0.2424
+        ],
+        [
+          "Toxic",
+          0.1263
+        ],
+        [
+          "Psychic Noise",
+          0.0767
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Sassy:248/0/8/0/252/0",
+          0.1921
+        ],
+        [
+          "Sassy:252/0/4/0/252/0",
+          0.1392
+        ],
+        [
+          "Relaxed:252/0/252/0/4/0",
+          0.1
+        ],
+        [
+          "Modest:252/0/0/252/4/0",
+          0.0425
+        ],
+        [
+          "Sassy:252/0/0/4/252/0",
+          0.037
+        ]
+      ]
+    },
+    {
+      "name": "Tapu Koko",
+      "usage_raw": 0.0619,
+      "usage_real": 0.0681,
+      "usage_weighted": 0.0742,
+      "count": 44892,
+      "weight": 0.2062,
+      "abilities": [
+        [
+          "Electric Surge",
+          1
+        ]
+      ],
+      "items": [
+        [
+          "Choice Specs",
+          0.2771
+        ],
+        [
+          "Terrain Extender",
+          0.171
+        ],
+        [
+          "Electrium Z",
+          0.17
+        ],
+        [
+          "Heavy-Duty Boots",
+          0.143
+        ],
+        [
+          "Choice Scarf",
+          0.0816
+        ]
+      ],
+      "moves": [
+        [
+          "Dazzling Gleam",
+          0.7796
+        ],
+        [
+          "Thunderbolt",
+          0.7762
+        ],
+        [
+          "U-turn",
+          0.665
+        ],
+        [
+          "Volt Switch",
+          0.4618
+        ],
+        [
+          "Hidden Power Ice",
+          0.4614
+        ],
+        [
+          "Roost",
+          0.2316
+        ],
+        [
+          "Taunt",
+          0.1396
+        ],
+        [
+          "Grass Knot",
+          0.0711
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Timid:0/0/0/252/4/252",
+          0.3731
+        ],
+        [
+          "Timid:4/0/0/252/0/252",
+          0.3151
+        ],
+        [
+          "Timid:0/0/4/252/0/252",
+          0.108
+        ],
+        [
+          "Timid:248/0/0/8/0/252",
+          0.015
+        ],
+        [
+          "Timid:136/0/0/120/0/252",
+          0.0134
+        ]
+      ]
+    },
+    {
+      "name": "Charizard-Mega-Y",
+      "usage_raw": 0.0655,
+      "usage_real": 0.068,
+      "usage_weighted": 0.061,
+      "count": 47940,
+      "weight": 0.1594,
+      "abilities": [
+        [
+          "Drought",
+          1
+        ]
+      ],
+      "items": [
+        [
+          "Charizardite Y",
+          1
+        ]
+      ],
+      "moves": [
+        [
+          "Solar Beam",
+          0.9102
+        ],
+        [
+          "Weather Ball",
+          0.882
+        ],
+        [
+          "Scorching Sands",
+          0.5603
+        ],
+        [
+          "Roost",
+          0.4215
+        ],
+        [
+          "Focus Blast",
+          0.1787
+        ],
+        [
+          "Air Slash",
+          0.1695
+        ],
+        [
+          "Ancient Power",
+          0.1593
+        ],
+        [
+          "Overheat",
+          0.1576
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Timid:0/0/0/252/4/252",
+          0.4381
+        ],
+        [
+          "Timid:0/0/4/252/0/252",
+          0.2098
+        ],
+        [
+          "Timid:4/0/0/252/0/252",
+          0.0836
+        ],
+        [
+          "Modest:0/0/0/252/4/252",
+          0.069
+        ],
+        [
+          "Modest:0/0/4/252/0/252",
+          0.0385
+        ]
+      ]
+    },
+    {
+      "name": "Volcarona",
+      "usage_raw": 0.0735,
+      "usage_real": 0.0679,
+      "usage_weighted": 0.0756,
+      "count": 53980,
+      "weight": 0.1743,
+      "abilities": [
+        [
+          "Flame Body",
+          0.5498
+        ],
+        [
+          "Swarm",
+          0.4502
+        ]
+      ],
+      "items": [
+        [
+          "Heavy-Duty Boots",
+          0.4215
+        ],
+        [
+          "Buginium Z",
+          0.2525
+        ],
+        [
+          "Leftovers",
+          0.2253
+        ],
+        [
+          "Life Orb",
+          0.0624
+        ],
+        [
+          "Firium Z",
+          0.0138
+        ]
+      ],
+      "moves": [
+        [
+          "Quiver Dance",
+          0.9948
+        ],
+        [
+          "Bug Buzz",
+          0.7971
+        ],
+        [
+          "Flamethrower",
+          0.611
+        ],
+        [
+          "Substitute",
+          0.4696
+        ],
+        [
+          "Fiery Dance",
+          0.2998
+        ],
+        [
+          "Giga Drain",
+          0.272
+        ],
+        [
+          "Hidden Power Ground",
+          0.1952
+        ],
+        [
+          "Roost",
+          0.1341
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Timid:0/0/0/252/4/252",
+          0.3736
+        ],
+        [
+          "Modest:0/0/0/252/4/252",
+          0.183
+        ],
+        [
+          "Timid:0/0/4/252/0/252",
+          0.0606
+        ],
+        [
+          "Timid:0/0/24/252/0/232",
+          0.0502
+        ],
+        [
+          "Timid:248/0/200/0/0/60",
+          0.0425
+        ]
+      ]
+    },
+    {
+      "name": "Lopunny-Mega",
+      "usage_raw": 0.0648,
+      "usage_real": 0.0668,
+      "usage_weighted": 0.072,
+      "count": 47003,
+      "weight": 0.1907,
+      "abilities": [
+        [
+          "Scrappy",
+          1
+        ]
+      ],
+      "items": [
+        [
+          "Lopunnite",
+          1
+        ]
+      ],
+      "moves": [
+        [
+          "Close Combat",
+          0.9639
+        ],
+        [
+          "Fake Out",
+          0.9332
+        ],
+        [
+          "Return",
+          0.5453
+        ],
+        [
+          "Quick Attack",
+          0.5023
+        ],
+        [
+          "U-turn",
+          0.331
+        ],
+        [
+          "Triple Axel",
+          0.2997
+        ],
+        [
+          "Frustration",
+          0.1986
+        ],
+        [
+          "Facade",
+          0.0753
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Jolly:0/252/0/0/4/252",
+          0.56
+        ],
+        [
+          "Adamant:0/252/0/0/4/252",
+          0.2419
+        ],
+        [
+          "Jolly:4/252/0/0/0/252",
+          0.0736
+        ],
+        [
+          "Jolly:0/252/4/0/0/252",
+          0.0483
+        ],
+        [
+          "Adamant:0/252/4/0/0/252",
+          0.0324
+        ]
+      ]
+    },
+    {
+      "name": "Urshifu-Rapid-Strike",
+      "usage_raw": 0.0655,
+      "usage_real": 0.0665,
+      "usage_weighted": 0.0935,
+      "count": 47437,
+      "weight": 0.2458,
+      "abilities": [
+        [
+          "Unseen Fist",
+          1
+        ]
+      ],
+      "items": [
+        [
+          "Choice Scarf",
+          0.4989
+        ],
+        [
+          "Choice Band",
+          0.2619
+        ],
+        [
+          "Punching Glove",
+          0.0969
+        ],
+        [
+          "Protective Pads",
+          0.0949
+        ],
+        [
+          "Life Orb",
+          0.0154
+        ]
+      ],
+      "moves": [
+        [
+          "Surging Strikes",
+          0.9996
+        ],
+        [
+          "Close Combat",
+          0.9044
+        ],
+        [
+          "U-turn",
+          0.766
+        ],
+        [
+          "Ice Spinner",
+          0.4128
+        ],
+        [
+          "Aqua Jet",
+          0.4024
+        ],
+        [
+          "Swords Dance",
+          0.197
+        ],
+        [
+          "Drain Punch",
+          0.0955
+        ],
+        [
+          "Substitute",
+          0.0853
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Jolly:0/252/0/0/4/252",
+          0.3441
+        ],
+        [
+          "Jolly:0/252/4/0/0/252",
+          0.2772
+        ],
+        [
+          "Jolly:4/252/0/0/0/252",
+          0.2139
+        ],
+        [
+          "Adamant:4/252/0/0/0/252",
+          0.0527
+        ],
+        [
+          "Jolly:16/252/0/0/0/240",
+          0.0278
+        ]
+      ]
+    },
+    {
+      "name": "Heatran",
+      "usage_raw": 0.0635,
+      "usage_real": 0.0662,
+      "usage_weighted": 0.0644,
+      "count": 46122,
+      "weight": 0.1752,
+      "abilities": [
+        [
+          "Flash Fire",
+          0.9206
+        ],
+        [
+          "Flame Body",
+          0.0794
+        ]
+      ],
+      "items": [
+        [
+          "Leftovers",
+          0.5191
+        ],
+        [
+          "Choice Scarf",
+          0.1715
+        ],
+        [
+          "Air Balloon",
+          0.1218
+        ],
+        [
+          "Grassium Z",
+          0.0761
+        ],
+        [
+          "Choice Specs",
+          0.0636
+        ]
+      ],
+      "moves": [
+        [
+          "Earth Power",
+          0.8605
+        ],
+        [
+          "Magma Storm",
+          0.6932
+        ],
+        [
+          "Stealth Rock",
+          0.5276
+        ],
+        [
+          "Toxic",
+          0.4187
+        ],
+        [
+          "Taunt",
+          0.2875
+        ],
+        [
+          "Flash Cannon",
+          0.2142
+        ],
+        [
+          "Eruption",
+          0.206
+        ],
+        [
+          "Protect",
+          0.1907
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Calm:248/0/0/0/220/40",
+          0.2223
+        ],
+        [
+          "Timid:0/0/0/252/4/252",
+          0.111
+        ],
+        [
+          "Calm:252/0/0/4/252/0",
+          0.085
+        ],
+        [
+          "Calm:252/0/0/0/216/40",
+          0.0547
+        ],
+        [
+          "Modest:4/0/0/252/0/252",
+          0.0531
+        ]
+      ]
+    },
+    {
+      "name": "Iron Valiant",
+      "usage_raw": 0.0689,
+      "usage_real": 0.0622,
+      "usage_weighted": 0.0892,
+      "count": 50001,
+      "weight": 0.2231,
+      "abilities": [
+        [
+          "Quark Drive",
+          1
+        ]
+      ],
+      "items": [
+        [
+          "Booster Energy",
+          0.4772
+        ],
+        [
+          "Choice Specs",
+          0.1927
+        ],
+        [
+          "Life Orb",
+          0.1605
+        ],
+        [
+          "Choice Scarf",
+          0.0631
+        ],
+        [
+          "Expert Belt",
+          0.0297
+        ]
+      ],
+      "moves": [
+        [
+          "Moonblast",
+          0.7864
+        ],
+        [
+          "Close Combat",
+          0.5015
+        ],
+        [
+          "Thunderbolt",
+          0.3903
+        ],
+        [
+          "Knock Off",
+          0.3124
+        ],
+        [
+          "Calm Mind",
+          0.2078
+        ],
+        [
+          "Shadow Ball",
+          0.2033
+        ],
+        [
+          "Aura Sphere",
+          0.188
+        ],
+        [
+          "Focus Blast",
+          0.1868
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Timid:0/0/0/252/4/252",
+          0.183
+        ],
+        [
+          "Timid:4/0/0/252/0/252",
+          0.1479
+        ],
+        [
+          "Naive:0/4/0/252/0/252",
+          0.1151
+        ],
+        [
+          "Naive:0/108/0/148/0/252",
+          0.0863
+        ],
+        [
+          "Jolly:0/252/0/0/4/252",
+          0.0839
+        ]
+      ]
+    },
+    {
+      "name": "Scizor-Mega",
+      "usage_raw": 0.0601,
+      "usage_real": 0.0614,
+      "usage_weighted": 0.0747,
+      "count": 43688,
+      "weight": 0.2136,
+      "abilities": [
+        [
+          "Technician",
+          1
+        ]
+      ],
+      "items": [
+        [
+          "Scizorite",
+          1
+        ]
+      ],
+      "moves": [
+        [
+          "Bullet Punch",
+          0.9976
+        ],
+        [
+          "Swords Dance",
+          0.7423
+        ],
+        [
+          "Knock Off",
+          0.6786
+        ],
+        [
+          "Roost",
+          0.6546
+        ],
+        [
+          "Close Combat",
+          0.3642
+        ],
+        [
+          "U-turn",
+          0.3429
+        ],
+        [
+          "Defog",
+          0.084
+        ],
+        [
+          "Curse",
+          0.0614
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Adamant:4/252/0/0/0/252",
+          0.1475
+        ],
+        [
+          "Impish:248/0/112/0/128/20",
+          0.1157
+        ],
+        [
+          "Adamant:248/252/0/0/8/0",
+          0.0958
+        ],
+        [
+          "Impish:248/8/252/0/0/0",
+          0.0542
+        ],
+        [
+          "Adamant:176/252/0/0/0/80",
+          0.0536
+        ]
+      ]
+    },
+    {
+      "name": "Ceruledge",
+      "usage_raw": 0.0583,
+      "usage_real": 0.0557,
+      "usage_weighted": 0.057,
+      "count": 42546,
+      "weight": 0.167,
+      "abilities": [
+        [
+          "Weak Armor",
+          0.9691
+        ],
+        [
+          "Flash Fire",
+          0.0309
+        ]
+      ],
+      "items": [
+        [
+          "Focus Sash",
+          0.6337
+        ],
+        [
+          "Ghostium Z",
+          0.177
+        ],
+        [
+          "Life Orb",
+          0.0646
+        ],
+        [
+          "Weakness Policy",
+          0.0545
+        ],
+        [
+          "Air Balloon",
+          0.0388
+        ]
+      ],
+      "moves": [
+        [
+          "Bitter Blade",
+          0.9653
+        ],
+        [
+          "Swords Dance",
+          0.9536
+        ],
+        [
+          "Poltergeist",
+          0.9136
+        ],
+        [
+          "Close Combat",
+          0.5533
+        ],
+        [
+          "Shadow Sneak",
+          0.3165
+        ],
+        [
+          "Endure",
+          0.2094
+        ],
+        [
+          "Destiny Bond",
+          0.0534
+        ],
+        [
+          "Shadow Claw",
+          0.0068
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Jolly:0/252/0/0/4/252",
+          0.5405
+        ],
+        [
+          "Adamant:0/252/0/0/4/252",
+          0.2095
+        ],
+        [
+          "Adamant:0/252/4/0/0/252",
+          0.0715
+        ],
+        [
+          "Adamant:4/252/0/0/0/252",
+          0.0429
+        ],
+        [
+          "Adamant:0/252/0/0/0/252",
+          0.0335
+        ]
+      ]
+    },
+    {
+      "name": "Pelipper",
+      "usage_raw": 0.0476,
+      "usage_real": 0.0556,
+      "usage_weighted": 0.0406,
+      "count": 34925,
+      "weight": 0.1452,
+      "abilities": [
+        [
+          "Drizzle",
+          0.9998
+        ],
+        [
+          "Keen Eye",
+          0.0001
+        ]
+      ],
+      "items": [
+        [
+          "Damp Rock",
+          0.9317
+        ],
+        [
+          "Choice Scarf",
+          0.0261
+        ],
+        [
+          "Heavy-Duty Boots",
+          0.0225
+        ],
+        [
+          "Choice Specs",
+          0.0167
+        ],
+        [
+          "Focus Sash",
+          0.0013
+        ]
+      ],
+      "moves": [
+        [
+          "U-turn",
+          0.895
+        ],
+        [
+          "Roost",
+          0.7752
+        ],
+        [
+          "Hurricane",
+          0.727
+        ],
+        [
+          "Defog",
+          0.6147
+        ],
+        [
+          "Scald",
+          0.529
+        ],
+        [
+          "Weather Ball",
+          0.1815
+        ],
+        [
+          "Surf",
+          0.086
+        ],
+        [
+          "Ice Beam",
+          0.0769
+        ]
+      ],
+      "tera_types": [
+        [
+          "Nothing",
+          1
+        ]
+      ],
+      "spreads": [
+        [
+          "Relaxed:248/0/252/0/8/0",
+          0.2529
+        ],
+        [
+          "Bold:248/0/252/0/8/0",
+          0.1298
+        ],
+        [
+          "Bold:248/0/252/8/0/0",
+          0.1047
+        ],
+        [
+          "Modest:252/0/0/252/0/4",
+          0.0649
+        ],
+        [
+          "Timid:0/0/44/252/0/212",
+          0.033
+        ]
+      ]
+    }
+  ],
+  "competitive_sets": {
+    "Venusaur": [
+      {
+        "role": "Tank",
+        "moves": [
+          "Giga Drain",
+          "Sludge Bomb",
+          "Earth Power",
+          "Synthesis"
+        ],
+        "ability": "Chlorophyll",
+        "item": "Venusaurite",
+        "nature": "Modest",
+        "evs": {
+          "hp": 252,
+          "spa": 156,
+          "spe": 100
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Chlorophyll Sweeper",
+        "moves": [
+          "Growth",
+          "Giga Drain",
+          "Weather Ball",
+          [
+            "Sludge Bomb",
+            "Earth Power"
+          ]
+        ],
+        "ability": "Chlorophyll",
+        "item": "Life Orb",
+        "nature": "Modest",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Charizard": [
+      {
+        "role": "Drought Wallbreaker",
+        "moves": [
+          [
+            "Weather Ball",
+            "Fire Blast"
+          ],
+          "Solar Beam",
+          [
+            "Scorching Sands",
+            "Focus Blast"
+          ],
+          "Roost"
+        ],
+        "ability": null,
+        "item": "Charizardite Y",
+        "nature": "Timid",
+        "evs": {
+          "def": 4,
+          "spa": 252,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Setup Sweeper",
+        "moves": [
+          [
+            "Dragon Dance",
+            "Swords Dance"
+          ],
+          "Flare Blitz",
+          [
+            "Earthquake",
+            "Roost"
+          ],
+          [
+            "Dragon Claw",
+            "Roost"
+          ]
+        ],
+        "ability": null,
+        "item": "Charizardite X",
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Clefable": [
+      {
+        "role": "Utility",
+        "moves": [
+          "Moonblast",
+          [
+            "Stealth Rock",
+            "Thunder Wave",
+            "Knock Off"
+          ],
+          [
+            "Knock Off",
+            "Thunder Wave"
+          ],
+          "Soft-Boiled"
+        ],
+        "ability": "Magic Guard",
+        "item": "Leftovers",
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "def": 252,
+          "spd": 4
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Calm Mind",
+        "moves": [
+          "Moonblast",
+          "Calm Mind",
+          [
+            "Knock Off",
+            "Flamethrower",
+            "Thunder"
+          ],
+          "Soft-Boiled"
+        ],
+        "ability": [
+          "Magic Guard",
+          "Unaware"
+        ],
+        "item": [
+          "Leftovers",
+          "Life Orb",
+          "Heavy-Duty Boots"
+        ],
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "def": 252,
+          "spd": 4
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Ninetales": [
+      {
+        "role": "Sun Setter",
+        "moves": [
+          [
+            "Weather Ball",
+            "Overheat"
+          ],
+          "Will-O-Wisp",
+          "Encore",
+          "Healing Wish"
+        ],
+        "ability": "Drought",
+        "item": "Heat Rock",
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Slowbro": [
+      {
+        "role": "Defensive Pivot",
+        "moves": [
+          [
+            "Scald",
+            "Body Press"
+          ],
+          "Future Sight",
+          "Teleport",
+          [
+            "Slack Off",
+            "Thunder Wave"
+          ]
+        ],
+        "ability": "Regenerator",
+        "item": [
+          "Heavy-Duty Boots",
+          "Rocky Helmet",
+          "Colbur Berry"
+        ],
+        "nature": "Relaxed",
+        "evs": {
+          "hp": 248,
+          "def": 252,
+          "spd": 8
+        },
+        "ivs": {
+          "atk": 0,
+          "spe": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Weezing-Galar": [
+      {
+        "role": "Defensive",
+        "moves": [
+          "Strange Steam",
+          "Will-O-Wisp",
+          "Pain Split",
+          [
+            "Defog",
+            "Flamethrower",
+            "Toxic Spikes"
+          ]
+        ],
+        "ability": [
+          "Neutralizing Gas",
+          "Levitate"
+        ],
+        "item": [
+          "Black Sludge",
+          "Heavy-Duty Boots"
+        ],
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "def": 252,
+          "spd": 4
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Chansey": [
+      {
+        "role": "Little Pink Blob",
+        "moves": [
+          "Seismic Toss",
+          [
+            "Toxic",
+            "Thunder Wave"
+          ],
+          "Soft-Boiled",
+          [
+            "Stealth Rock",
+            "Aromatherapy"
+          ]
+        ],
+        "ability": null,
+        "item": "Eviolite",
+        "nature": "Bold",
+        "evs": {
+          "hp": 248,
+          "def": 252,
+          "spd": 8
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Gyarados": [
+      {
+        "role": "Dragon Dance",
+        "moves": [
+          "Dragon Dance",
+          "Waterfall",
+          "Crunch",
+          [
+            "Substitute",
+            "Earthquake",
+            "Taunt"
+          ]
+        ],
+        "ability": null,
+        "item": "Gyaradosite",
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Zapdos": [
+      {
+        "role": "Defensive",
+        "moves": [
+          "Volt Switch",
+          [
+            "Hurricane",
+            "Heat Wave"
+          ],
+          [
+            "Heat Wave",
+            "Defog",
+            "Hidden Power Ice"
+          ],
+          "Roost"
+        ],
+        "ability": "Static",
+        "item": "Heavy-Duty Boots",
+        "nature": "Bold",
+        "evs": {
+          "hp": 248,
+          "def": 188,
+          "spe": 72
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Offensive",
+        "moves": [
+          "Hurricane",
+          [
+            "Thunderbolt",
+            "Thunder"
+          ],
+          [
+            "Volt Switch",
+            "Weather Ball"
+          ],
+          "Roost"
+        ],
+        "ability": "Static",
+        "item": "Flyinium Z",
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Moltres": [
+      {
+        "role": "Defensive",
+        "moves": [
+          "Flamethrower",
+          "U-turn",
+          [
+            "Hurricane",
+            "Toxic",
+            "Scorching Sands"
+          ],
+          "Roost"
+        ],
+        "ability": "Flame Body",
+        "item": "Heavy-Duty Boots",
+        "nature": [
+          "Bold",
+          "Calm"
+        ],
+        "evs": [
+          {
+            "hp": 252,
+            "def": 252,
+            "spd": 4
+          },
+          {
+            "hp": 252,
+            "def": 4,
+            "spd": 252
+          }
+        ],
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Moltres-Galar": [
+      {
+        "role": "Nasty Plot",
+        "moves": [
+          "Nasty Plot",
+          "Agility",
+          "Hurricane",
+          "Fiery Wrath"
+        ],
+        "ability": null,
+        "item": "Flyinium Z",
+        "nature": "Modest",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Dragonite": [
+      {
+        "role": "Dragon Dance + Z-Move",
+        "moves": [
+          "Dragon Dance",
+          "Outrage",
+          "Earthquake",
+          "Fire Punch"
+        ],
+        "ability": "Multiscale",
+        "item": "Dragonium Z",
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Offensive Dragon Dance",
+        "moves": [
+          "Dragon Dance",
+          "Earthquake",
+          "Ice Spinner",
+          [
+            "Roost",
+            "Extreme Speed",
+            "Dual Wingbeat"
+          ]
+        ],
+        "ability": "Multiscale",
+        "item": "Heavy-Duty Boots",
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Slowking": [
+      {
+        "role": "Defensive Pivot",
+        "moves": [
+          "Scald",
+          "Future Sight",
+          "Teleport",
+          [
+            "Thunder Wave",
+            "Slack Off",
+            "Toxic"
+          ]
+        ],
+        "ability": "Regenerator",
+        "item": "Heavy-Duty Boots",
+        "nature": "Sassy",
+        "evs": {
+          "hp": 252,
+          "def": 156,
+          "spd": 100
+        },
+        "ivs": {
+          "atk": 0,
+          "spe": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Slowking-Galar": [
+      {
+        "role": "Defensive Pivot",
+        "moves": [
+          [
+            "Future Sight",
+            "Psychic Noise"
+          ],
+          "Sludge Bomb",
+          "Chilly Reception",
+          [
+            "Thunder Wave",
+            "Toxic",
+            "Flamethrower"
+          ]
+        ],
+        "ability": "Regenerator",
+        "item": "Heavy-Duty Boots",
+        "nature": "Sassy",
+        "evs": {
+          "hp": 248,
+          "def": 8,
+          "spd": 252
+        },
+        "ivs": {
+          "atk": 0,
+          "spe": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Assault Vest",
+        "moves": [
+          "Psychic Noise",
+          "Sludge Bomb",
+          "Ice Beam",
+          "Flamethrower"
+        ],
+        "ability": "Regenerator",
+        "item": "Assault Vest",
+        "nature": "Calm",
+        "evs": {
+          "hp": 248,
+          "def": 36,
+          "spd": 224
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Scizor": [
+      {
+        "role": "Bulky Swords Dance",
+        "moves": [
+          "Swords Dance",
+          "Bullet Punch",
+          [
+            "Knock Off",
+            "U-turn",
+            "Sand Tomb"
+          ],
+          "Roost"
+        ],
+        "ability": "Light Metal",
+        "item": "Scizorite",
+        "nature": "Impish",
+        "evs": {
+          "hp": 248,
+          "def": 112,
+          "spd": 128,
+          "spe": 20
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Offensive Swords Dance",
+        "moves": [
+          "Swords Dance",
+          "Bullet Punch",
+          "Close Combat",
+          [
+            "Knock Off",
+            "Sand Tomb"
+          ]
+        ],
+        "ability": "Light Metal",
+        "item": "Scizorite",
+        "nature": "Adamant",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Skarmory": [
+      {
+        "role": "Physical Wall",
+        "moves": [
+          "Iron Defense",
+          "Body Press",
+          "Roost",
+          "Spikes"
+        ],
+        "ability": "Sturdy",
+        "item": "Rocky Helmet",
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "def": 160,
+          "spe": 96
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Houndoom": [
+      {
+        "role": "Sun Wallbreaker",
+        "moves": [
+          [
+            "Flamethrower",
+            "Fire Blast"
+          ],
+          "Dark Pulse",
+          "Solar Beam",
+          "Nasty Plot"
+        ],
+        "ability": "Flash Fire",
+        "item": "Houndoominite",
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Blissey": [
+      {
+        "role": "Pink Blob",
+        "moves": [
+          "Seismic Toss",
+          [
+            "Soft-Boiled",
+            "Wish"
+          ],
+          [
+            "Toxic",
+            "Calm Mind"
+          ],
+          [
+            "Stealth Rock",
+            "Teleport",
+            "Protect",
+            "Flamethrower"
+          ]
+        ],
+        "ability": null,
+        "item": [
+          "Heavy-Duty Boots",
+          "Leftovers"
+        ],
+        "nature": "Calm",
+        "evs": {
+          "hp": 4,
+          "def": 252,
+          "spd": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Tyranitar": [
+      {
+        "role": "Offensive Utility",
+        "moves": [
+          "Knock Off",
+          "Pursuit",
+          [
+            "Stone Edge",
+            "Ice Punch",
+            "Low Kick"
+          ],
+          [
+            "Stealth Rock",
+            "Low Kick"
+          ]
+        ],
+        "ability": null,
+        "item": "Tyranitarite",
+        "nature": "Adamant",
+        "evs": {
+          "hp": 92,
+          "atk": 252,
+          "spe": 164
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Swampert": [
+      {
+        "role": "Rain Sweeper",
+        "moves": [
+          "Waterfall",
+          "Earthquake",
+          "Flip Turn",
+          [
+            "Stealth Rock",
+            "Superpower",
+            "Ice Punch"
+          ]
+        ],
+        "ability": null,
+        "item": "Swampertite",
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Pelipper": [
+      {
+        "role": "Rain Setter",
+        "moves": [
+          "Scald",
+          "U-turn",
+          "Roost",
+          [
+            "Defog",
+            "Hurricane"
+          ]
+        ],
+        "ability": "Drizzle",
+        "item": "Damp Rock",
+        "nature": "Relaxed",
+        "evs": {
+          "hp": 248,
+          "def": 252,
+          "spd": 8
+        },
+        "ivs": {
+          "spe": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Gardevoir": [
+      {
+        "role": "Offensive",
+        "moves": [
+          "Hyper Voice",
+          "Psyshock",
+          "Mystical Fire",
+          [
+            "Taunt",
+            "Focus Blast"
+          ]
+        ],
+        "ability": "Trace",
+        "item": "Gardevoirite",
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Sableye": [
+      {
+        "role": "Defensive",
+        "moves": [
+          "Knock Off",
+          "Will-O-Wisp",
+          [
+            "Protect",
+            "Hex"
+          ],
+          "Recover"
+        ],
+        "ability": "Prankster",
+        "item": "Sablenite",
+        "nature": [
+          "Impish",
+          "Relaxed"
+        ],
+        "evs": {
+          "hp": 248,
+          "def": 252,
+          "spd": 8
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Mawile": [
+      {
+        "role": "Swords Dance",
+        "moves": [
+          "Swords Dance",
+          "Play Rough",
+          "Knock Off",
+          "Sucker Punch"
+        ],
+        "ability": "Intimidate",
+        "item": "Mawilite",
+        "nature": "Adamant",
+        "evs": {
+          "hp": 116,
+          "atk": 252,
+          "spe": 140
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "All-Out Attacker",
+        "moves": [
+          "Play Rough",
+          "Ice Punch",
+          "Thunder Punch",
+          [
+            "Fire Fang",
+            "Knock Off",
+            "Brick Break"
+          ]
+        ],
+        "ability": "Huge Power",
+        "item": "Mawilite",
+        "nature": "Adamant",
+        "evs": {
+          "hp": 52,
+          "atk": 252,
+          "spe": 204
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Medicham": [
+      {
+        "role": "All-Out Attacker",
+        "moves": [
+          "Fake Out",
+          "Close Combat",
+          "Zen Headbutt",
+          [
+            "Ice Punch",
+            "Bullet Punch",
+            "Fire Punch"
+          ]
+        ],
+        "ability": "Telepathy",
+        "item": "Medichamite",
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "def": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Torkoal": [
+      {
+        "role": "Sun Setter",
+        "moves": [
+          "Lava Plume",
+          "Body Press",
+          [
+            "Stealth Rock",
+            "Toxic"
+          ],
+          "Rapid Spin"
+        ],
+        "ability": "Drought",
+        "item": "Heat Rock",
+        "nature": "Bold",
+        "evs": {
+          "hp": 248,
+          "def": 252,
+          "spd": 8
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Latios": [
+      {
+        "role": "Wallbreaker",
+        "moves": [
+          "Luster Purge",
+          "Aura Sphere",
+          [
+            "Mystical Fire",
+            "Draco Meteor",
+            "Ice Beam"
+          ],
+          "Roost"
+        ],
+        "ability": null,
+        "item": "Latiosite",
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Lopunny": [
+      {
+        "role": "Offensive",
+        "moves": [
+          "Frustration",
+          "Close Combat",
+          "Fake Out",
+          [
+            "U-turn",
+            "Quick Attack",
+            "Triple Axel"
+          ]
+        ],
+        "ability": "Limber",
+        "item": "Lopunnite",
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Garchomp": [
+      {
+        "role": "Offensive Swords Dance",
+        "moves": [
+          "Swords Dance",
+          "Earthquake",
+          [
+            "Outrage",
+            "Stone Edge"
+          ],
+          [
+            "Stealth Rock",
+            "Spikes"
+          ]
+        ],
+        "ability": "Rough Skin",
+        "item": [
+          "Dragonium Z",
+          "Rockium Z"
+        ],
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "TankChomp",
+        "moves": [
+          "Earthquake",
+          "Toxic",
+          "Protect",
+          [
+            "Stealth Rock",
+            "Spikes",
+            "Dragon Tail"
+          ]
+        ],
+        "ability": "Rough Skin",
+        "item": "Leftovers",
+        "nature": "Careful",
+        "evs": {
+          "hp": 252,
+          "spd": 200,
+          "spe": 56
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Swords Dance + Loaded Dice",
+        "moves": [
+          "Swords Dance",
+          "Earthquake",
+          "Scale Shot",
+          "Fire Fang"
+        ],
+        "ability": "Rough Skin",
+        "item": "Loaded Dice",
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Hippowdon": [
+      {
+        "role": "Defensive",
+        "moves": [
+          "Earthquake",
+          "Toxic",
+          "Stealth Rock",
+          "Slack Off"
+        ],
+        "ability": null,
+        "item": "Leftovers",
+        "nature": "Careful",
+        "evs": {
+          "hp": 252,
+          "def": 4,
+          "spd": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Weavile": [
+      {
+        "role": "Choice Band",
+        "moves": [
+          "Triple Axel",
+          "Knock Off",
+          "Ice Shard",
+          "Pursuit"
+        ],
+        "ability": null,
+        "item": "Choice Band",
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Swords Dance",
+        "moves": [
+          "Triple Axel",
+          "Knock Off",
+          "Swords Dance",
+          "Ice Shard"
+        ],
+        "ability": null,
+        "item": "Heavy-Duty Boots",
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Tangrowth": [
+      {
+        "role": "Physically Defensive",
+        "moves": [
+          "Giga Drain",
+          "Knock Off",
+          "Focus Blast",
+          [
+            "Sleep Powder",
+            "Stun Spore"
+          ]
+        ],
+        "ability": "Regenerator",
+        "item": "Rocky Helmet",
+        "nature": "Relaxed",
+        "evs": {
+          "hp": 244,
+          "def": 252,
+          "spd": 12
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Gliscor": [
+      {
+        "role": "Utility",
+        "moves": [
+          "Earthquake",
+          [
+            "Toxic",
+            "U-turn",
+            "Knock Off"
+          ],
+          [
+            "Spikes",
+            "Stealth Rock",
+            "Defog"
+          ],
+          [
+            "Protect",
+            "Roost"
+          ]
+        ],
+        "ability": "Poison Heal",
+        "item": "Toxic Orb",
+        "nature": "Careful",
+        "evs": {
+          "hp": 244,
+          "def": 36,
+          "spd": 228
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Swords Dance",
+        "moves": [
+          "Earthquake",
+          "Swords Dance",
+          "Roost",
+          [
+            "Facade",
+            "Knock Off"
+          ]
+        ],
+        "ability": "Poison Heal",
+        "item": "Toxic Orb",
+        "nature": "Careful",
+        "evs": {
+          "hp": 244,
+          "def": 36,
+          "spd": 228
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Rotom-Wash": [
+      {
+        "role": "Defensive Pivot",
+        "moves": [
+          "Volt Switch",
+          "Hydro Pump",
+          [
+            "Will-O-Wisp",
+            "Thunder Wave"
+          ],
+          "Pain Split"
+        ],
+        "ability": null,
+        "item": "Leftovers",
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "def": 252,
+          "spd": 4
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Choice Scarf",
+        "moves": [
+          "Hydro Pump",
+          "Volt Switch",
+          "Trick",
+          [
+            "Will-O-Wisp",
+            "Thunder Wave"
+          ]
+        ],
+        "ability": null,
+        "item": "Choice Scarf",
+        "nature": "Timid",
+        "evs": {
+          "hp": 252,
+          "def": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Heatran": [
+      {
+        "role": "Specially Defensive",
+        "moves": [
+          "Magma Storm",
+          "Earth Power",
+          [
+            "Toxic",
+            "Taunt"
+          ],
+          [
+            "Stealth Rock",
+            "Protect",
+            "Taunt"
+          ]
+        ],
+        "ability": null,
+        "item": "Leftovers",
+        "nature": "Calm",
+        "evs": {
+          "hp": 248,
+          "spd": 220,
+          "spe": 40
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Offensive",
+        "moves": [
+          "Magma Storm",
+          "Earth Power",
+          [
+            "Solar Beam",
+            "Toxic",
+            "Hidden Power Ice"
+          ],
+          [
+            "Stealth Rock",
+            "Toxic",
+            "Taunt"
+          ]
+        ],
+        "ability": null,
+        "item": [
+          "Grassium Z",
+          "Firium Z",
+          "Air Balloon"
+        ],
+        "nature": [
+          "Timid",
+          "Modest"
+        ],
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Cresselia": [
+      {
+        "role": "Defensive Utility",
+        "moves": [
+          [
+            "Ice Beam",
+            "Moonblast"
+          ],
+          "Thunder Wave",
+          "Moonlight",
+          "Lunar Dance"
+        ],
+        "ability": null,
+        "item": [
+          "Rocky Helmet",
+          "Eject Button"
+        ],
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "def": 252,
+          "spd": 4
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Manaphy": [
+      {
+        "role": "Tail Glow + 3 Attacks",
+        "moves": [
+          "Tail Glow",
+          "Surf",
+          "Ice Beam",
+          [
+            "Psychic",
+            "Energy Ball"
+          ]
+        ],
+        "ability": null,
+        "item": "Leftovers",
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Rain Wallbreaker",
+        "moves": [
+          "Tail Glow",
+          "Surf",
+          [
+            "Psychic",
+            "Ice Beam"
+          ],
+          "Rest"
+        ],
+        "ability": null,
+        "item": "Waterium Z",
+        "nature": "Modest",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Victini": [
+      {
+        "role": "Choice Scarf",
+        "moves": [
+          "V-create",
+          "U-turn",
+          [
+            "Bolt Strike",
+            "Final Gambit"
+          ],
+          "Trick"
+        ],
+        "ability": null,
+        "item": "Choice Scarf",
+        "nature": "Jolly",
+        "evs": [
+          {
+            "atk": 252,
+            "spd": 4,
+            "spe": 252
+          },
+          {
+            "hp": 252,
+            "atk": 4,
+            "spe": 252
+          }
+        ],
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Pivot",
+        "moves": [
+          "V-create",
+          "Bolt Strike",
+          "U-turn",
+          [
+            "Encore",
+            "Toxic",
+            "Glaciate"
+          ]
+        ],
+        "ability": null,
+        "item": "Heavy-Duty Boots",
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spa": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Z Celebrate",
+        "moves": [
+          "Celebrate",
+          "Searing Shot",
+          "Stored Power",
+          "Focus Blast"
+        ],
+        "ability": null,
+        "item": "Normalium Z",
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Serperior": [
+      {
+        "role": "Substitute + Glare",
+        "moves": [
+          "Leaf Storm",
+          "Hidden Power Fire",
+          "Substitute",
+          "Glare"
+        ],
+        "ability": "Contrary",
+        "item": "Leftovers",
+        "nature": "Timid",
+        "evs": {
+          "hp": 56,
+          "spa": 200,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Glare + 3 Attacks",
+        "moves": [
+          "Leaf Storm",
+          "Hidden Power Fire",
+          "Dragon Pulse",
+          "Glare"
+        ],
+        "ability": "Contrary",
+        "item": "Leftovers",
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Samurott-Hisui": [
+      {
+        "role": "Offensive",
+        "moves": [
+          "Ceaseless Edge",
+          [
+            "Razor Shell",
+            "Aqua Cutter"
+          ],
+          "Sucker Punch",
+          [
+            "Sacred Sword",
+            "Swords Dance",
+            "Encore"
+          ]
+        ],
+        "ability": "Sharpness",
+        "item": [
+          "Black Glasses",
+          "Protective Pads",
+          "Heavy-Duty Boots"
+        ],
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Choice Scarf",
+        "moves": [
+          [
+            "Razor Shell",
+            "Aqua Cutter"
+          ],
+          "Ceaseless Edge",
+          [
+            "Sacred Sword",
+            "Knock Off"
+          ],
+          "Flip Turn"
+        ],
+        "ability": "Sharpness",
+        "item": "Choice Scarf",
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Assault Vest",
+        "moves": [
+          "Razor Shell",
+          "Ceaseless Edge",
+          "Sucker Punch",
+          [
+            "Knock Off",
+            "Flip Turn",
+            "Sacred Sword"
+          ]
+        ],
+        "ability": "Sharpness",
+        "item": "Assault Vest",
+        "nature": "Adamant",
+        "evs": {
+          "hp": 168,
+          "atk": 176,
+          "spd": 80,
+          "spe": 84
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Excadrill": [
+      {
+        "role": "Swords Dance",
+        "moves": [
+          "Swords Dance",
+          "Earthquake",
+          "Iron Head",
+          [
+            "Rock Slide",
+            "Rapid Spin",
+            "Giga Impact"
+          ]
+        ],
+        "ability": null,
+        "item": [
+          "Steelium Z",
+          "Normalium Z"
+        ],
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Amoonguss": [
+      {
+        "role": "Defensive",
+        "moves": [
+          "Giga Drain",
+          "Synthesis",
+          "Spore",
+          [
+            "Sludge Bomb",
+            "Clear Smog"
+          ]
+        ],
+        "ability": "Regenerator",
+        "item": "Heavy-Duty Boots",
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "def": 252,
+          "spd": 4
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Alomomola": [
+      {
+        "role": "Defensive",
+        "moves": [
+          "Flip Turn",
+          "Toxic",
+          "Wish",
+          "Protect"
+        ],
+        "ability": "Regenerator",
+        "item": "Heavy-Duty Boots",
+        "nature": [
+          "Relaxed",
+          "Sassy"
+        ],
+        "evs": {
+          "hp": 8,
+          "def": 252,
+          "spd": 248
+        },
+        "ivs": {
+          "spe": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Assault Vest",
+        "moves": [
+          "Knock Off",
+          "Mirror Coat",
+          "Flip Turn",
+          [
+            "Scald",
+            "Liquidation"
+          ]
+        ],
+        "ability": "Regenerator",
+        "item": "Assault Vest",
+        "nature": "Sassy",
+        "evs": {
+          "hp": 8,
+          "def": 248,
+          "spd": 252
+        },
+        "ivs": {
+          "spe": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Ferrothorn": [
+      {
+        "role": "Defensive",
+        "moves": [
+          "Leech Seed",
+          [
+            "Knock Off",
+            "Body Press"
+          ],
+          [
+            "Power Whip",
+            "Gyro Ball"
+          ],
+          [
+            "Stealth Rock",
+            "Spikes"
+          ]
+        ],
+        "ability": null,
+        "item": [
+          "Leftovers",
+          "Rocky Helmet"
+        ],
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "def": 80,
+          "spd": 176
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Volcarona": [
+      {
+        "role": "Offensive Quiver Dance",
+        "moves": [
+          "Quiver Dance",
+          "Flamethrower",
+          "Bug Buzz",
+          "Hidden Power Ground"
+        ],
+        "ability": null,
+        "item": "Heavy-Duty Boots",
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Bulky Quiver Dance",
+        "moves": [
+          "Quiver Dance",
+          "Flamethrower",
+          [
+            "Bug Buzz",
+            "Hidden Power Ground"
+          ],
+          "Roost"
+        ],
+        "ability": null,
+        "item": "Heavy-Duty Boots",
+        "nature": "Timid",
+        "evs": {
+          "hp": 248,
+          "def": 200,
+          "spe": 60
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Substitute + Swarm",
+        "moves": [
+          "Quiver Dance",
+          "Flamethrower",
+          "Bug Buzz",
+          "Substitute"
+        ],
+        "ability": "Swarm",
+        "item": [
+          "Buginium Z",
+          "Leftovers"
+        ],
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Tornadus-Therian": [
+      {
+        "role": "Pivot",
+        "moves": [
+          [
+            "Bleakwind Storm",
+            "Hurricane"
+          ],
+          "U-turn",
+          "Knock Off",
+          [
+            "Heat Wave",
+            "Defog"
+          ]
+        ],
+        "ability": null,
+        "item": [
+          "Heavy-Duty Boots",
+          "Flyinium Z"
+        ],
+        "nature": "Timid",
+        "evs": {
+          "hp": 184,
+          "def": 108,
+          "spe": 216
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Nasty Plot",
+        "moves": [
+          "Nasty Plot",
+          [
+            "Hurricane",
+            "Bleakwind Storm"
+          ],
+          "Heat Wave",
+          [
+            "Focus Blast",
+            "Taunt"
+          ]
+        ],
+        "ability": null,
+        "item": "Flyinium Z",
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Assault Vest",
+        "moves": [
+          [
+            "Bleakwind Storm",
+            "Hurricane"
+          ],
+          "U-turn",
+          "Heat Wave",
+          "Knock Off"
+        ],
+        "ability": null,
+        "item": "Assault Vest",
+        "nature": "Timid",
+        "evs": {
+          "hp": 252,
+          "spa": 16,
+          "spe": 240
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Landorus-Therian": [
+      {
+        "role": "Defensive",
+        "moves": [
+          "U-turn",
+          [
+            "Taunt",
+            "Toxic"
+          ],
+          "Stealth Rock",
+          [
+            "Earthquake",
+            "Earth Power"
+          ]
+        ],
+        "ability": null,
+        "item": "Rocky Helmet",
+        "nature": [
+          "Jolly",
+          "Timid"
+        ],
+        "evs": {
+          "hp": 252,
+          "def": 32,
+          "spe": 224
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Swords Dance",
+        "moves": [
+          "Swords Dance",
+          "Earthquake",
+          [
+            "Stone Edge",
+            "Fly"
+          ],
+          [
+            "Stealth Rock",
+            "Fly"
+          ]
+        ],
+        "ability": null,
+        "item": [
+          "Rockium Z",
+          "Flyinium Z"
+        ],
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Choice Scarf",
+        "moves": [
+          "Earthquake",
+          "U-turn",
+          "Stone Edge",
+          [
+            "Defog",
+            "Explosion"
+          ]
+        ],
+        "ability": null,
+        "item": "Choice Scarf",
+        "nature": "Jolly",
+        "evs": {
+          "hp": 8,
+          "atk": 248,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Lead",
+        "moves": [
+          "Earthquake",
+          "Stealth Rock",
+          "Taunt",
+          "Explosion"
+        ],
+        "ability": null,
+        "item": "Focus Sash",
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Kyurem": [
+      {
+        "role": "SubRoost",
+        "moves": [
+          "Freeze-Dry",
+          "Earth Power",
+          "Substitute",
+          [
+            "Roost",
+            "Protect"
+          ]
+        ],
+        "ability": null,
+        "item": [
+          "Heavy-Duty Boots",
+          "Leftovers"
+        ],
+        "nature": "Timid",
+        "evs": {
+          "hp": 56,
+          "spa": 200,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Offensive",
+        "moves": [
+          "Ice Beam",
+          "Freeze-Dry",
+          [
+            "Hidden Power Fire",
+            "Earth Power"
+          ],
+          [
+            "Draco Meteor",
+            "Roost"
+          ]
+        ],
+        "ability": null,
+        "item": "Heavy-Duty Boots",
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Choice Specs",
+        "moves": [
+          "Freeze-Dry",
+          "Ice Beam",
+          "Draco Meteor",
+          "Earth Power"
+        ],
+        "ability": null,
+        "item": "Choice Specs",
+        "nature": [
+          "Timid",
+          "Modest"
+        ],
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Keldeo": [
+      {
+        "role": "Substitute + Calm Mind",
+        "moves": [
+          "Substitute",
+          "Calm Mind",
+          [
+            "Scald",
+            "Hydro Pump"
+          ],
+          "Secret Sword"
+        ],
+        "ability": null,
+        "item": [
+          "Leftovers",
+          "Waterium Z"
+        ],
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Greninja": [
+      {
+        "role": "Battle Bond",
+        "moves": [
+          [
+            "Hydro Pump",
+            "Surf"
+          ],
+          "Dark Pulse",
+          "Water Shuriken",
+          "Ice Beam"
+        ],
+        "ability": "Battle Bond",
+        "item": "Life Orb",
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Hawlucha": [
+      {
+        "role": "Unburden Sweeper",
+        "moves": [
+          "Swords Dance",
+          "Acrobatics",
+          "Close Combat",
+          "Substitute"
+        ],
+        "ability": "Unburden",
+        "item": [
+          "Electric Seed",
+          "Psychic Seed",
+          "Grassy Seed"
+        ],
+        "nature": "Adamant",
+        "evs": {
+          "hp": 28,
+          "atk": 252,
+          "spe": 228
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Diancie": [
+      {
+        "role": "Wallbreaker",
+        "moves": [
+          "Moonblast",
+          "Earth Power",
+          "Mystical Fire",
+          [
+            "Diamond Storm",
+            "Power Gem",
+            "Stealth Rock",
+            "Spikes"
+          ]
+        ],
+        "ability": "Magic Bounce",
+        "item": "Diancite",
+        "nature": [
+          "Hasty",
+          "Timid"
+        ],
+        "evs": [
+          {
+            "atk": 28,
+            "spa": 228,
+            "spe": 252
+          },
+          {
+            "spa": 252,
+            "spd": 4,
+            "spe": 252
+          }
+        ],
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Lead",
+        "moves": [
+          "Stealth Rock",
+          "Moonblast",
+          "Substitute",
+          "Endeavor"
+        ],
+        "ability": "Magic Bounce",
+        "item": "Diancite",
+        "nature": "Timid",
+        "evs": {
+          "hp": 240,
+          "def": 16,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Hoopa-Unbound": [
+      {
+        "role": "Choice Band",
+        "moves": [
+          "Hyperspace Fury",
+          "Drain Punch",
+          "Zen Headbutt",
+          [
+            "Gunk Shot",
+            "Knock Off"
+          ]
+        ],
+        "ability": null,
+        "item": "Choice Band",
+        "nature": [
+          "Jolly",
+          "Adamant"
+        ],
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Assault Vest",
+        "moves": [
+          "Knock Off",
+          "Psychic Noise",
+          "Drain Punch",
+          [
+            "Thunderbolt",
+            "Gunk Shot",
+            "Hyperspace Fury"
+          ]
+        ],
+        "ability": null,
+        "item": "Assault Vest",
+        "nature": "Lonely",
+        "evs": {
+          "hp": 252,
+          "atk": 64,
+          "spa": 120,
+          "spd": 56,
+          "spe": 16
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Volcanion": [
+      {
+        "role": "Wallbreaker",
+        "moves": [
+          "Steam Eruption",
+          [
+            "Fire Blast",
+            "Flamethrower"
+          ],
+          [
+            "Earth Power",
+            "Fire Spin"
+          ],
+          [
+            "Taunt",
+            "Substitute"
+          ]
+        ],
+        "ability": null,
+        "item": "Heavy-Duty Boots",
+        "nature": [
+          "Timid",
+          "Modest"
+        ],
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Primarina": [
+      {
+        "role": "Bulky Calm Mind",
+        "moves": [
+          "Calm Mind",
+          [
+            "Scald",
+            "Psychic Noise"
+          ],
+          [
+            "Draining Kiss",
+            "Moonblast"
+          ],
+          "Substitute"
+        ],
+        "ability": [
+          "Torrent",
+          "Liquid Voice"
+        ],
+        "item": "Leftovers",
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "def": 132,
+          "spe": 124
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Assault Vest",
+        "moves": [
+          "Scald",
+          "Moonblast",
+          "Flip Turn",
+          "Psychic Noise"
+        ],
+        "ability": null,
+        "item": "Assault Vest",
+        "nature": "Modest",
+        "evs": {
+          "hp": 80,
+          "spa": 252,
+          "spe": 176
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Ribombee": [
+      {
+        "role": "Sticky Web",
+        "moves": [
+          "Sticky Web",
+          "Moonblast",
+          "Skill Swap",
+          "Stun Spore"
+        ],
+        "ability": "Shield Dust",
+        "item": "Focus Sash",
+        "nature": "Timid",
+        "evs": {
+          "def": 192,
+          "spa": 64,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Toxapex": [
+      {
+        "role": "The Pex",
+        "moves": [
+          [
+            "Scald",
+            "Knock Off"
+          ],
+          [
+            "Toxic",
+            "Toxic Spikes"
+          ],
+          "Haze",
+          "Recover"
+        ],
+        "ability": "Regenerator",
+        "item": [
+          "Heavy-Duty Boots",
+          "Rocky Helmet",
+          "Black Sludge"
+        ],
+        "nature": "Bold",
+        "evs": {
+          "hp": 248,
+          "def": 136,
+          "spd": 124
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Araquanid": [
+      {
+        "role": "Sticky Web",
+        "moves": [
+          "Sticky Web",
+          [
+            "Surf",
+            "Liquidation"
+          ],
+          "Endure",
+          [
+            "Magic Coat",
+            "Endeavor"
+          ]
+        ],
+        "ability": null,
+        "item": "Custap Berry",
+        "nature": [
+          "Modest",
+          "Adamant"
+        ],
+        "evs": [
+          {
+            "hp": 252,
+            "def": 40,
+            "spa": 216
+          },
+          {
+            "hp": 252,
+            "atk": 216,
+            "def": 40
+          }
+        ],
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Mimikyu": [
+      {
+        "role": "Offensive Utility",
+        "moves": [
+          "Play Rough",
+          [
+            "Shadow Claw",
+            "Shadow Sneak"
+          ],
+          [
+            "Swords Dance",
+            "Taunt"
+          ],
+          "Thunder Wave"
+        ],
+        "ability": null,
+        "item": [
+          "Ghostium Z",
+          "Red Card"
+        ],
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Kommo-o": [
+      {
+        "role": "Offensive Z-Move",
+        "moves": [
+          "Clanging Scales",
+          [
+            "Close Combat",
+            "Drain Punch"
+          ],
+          "Flamethrower",
+          [
+            "Stealth Rock",
+            "Taunt",
+            "Clangorous Soul"
+          ]
+        ],
+        "ability": null,
+        "item": "Kommonium Z",
+        "nature": "Hasty",
+        "evs": {
+          "atk": 4,
+          "spa": 252,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Defensive",
+        "moves": [
+          "Body Press",
+          "Toxic",
+          [
+            "Stealth Rock",
+            "Protect"
+          ],
+          "Earthquake"
+        ],
+        "ability": null,
+        "item": "Leftovers",
+        "nature": "Impish",
+        "evs": {
+          "hp": 248,
+          "def": 32,
+          "spd": 176,
+          "spe": 52
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Tapu Koko": [
+      {
+        "role": "Offensive Pivot",
+        "moves": [
+          "Thunderbolt",
+          "Roost",
+          [
+            "Hidden Power Ice",
+            "Dazzling Gleam"
+          ],
+          [
+            "U-turn",
+            "Volt Switch"
+          ]
+        ],
+        "ability": null,
+        "item": [
+          "Heavy-Duty Boots",
+          "Electrium Z",
+          "Fairium Z"
+        ],
+        "nature": "Timid",
+        "evs": {
+          "def": 4,
+          "spa": 252,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Choice Specs",
+        "moves": [
+          "Thunderbolt",
+          "Dazzling Gleam",
+          "Hidden Power Ice",
+          [
+            "Volt Switch",
+            "U-turn"
+          ]
+        ],
+        "ability": null,
+        "item": "Choice Specs",
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Calm Mind",
+        "moves": [
+          "Calm Mind",
+          "Thunderbolt",
+          "Dazzling Gleam",
+          "Roost"
+        ],
+        "ability": null,
+        "item": "Fairium Z",
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Dual Screens",
+        "moves": [
+          "Reflect",
+          "Light Screen",
+          "U-turn",
+          "Taunt"
+        ],
+        "ability": null,
+        "item": "Light Clay",
+        "nature": "Jolly",
+        "evs": {
+          "hp": 252,
+          "def": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Tapu Lele": [
+      {
+        "role": "Choice Scarf",
+        "moves": [
+          "Psychic",
+          "Moonblast",
+          "Focus Blast",
+          [
+            "Hidden Power Fire",
+            "Psyshock",
+            "Future Sight"
+          ]
+        ],
+        "ability": null,
+        "item": "Choice Scarf",
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Choice Specs",
+        "moves": [
+          "Moonblast",
+          "Psyshock",
+          "Psychic",
+          [
+            "Focus Blast",
+            "Hidden Power Fire"
+          ]
+        ],
+        "ability": null,
+        "item": "Choice Specs",
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Offensive Z-Move",
+        "moves": [
+          "Moonblast",
+          "Focus Blast",
+          [
+            "Psychic",
+            "Psyshock"
+          ],
+          [
+            "Calm Mind",
+            "Hidden Power Fire",
+            "Future Sight"
+          ]
+        ],
+        "ability": null,
+        "item": [
+          "Psychium Z",
+          "Fightinium Z"
+        ],
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Assault Vest",
+        "moves": [
+          [
+            "Psychic",
+            "Psyshock"
+          ],
+          "Moonblast",
+          "Focus Blast",
+          "Hidden Power Fire"
+        ],
+        "ability": null,
+        "item": "Assault Vest",
+        "nature": "Modest",
+        "evs": {
+          "hp": 80,
+          "spa": 252,
+          "spe": 176
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Tapu Fini": [
+      {
+        "role": "Calm Mind",
+        "moves": [
+          "Calm Mind",
+          "Scald",
+          "Draining Kiss",
+          "Taunt"
+        ],
+        "ability": null,
+        "item": "Leftovers",
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "def": 64,
+          "spe": 192
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Buzzwole": [
+      {
+        "role": "Physical Wall",
+        "moves": [
+          [
+            "Close Combat",
+            "Drain Punch"
+          ],
+          [
+            "Ice Punch",
+            "Toxic"
+          ],
+          "Earthquake",
+          "Roost"
+        ],
+        "ability": null,
+        "item": [
+          "Heavy-Duty Boots",
+          "Rocky Helmet"
+        ],
+        "nature": "Impish",
+        "evs": [
+          {
+            "hp": 252,
+            "def": 124,
+            "spe": 132
+          },
+          {
+            "hp": 252,
+            "def": 232,
+            "spe": 24
+          }
+        ],
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Celesteela": [
+      {
+        "role": "Defensive",
+        "moves": [
+          "Heavy Slam",
+          "Flamethrower",
+          "Leech Seed",
+          "Protect"
+        ],
+        "ability": null,
+        "item": "Leftovers",
+        "nature": "Relaxed",
+        "evs": {
+          "hp": 248,
+          "def": 16,
+          "spd": 244
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Kartana": [
+      {
+        "role": "Paper Cut",
+        "moves": [
+          "Swords Dance",
+          "Leaf Blade",
+          "Sacred Sword",
+          [
+            "Giga Impact",
+            "Knock Off"
+          ]
+        ],
+        "ability": null,
+        "item": [
+          "Normalium Z",
+          "Fightinium Z"
+        ],
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Paper Plane",
+        "moves": [
+          "Leaf Blade",
+          "Knock Off",
+          "Sacred Sword",
+          [
+            "Smart Strike",
+            "Defog"
+          ]
+        ],
+        "ability": null,
+        "item": "Choice Scarf",
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Paper Fan",
+        "moves": [
+          "Leaf Blade",
+          [
+            "Knock Off",
+            "Sacred Sword"
+          ],
+          "Defog",
+          "Synthesis"
+        ],
+        "ability": null,
+        "item": "Grassium Z",
+        "nature": "Jolly",
+        "evs": {
+          "hp": 136,
+          "atk": 120,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Blacephalon": [
+      {
+        "role": "Choice Scarf",
+        "moves": [
+          [
+            "Fire Blast",
+            "Overheat"
+          ],
+          "Shadow Ball",
+          "Flamethrower",
+          "Trick"
+        ],
+        "ability": null,
+        "item": "Choice Scarf",
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Calm Mind",
+        "moves": [
+          "Flamethrower",
+          "Shadow Ball",
+          "Substitute",
+          "Calm Mind"
+        ],
+        "ability": null,
+        "item": "Ghostium Z",
+        "nature": "Timid",
+        "evs": {
+          "hp": 232,
+          "def": 4,
+          "spa": 20,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Melmetal": [
+      {
+        "role": "Toxic + Protect",
+        "moves": [
+          "Double Iron Bash",
+          "Earthquake",
+          "Toxic",
+          "Protect"
+        ],
+        "ability": null,
+        "item": "Leftovers",
+        "nature": "Adamant",
+        "evs": {
+          "hp": 220,
+          "atk": 96,
+          "spd": 180,
+          "spe": 12
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Assault Vest",
+        "moves": [
+          "Double Iron Bash",
+          "Ice Punch",
+          "Thunder Punch",
+          [
+            "Earthquake",
+            "Superpower"
+          ]
+        ],
+        "ability": null,
+        "item": "Assault Vest",
+        "nature": "Adamant",
+        "evs": {
+          "hp": 72,
+          "atk": 172,
+          "spd": 252,
+          "spe": 12
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Thunder Wave",
+        "moves": [
+          "Double Iron Bash",
+          "Thunder Wave",
+          "Thunder Punch",
+          [
+            "Superpower",
+            "Earthquake"
+          ]
+        ],
+        "ability": null,
+        "item": [
+          "Protective Pads",
+          "Punching Glove"
+        ],
+        "nature": "Adamant",
+        "evs": {
+          "atk": 252,
+          "spd": 164,
+          "spe": 92
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Rillaboom": [
+      {
+        "role": "Choice Band",
+        "moves": [
+          "Wood Hammer",
+          "Grassy Glide",
+          "U-turn",
+          [
+            "Superpower",
+            "Knock Off"
+          ]
+        ],
+        "ability": "Grassy Surge",
+        "item": "Choice Band",
+        "nature": "Adamant",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Bulky Swords Dance",
+        "moves": [
+          "Swords Dance",
+          "Grassy Glide",
+          [
+            "Drain Punch",
+            "Superpower"
+          ],
+          "Knock Off"
+        ],
+        "ability": "Grassy Surge",
+        "item": "Leftovers",
+        "nature": "Adamant",
+        "evs": {
+          "hp": 172,
+          "atk": 252,
+          "spe": 84
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Swords Dance",
+        "moves": [
+          "Swords Dance",
+          "Grassy Glide",
+          "Knock Off",
+          [
+            "Superpower",
+            "Drain Punch"
+          ]
+        ],
+        "ability": "Grassy Surge",
+        "item": "Life Orb",
+        "nature": "Adamant",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Cinderace": [
+      {
+        "role": "Pivot",
+        "moves": [
+          "Pyro Ball",
+          "U-turn",
+          "Court Change",
+          [
+            "Will-O-Wisp",
+            "Sucker Punch",
+            "Gunk Shot"
+          ]
+        ],
+        "ability": [
+          "Blaze",
+          "Libero"
+        ],
+        "item": "Heavy-Duty Boots",
+        "nature": "Jolly",
+        "evs": [
+          {
+            "atk": 252,
+            "spd": 4,
+            "spe": 252
+          },
+          {
+            "hp": 148,
+            "atk": 128,
+            "spe": 232
+          }
+        ],
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Swords Dance",
+        "moves": [
+          "Swords Dance",
+          "Pyro Ball",
+          [
+            "Double-Edge",
+            "High Jump Kick"
+          ],
+          "Sucker Punch"
+        ],
+        "ability": "Libero",
+        "item": [
+          "Normalium Z",
+          "Fightinium Z"
+        ],
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Corviknight": [
+      {
+        "role": "Defensive",
+        "moves": [
+          [
+            "Brave Bird",
+            "Iron Defense"
+          ],
+          "U-turn",
+          [
+            "Body Press",
+            "Defog"
+          ],
+          "Roost"
+        ],
+        "ability": null,
+        "item": "Rocky Helmet",
+        "nature": [
+          "Impish",
+          "Careful"
+        ],
+        "evs": [
+          {
+            "hp": 248,
+            "def": 204,
+            "spd": 56
+          },
+          {
+            "hp": 248,
+            "def": 8,
+            "spd": 252
+          }
+        ],
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Hatterene": [
+      {
+        "role": "Calm Mind",
+        "moves": [
+          "Calm Mind",
+          "Psychic Noise",
+          "Draining Kiss",
+          "Mystical Fire"
+        ],
+        "ability": "Magic Bounce",
+        "item": "Leftovers",
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "def": 124,
+          "spe": 132
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Healing Wish",
+        "moves": [
+          "Psychic Noise",
+          "Mystical Fire",
+          "Nuzzle",
+          "Healing Wish"
+        ],
+        "ability": "Magic Bounce",
+        "item": "Eject Button",
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "def": 124,
+          "spe": 132
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Zamazenta": [
+      {
+        "role": "All-Out Attacker",
+        "moves": [
+          "Close Combat",
+          "Crunch",
+          "Stone Edge",
+          [
+            "Ice Fang",
+            "Heavy Slam"
+          ]
+        ],
+        "ability": null,
+        "item": "Heavy-Duty Boots",
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Iron Defense + Body Press",
+        "moves": [
+          "Iron Defense",
+          "Body Press",
+          [
+            "Crunch",
+            "Stone Edge"
+          ],
+          [
+            "Substitute",
+            "Roar",
+            "Rest"
+          ]
+        ],
+        "ability": null,
+        "item": [
+          "Leftovers",
+          "Chesto Berry"
+        ],
+        "nature": "Jolly",
+        "evs": [
+          {
+            "atk": 132,
+            "def": 124,
+            "spe": 252
+          },
+          {
+            "hp": 252,
+            "def": 4,
+            "spe": 252
+          }
+        ],
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Dual Screens",
+        "moves": [
+          "Reflect",
+          "Light Screen",
+          "Roar",
+          "Body Press"
+        ],
+        "ability": null,
+        "item": "Light Clay",
+        "nature": "Jolly",
+        "evs": {
+          "hp": 252,
+          "def": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Urshifu-Rapid-Strike": [
+      {
+        "role": "Choice Scarf",
+        "moves": [
+          "Surging Strikes",
+          "Close Combat",
+          "U-turn",
+          [
+            "Ice Spinner",
+            "Aqua Jet"
+          ]
+        ],
+        "ability": null,
+        "item": "Choice Scarf",
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "def": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Swords Dance",
+        "moves": [
+          "Swords Dance",
+          "Surging Strikes",
+          "Close Combat",
+          [
+            "Trailblaze",
+            "Aqua Jet"
+          ]
+        ],
+        "ability": null,
+        "item": "Protective Pads",
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Choice Band",
+        "moves": [
+          "Surging Strikes",
+          "Close Combat",
+          "U-turn",
+          [
+            "Aqua Jet",
+            "Ice Spinner",
+            "Thunder Punch"
+          ]
+        ],
+        "ability": null,
+        "item": "Choice Band",
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Ursaluna": [
+      {
+        "role": "Swords Dance",
+        "moves": [
+          "Swords Dance",
+          "Facade",
+          [
+            "Headlong Rush",
+            "Earthquake"
+          ],
+          "Fire Punch"
+        ],
+        "ability": null,
+        "item": "Flame Orb",
+        "nature": [
+          "Adamant",
+          "Jolly"
+        ],
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Overqwil": [
+      {
+        "role": "Rain Sweeper",
+        "moves": [
+          "Swords Dance",
+          "Gunk Shot",
+          "Crunch",
+          "Liquidation"
+        ],
+        "ability": "Swift Swim",
+        "item": [
+          "Waterium Z",
+          "Darkinium Z"
+        ],
+        "nature": "Adamant",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Enamorus": [
+      {
+        "role": "Choice Scarf",
+        "moves": [
+          "Moonblast",
+          "Earth Power",
+          "Mystical Fire",
+          "Healing Wish"
+        ],
+        "ability": "Contrary",
+        "item": "Choice Scarf",
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Meowscarada": [
+      {
+        "role": "Offensive Pivot",
+        "moves": [
+          "Flower Trick",
+          "Knock Off",
+          "U-turn",
+          "Triple Axel"
+        ],
+        "ability": "Protean",
+        "item": [
+          "Heavy-Duty Boots",
+          "Protective Pads"
+        ],
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Choice Scarf",
+        "moves": [
+          "Flower Trick",
+          "Knock Off",
+          "U-turn",
+          "Triple Axel"
+        ],
+        "ability": "Protean",
+        "item": "Choice Scarf",
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Garganacl": [
+      {
+        "role": "Stealth Rock",
+        "moves": [
+          "Salt Cure",
+          "Protect",
+          "Recover",
+          "Stealth Rock"
+        ],
+        "ability": null,
+        "item": "Leftovers",
+        "nature": "Careful",
+        "evs": {
+          "hp": 252,
+          "def": 52,
+          "spd": 204
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Ceruledge": [
+      {
+        "role": "Swords Dance",
+        "moves": [
+          "Swords Dance",
+          "Bitter Blade",
+          "Poltergeist",
+          [
+            "Endure",
+            "Close Combat"
+          ]
+        ],
+        "ability": "Weak Armor",
+        "item": [
+          "Ghostium Z",
+          "Life Orb"
+        ],
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Glimmora": [
+      {
+        "role": "Lead",
+        "moves": [
+          "Stealth Rock",
+          "Mortal Spin",
+          "Power Gem",
+          "Earth Power"
+        ],
+        "ability": null,
+        "item": [
+          "Focus Sash",
+          "Red Card"
+        ],
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Dondozo": [
+      {
+        "role": "FatFish",
+        "moves": [
+          "Curse",
+          "Rest",
+          "Sleep Talk",
+          [
+            "Body Press",
+            "Waterfall"
+          ]
+        ],
+        "ability": null,
+        "item": "Heavy-Duty Boots",
+        "nature": "Impish",
+        "evs": {
+          "hp": 248,
+          "def": 252,
+          "spd": 8
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Clodsire": [
+      {
+        "role": "Defensive",
+        "moves": [
+          "Earthquake",
+          [
+            "Toxic",
+            "Amnesia"
+          ],
+          [
+            "Stealth Rock",
+            "Spikes"
+          ],
+          "Recover"
+        ],
+        "ability": "Unaware",
+        "item": "Heavy-Duty Boots",
+        "nature": "Careful",
+        "evs": {
+          "hp": 252,
+          "def": 4,
+          "spd": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Kingambit": [
+      {
+        "role": "Swords Dance",
+        "moves": [
+          "Swords Dance",
+          "Knock Off",
+          "Sucker Punch",
+          [
+            "Low Kick",
+            "Iron Head"
+          ]
+        ],
+        "ability": "Supreme Overlord",
+        "item": [
+          "Black Glasses",
+          "Air Balloon",
+          "Leftovers"
+        ],
+        "nature": [
+          "Adamant",
+          "Jolly"
+        ],
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Offensive Utility",
+        "moves": [
+          "Knock Off",
+          "Pursuit",
+          "Sucker Punch",
+          [
+            "Low Kick",
+            "Iron Head"
+          ]
+        ],
+        "ability": [
+          "Supreme Overlord",
+          "Defiant"
+        ],
+        "item": "Leftovers",
+        "nature": "Adamant",
+        "evs": {
+          "hp": 172,
+          "atk": 252,
+          "spe": 84
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Great Tusk": [
+      {
+        "role": "Offensive Utility",
+        "moves": [
+          "Headlong Rush",
+          "Rapid Spin",
+          "Ice Spinner",
+          [
+            "Stealth Rock",
+            "Close Combat",
+            "Knock Off"
+          ]
+        ],
+        "ability": null,
+        "item": [
+          "Heavy-Duty Boots",
+          "Leftovers",
+          "Booster Energy",
+          "Icium Z",
+          "Rocky Helmet"
+        ],
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Defensive",
+        "moves": [
+          [
+            "Earthquake",
+            "Headlong Rush"
+          ],
+          "Ice Spinner",
+          "Rapid Spin",
+          [
+            "Stealth Rock",
+            "Knock Off",
+            "Body Press"
+          ]
+        ],
+        "ability": null,
+        "item": [
+          "Heavy-Duty Boots",
+          "Rocky Helmet",
+          "Leftovers"
+        ],
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "def": 216,
+          "spe": 40
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Bulk Up",
+        "moves": [
+          "Headlong Rush",
+          "Ice Spinner",
+          "Rapid Spin",
+          "Bulk Up"
+        ],
+        "ability": null,
+        "item": "Booster Energy",
+        "nature": "Jolly",
+        "evs": {
+          "hp": 252,
+          "atk": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Iron Treads": [
+      {
+        "role": "Lead",
+        "moves": [
+          [
+            "Earthquake",
+            "Earth Power"
+          ],
+          [
+            "Ice Spinner",
+            "Steel Beam"
+          ],
+          "Stealth Rock",
+          "Rapid Spin"
+        ],
+        "ability": null,
+        "item": "Booster Energy",
+        "nature": [
+          "Jolly",
+          "Timid"
+        ],
+        "evs": [
+          {
+            "atk": 252,
+            "spd": 4,
+            "spe": 252
+          },
+          {
+            "spa": 252,
+            "spd": 4,
+            "spe": 252
+          }
+        ],
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Specially Defensive",
+        "moves": [
+          "Earthquake",
+          "Rapid Spin",
+          [
+            "Knock Off",
+            "Volt Switch"
+          ],
+          [
+            "Stealth Rock",
+            "Ice Spinner"
+          ]
+        ],
+        "ability": null,
+        "item": [
+          "Leftovers",
+          "Assault Vest"
+        ],
+        "nature": "Jolly",
+        "evs": {
+          "hp": 252,
+          "spd": 248,
+          "spe": 8
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Offensive Utility",
+        "moves": [
+          "Earthquake",
+          "Ice Spinner",
+          [
+            "Stealth Rock",
+            "Knock Off"
+          ],
+          "Rapid Spin"
+        ],
+        "ability": null,
+        "item": [
+          "Air Balloon",
+          "Leftovers"
+        ],
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Iron Hands": [
+      {
+        "role": "Swords Dance",
+        "moves": [
+          "Swords Dance",
+          [
+            "Supercell Slam",
+            "Thunder Punch"
+          ],
+          "Drain Punch",
+          "Ice Punch"
+        ],
+        "ability": null,
+        "item": [
+          "Leftovers",
+          "Punching Glove",
+          "Booster Energy"
+        ],
+        "nature": "Adamant",
+        "evs": {
+          "atk": 252,
+          "spd": 116,
+          "spe": 140
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Iron Moth": [
+      {
+        "role": "Booster Energy",
+        "moves": [
+          "Fiery Dance",
+          "Sludge Wave",
+          [
+            "Energy Ball",
+            "Psychic"
+          ],
+          [
+            "Dazzling Gleam",
+            "Substitute"
+          ]
+        ],
+        "ability": null,
+        "item": "Booster Energy",
+        "nature": "Timid",
+        "evs": {
+          "hp": 124,
+          "spa": 132,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Offensive Pivot",
+        "moves": [
+          "Fiery Dance",
+          "Sludge Wave",
+          "U-turn",
+          [
+            "Morning Sun",
+            "Toxic Spikes"
+          ]
+        ],
+        "ability": null,
+        "item": "Heavy-Duty Boots",
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Gholdengo": [
+      {
+        "role": "Offensive Nasty Plot",
+        "moves": [
+          "Nasty Plot",
+          "Shadow Ball",
+          [
+            "Make It Rain",
+            "Recover"
+          ],
+          "Focus Blast"
+        ],
+        "ability": null,
+        "item": [
+          "Air Balloon",
+          "Ghostium Z",
+          "Fightinium Z"
+        ],
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Bulky Nasty Plot",
+        "moves": [
+          "Nasty Plot",
+          "Shadow Ball",
+          "Focus Blast",
+          "Recover"
+        ],
+        "ability": null,
+        "item": [
+          "Ghostium Z",
+          "Leftovers",
+          "Fightinium Z",
+          "Air Balloon"
+        ],
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "def": 112,
+          "spd": 84,
+          "spe": 60
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Thunder Wave + Hex",
+        "moves": [
+          "Hex",
+          "Focus Blast",
+          "Thunder Wave",
+          "Recover"
+        ],
+        "ability": null,
+        "item": [
+          "Ghostium Z",
+          "Leftovers",
+          "Fightinium Z",
+          "Air Balloon"
+        ],
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "def": 112,
+          "spd": 84,
+          "spe": 60
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Choice Scarf",
+        "moves": [
+          "Shadow Ball",
+          "Make It Rain",
+          "Trick",
+          [
+            "Recover",
+            "Focus Blast"
+          ]
+        ],
+        "ability": null,
+        "item": "Choice Scarf",
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Ting-Lu": [
+      {
+        "role": "Defensive Hazard Setter",
+        "moves": [
+          "Earthquake",
+          [
+            "Ruination",
+            "Rock Slide",
+            "Payback"
+          ],
+          [
+            "Stealth Rock",
+            "Spikes"
+          ],
+          "Whirlwind"
+        ],
+        "ability": null,
+        "item": "Leftovers",
+        "nature": "Careful",
+        "evs": {
+          "hp": 252,
+          "def": 4,
+          "spd": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Lead",
+        "moves": [
+          "Ruination",
+          "Stealth Rock",
+          [
+            "Spikes",
+            "Earthquake"
+          ],
+          "Taunt"
+        ],
+        "ability": null,
+        "item": [
+          "Red Card",
+          "Rocky Helmet"
+        ],
+        "nature": "Careful",
+        "evs": {
+          "hp": 252,
+          "spd": 76,
+          "spe": 180
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Iron Valiant": [
+      {
+        "role": "Choice Specs",
+        "moves": [
+          "Moonblast",
+          "Focus Blast",
+          [
+            "Thunderbolt",
+            "Vacuum Wave",
+            "Trick"
+          ],
+          "Shadow Ball"
+        ],
+        "ability": null,
+        "item": "Choice Specs",
+        "nature": "Timid",
+        "evs": {
+          "def": 4,
+          "spa": 252,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Mixed",
+        "moves": [
+          "Moonblast",
+          "Close Combat",
+          "Knock Off",
+          [
+            "Encore",
+            "Destiny Bond",
+            "Thunderbolt"
+          ]
+        ],
+        "ability": null,
+        "item": [
+          "Booster Energy",
+          "Life Orb"
+        ],
+        "nature": "Naive",
+        "evs": {
+          "atk": 108,
+          "spa": 148,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Swords Dance",
+        "moves": [
+          "Swords Dance",
+          "Close Combat",
+          "Knock Off",
+          [
+            "Ice Punch",
+            "Encore",
+            "Spirit Break"
+          ]
+        ],
+        "ability": null,
+        "item": "Booster Energy",
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Sinistcha": [
+      {
+        "role": "Calm Mind",
+        "moves": [
+          "Calm Mind",
+          "Matcha Gotcha",
+          "Strength Sap",
+          "Shadow Ball"
+        ],
+        "ability": "Heatproof",
+        "item": [
+          "Ghostium Z",
+          "Heavy-Duty Boots"
+        ],
+        "nature": "Bold",
+        "evs": {
+          "hp": 248,
+          "def": 252,
+          "spa": 8
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Ogerpon-Wellspring": [
+      {
+        "role": "Swords Dance",
+        "moves": [
+          "Swords Dance",
+          "Ivy Cudgel",
+          [
+            "Power Whip",
+            "Horn Leech"
+          ],
+          [
+            "Superpower",
+            "Play Rough"
+          ]
+        ],
+        "ability": null,
+        "item": "Wellspring Mask",
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      },
+      {
+        "role": "Offensive Pivot",
+        "moves": [
+          "Ivy Cudgel",
+          [
+            "Power Whip",
+            "Horn Leech"
+          ],
+          "U-turn",
+          [
+            "Knock Off",
+            "Encore",
+            "Taunt",
+            "Spikes"
+          ]
+        ],
+        "ability": null,
+        "item": "Wellspring Mask",
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Ogerpon-Cornerstone": [
+      {
+        "role": "Swords Dance",
+        "moves": [
+          "Ivy Cudgel",
+          "Power Whip",
+          "Swords Dance",
+          [
+            "Superpower",
+            "Knock Off"
+          ]
+        ],
+        "ability": null,
+        "item": "Cornerstone Mask",
+        "nature": "Jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Archaludon": [
+      {
+        "role": "Rain Wallbreaker",
+        "moves": [
+          "Draco Meteor",
+          "Flash Cannon",
+          "Electro Shot",
+          [
+            "Aura Sphere",
+            "Body Press"
+          ]
+        ],
+        "ability": null,
+        "item": "Assault Vest",
+        "nature": "Modest",
+        "evs": {
+          "hp": 80,
+          "spa": 252,
+          "spe": 176
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Hydrapple": [
+      {
+        "role": "Nasty Plot",
+        "moves": [
+          "Nasty Plot",
+          "Giga Drain",
+          [
+            "Fickle Beam",
+            "Draco Meteor"
+          ],
+          "Earth Power"
+        ],
+        "ability": "Regenerator",
+        "item": [
+          "Heavy-Duty Boots",
+          "Dragonium Z"
+        ],
+        "nature": "Modest",
+        "evs": {
+          "hp": 252,
+          "spa": 204,
+          "spe": 52
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ],
+    "Raging Bolt": [
+      {
+        "role": "Calm Mind",
+        "moves": [
+          [
+            "Calm Mind",
+            "Weather Ball"
+          ],
+          [
+            "Thunderbolt",
+            "Weather Ball"
+          ],
+          [
+            "Draco Meteor",
+            "Dragon Pulse"
+          ],
+          "Thunderclap"
+        ],
+        "ability": null,
+        "item": [
+          "Dragonium Z",
+          "Booster Energy",
+          "Leftovers"
+        ],
+        "nature": [
+          "Timid",
+          "Modest"
+        ],
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 20
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Pivot",
+        "moves": [
+          "Thunderclap",
+          "Draco Meteor",
+          "Volt Switch",
+          [
+            "Thunderbolt",
+            "Taunt"
+          ]
+        ],
+        "ability": null,
+        "item": [
+          "Heavy-Duty Boots",
+          "Dragonium Z",
+          "Leftovers"
+        ],
+        "nature": [
+          "Timid",
+          "Modest"
+        ],
+        "evs": [
+          {
+            "spa": 252,
+            "spd": 4,
+            "spe": 252
+          },
+          {
+            "hp": 124,
+            "def": 24,
+            "spa": 228,
+            "spe": 132
+          }
+        ],
+        "ivs": {
+          "atk": 20
+        },
+        "tera_types": []
+      }
+    ],
+    "Iron Crown": [
+      {
+        "role": "Setup Sweeper",
+        "moves": [
+          "Calm Mind",
+          [
+            "Psychic Noise",
+            "Stored Power"
+          ],
+          "Focus Blast",
+          [
+            "Tachyon Cutter",
+            "Iron Defense"
+          ]
+        ],
+        "ability": null,
+        "item": "Booster Energy",
+        "nature": "Timid",
+        "evs": {
+          "hp": 84,
+          "spa": 172,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 20
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Assault Vest",
+        "moves": [
+          "Tachyon Cutter",
+          "Psychic Noise",
+          "Volt Switch",
+          "Focus Blast"
+        ],
+        "ability": null,
+        "item": "Assault Vest",
+        "nature": "Timid",
+        "evs": [
+          {
+            "spa": 252,
+            "spd": 4,
+            "spe": 252
+          },
+          {
+            "hp": 84,
+            "spa": 172,
+            "spe": 252
+          }
+        ],
+        "ivs": {
+          "atk": 20
+        },
+        "tera_types": []
+      }
+    ],
+    "Terapagos": [
+      {
+        "role": "Offensive Utility",
+        "moves": [
+          "Tera Starstorm",
+          [
+            "Ice Beam",
+            "Calm Mind"
+          ],
+          [
+            "Flamethrower",
+            "Earth Power"
+          ],
+          "Rapid Spin"
+        ],
+        "ability": "Tera Shell",
+        "item": "Heavy-Duty Boots",
+        "nature": "Timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "tera_types": []
+      }
+    ],
+    "Pecharunt": [
+      {
+        "role": "Defensive Pivot",
+        "moves": [
+          "Malignant Chain",
+          "Hex",
+          "Parting Shot",
+          "Recover"
+        ],
+        "ability": null,
+        "item": [
+          "Heavy-Duty Boots",
+          "Air Balloon",
+          "Black Sludge"
+        ],
+        "nature": "Timid",
+        "evs": {
+          "hp": 248,
+          "def": 8,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      },
+      {
+        "role": "Nasty Plot",
+        "moves": [
+          "Malignant Chain",
+          "Nasty Plot",
+          "Recover",
+          "Shadow Ball"
+        ],
+        "ability": null,
+        "item": "Ghostium Z",
+        "nature": "Modest",
+        "evs": {
+          "hp": 88,
+          "spa": 252,
+          "spe": 168
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "tera_types": []
+      }
+    ]
+  },
+  "sample_teams": {
+    "detected_teams": 25,
+    "pokemon_frequency": [
+      [
+        "Zamazenta",
+        13
+      ],
+      [
+        "Ogerpon-Wellspring",
+        9
+      ],
+      [
+        "Zapdos",
+        9
+      ],
+      [
+        "Iron Treads",
+        8
+      ],
+      [
+        "Slowking-Galar",
+        7
+      ],
+      [
+        "Garchomp",
+        6
+      ],
+      [
+        "Tapu Lele",
+        6
+      ],
+      [
+        "Gholdengo",
+        5
+      ],
+      [
+        "Kyurem",
+        5
+      ],
+      [
+        "Pecharunt",
+        5
+      ],
+      [
+        "Terapagos",
+        4
+      ],
+      [
+        "Ting-Lu",
+        4
+      ],
+      [
+        "Great Tusk",
+        4
+      ],
+      [
+        "Kingambit",
+        4
+      ],
+      [
+        "Landorus-Therian",
+        4
+      ],
+      [
+        "Alomomola",
+        4
+      ],
+      [
+        "Lopunny",
+        4
+      ],
+      [
+        "Tornadus-Therian",
+        4
+      ],
+      [
+        "Ferrothorn",
+        4
+      ],
+      [
+        "Diancie",
+        3
+      ]
+    ]
+  }
+}

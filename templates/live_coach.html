@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PokémonPilot — Showdown Live Coach (Private Read-Only)</title>
+<link rel="icon" type="image/jpeg" href="/static/sirfetchd-logo-3d.jpg">
+<link rel="stylesheet" href="/static/theme.css">
+<script src="/static/theme.js"></script>
+<script src="/static/library.js"></script>
+<style>
+:root{
+  --ps-bg:#22262e;--ps-surface:#2c313c;--ps-panel:#252a33;--ps-input:#1d2128;
+  --ps-border:#454f61;--ps-text:#e9eef5;--ps-muted:#9eacc2;
+  --good:#42c88a;--warn:#f0b84e;--bad:#eb6c78;--accent:#4e78b5;
+}
+*{box-sizing:border-box}[hidden]{display:none !important}
+html,body{margin:0;background:var(--ps-bg);color:var(--ps-text);font-family:Verdana,Arial,sans-serif;font-size:12.5px}
+header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 16px;background:linear-gradient(180deg,#3d4f69,#2e3b4f);border-bottom:2px solid #5f82b0}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:50px;height:50px;border-radius:10px;overflow:hidden;flex-shrink:0}.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.brand h1{margin:0;font-size:16px;color:#fff}.brand small{color:#c9d7eb;font-size:11px}
+nav{display:flex;gap:4px;flex-wrap:wrap}nav a{color:#e0e8f5;text-decoration:none;background:#263242;border:1px solid #4c6485;border-radius:4px;padding:5px 8px;font-size:11.5px;font-weight:bold}
+nav a.active{background:#5f82b0;border-color:#91b3e0;color:#fff}
+.wrap{max-width:1360px;margin:0 auto;padding:14px 16px 50px}
+.box{background:var(--ps-surface);border:1px solid var(--ps-border);border-radius:6px;padding:14px;margin-bottom:14px}
+.title{font-size:11.5px;font-weight:bold;text-transform:uppercase;letter-spacing:.5px;color:#9cc0f2;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.badge-ro{font-size:10px;padding:2px 8px;border-radius:99px;background:#1a3a2d;border:1px solid #3ecf8e;color:#8cf0be;text-transform:uppercase;letter-spacing:.4px}
+.grid2{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;align-items:start}
+.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:11px;font-weight:bold;color:#b8c7dc}
+input,select,textarea,button{font-family:inherit;font-size:12.5px;color:var(--ps-text);background:var(--ps-input);border:1px solid #505b70;border-radius:4px;padding:7px 9px}
+textarea{width:100%;min-height:145px;font-family:Consolas,monospace;font-size:11.5px}
+button{cursor:pointer;font-weight:bold;background:#374050;border:1px solid #58657c}
+button:hover{background:#434e61;border-color:#7d92b5}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:linear-gradient(180deg,#5982bd,#41669c);border-color:#7ba4de;color:#fff}
+button.good{background:#1f5e43;border-color:#42c88a;color:#d8ffea}
+button.danger{background:#5c262d;border-color:#c96570;color:#ffd1d6}
+.privacy-box{background:#1e2633;border:1px solid #d4a14a;border-radius:6px;padding:11px 12px;margin-top:10px}
+.privacy-item{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:12px;cursor:pointer}
+.privacy-item input{margin-top:2px;accent-color:#42c88a}
+.ctrl-row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.status-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:bold;background:#1f2735;border:1px solid #4c6485;color:#cfe0fa}
+.dot{width:8px;height:8px;border-radius:50%;background:#8898b0}
+.dot.on{background:#42c88a}.dot.pause{background:#f0b84e}.dot.err{background:#eb6c78}
+.err{background:#422126;border:1px solid #eb6c78;color:#ffc4ce;padding:10px;border-radius:5px;margin-bottom:12px;display:none}
+.ok-banner{background:#1a3a2d;border:1px solid #42c88a;color:#c7ffe0;padding:8px 10px;border-radius:5px;margin-bottom:10px;display:none}
+.rec-hero{background:#212c3d;border:1px solid #5f82b0;border-radius:6px;padding:12px;margin-bottom:10px}
+.rec-title{font-size:15px;font-weight:bold;color:#8cf0be}
+.kpi-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.kpi{background:var(--ps-panel);border:1px solid var(--ps-border);border-radius:5px;padding:8px;text-align:center}
+.kpi b{display:block;font-size:17px;color:#fff}.kpi span{font-size:10.5px;color:var(--ps-muted)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:6px 8px;border-bottom:1px solid #364052;text-align:left}
+th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
+.overlay-preview{position:fixed;bottom:16px;right:16px;z-index:90;width:300px;background:#1b2029;border:1px solid #5f82b0;border-radius:10px;box-shadow:0 12px 28px #000b;overflow:hidden}
+.overlay-head{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#2f3e54;cursor:move;user-select:none}
+.overlay-body{padding:9px 10px;font-size:11.5px}
+.session-card{background:var(--ps-panel);border:1px solid var(--ps-border);border-radius:5px;padding:8px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+@media(max-width:960px){.grid2,.field-grid,.kpi-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><img src="/static/sirfetchd-logo-3d.jpg" alt="PokémonPilot"></div>
+    <div><h1>PokémonPilot</h1><small>Showdown Live Coach · Private Read-Only</small></div>
+  </div>
+  <nav>
+    <a href="/">Home</a><a href="/generator">Generator</a><a href="/team">Team</a>
+    <a href="/calculator">Calc</a><a href="/evolution">Evolve</a><a href="/arena">Arena</a>
+    <a href="/history">History</a><a href="/analytics">Stats</a><a href="/battle">Live</a>
+    <a href="/live-coach" class="active">Coach</a><a href="/settings">⚙</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div id="errBox" class="err"></div>
+  <div id="okBox" class="ok-banner"></div>
+
+  <section class="box">
+    <div class="title">
+      <span>Showdown Live Coach — Setup & Privacy</span>
+      <span class="badge-ro">🔒 Strictly Read-Only · No Password</span>
+    </div>
+    <div class="grid2">
+      <div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="username">Pokémon Showdown Username (NO password)</label>
+            <input id="username" placeholder="e.g. YourShowdownName" maxlength="40">
+          </div>
+          <div class="field">
+            <label for="formatId">Battle Format</label>
+            <select id="formatId"></select>
+          </div>
+          <div class="field">
+            <label for="generation">Generation</label>
+            <select id="generation"></select>
+          </div>
+          <div class="field">
+            <label for="displayMode">Recommendation Display Mode</label>
+            <select id="displayMode">
+              <option value="both">Both (Overlay + Notifications)</option>
+              <option value="overlay">Floating Overlay Only</option>
+              <option value="notifications">Browser Notifications Only</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="privacy-box">
+          <b style="color:#ffd08a">Privacy Checklist (Required before starting)</b>
+          <label class="privacy-item">
+            <input type="checkbox" id="chkSpectatorsOff">
+            <span>I turned <b>OFF "Allow spectators"</b> in Pokémon Showdown settings. (Prevents external spectators; PokémonPilot only reads my authorized active tab.)</span>
+          </label>
+          <label class="privacy-item">
+            <input type="checkbox" id="chkAuthorizedTab">
+            <span>I authorize monitoring <b>only my own active battle tab</b>. I understand battle info stays local and is never exposed to other users.</span>
+          </label>
+          <div style="font-size:11px;color:#9eb5d4;margin-top:4px">
+            Read-only guarantee: PokémonPilot <b>never</b> clicks moves, switches Pokémon, submits choices, modifies Showdown controls, or asks for your Showdown password.
+          </div>
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="primary" onclick="saveCoachConfig()">💾 Save Setup</button>
+          <a href="/live-coach/extension" download="pokemonpilot-live-coach-extension.zip"><button type="button">↓ Browser Extension (MV3 .zip)</button></a>
+          <a href="/battle/userscript" download="pokemonpilot-showdown-reader.user.js"><button type="button">↓ Userscript v2.0</button></a>
+        </div>
+      </div>
+
+      <div>
+        <div class="field">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+            <label for="ownTeamPaste">Your 6-Pokémon Team (Showdown Paste)</label>
+            <div style="display:flex;gap:5px;flex-wrap:wrap">
+              <select id="libTeamPick" onchange="loadOwnFromLibrary(this.value)" style="padding:3px 6px;font-size:11px;max-width:170px"><option value="">Load Library…</option></select>
+              <button type="button" onclick="saveOwnToLibrary()" style="padding:3px 8px;font-size:11px">Save to Library</button>
+            </div>
+          </div>
+          <textarea id="ownTeamPaste" placeholder="Great Tusk @ Heavy-Duty Boots&#10;Ability: Protosynthesis&#10;EVs: 252 Atk / 4 Def / 252 Spe&#10;Jolly Nature&#10;- Headlong Rush&#10;- Rapid Spin&#10;- Ice Spinner&#10;- Stealth Rock"></textarea>
+        </div>
+        <div class="field" style="margin-top:8px">
+          <label for="oppTeamPaste">Opponent Team (Optional — only if already known)</label>
+          <textarea id="oppTeamPaste" style="min-height:90px" placeholder="Leave blank for normal ladder/private battles. Unrevealed info is never fabricated."></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Monitoring Controls & Connection Status -->
+  <section class="box">
+    <div class="title">
+      <span>Monitoring Controls</span>
+      <span style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="status-pill"><span id="connDot" class="dot"></span><span id="connLabel">Disconnected</span></span>
+        <span class="status-pill" id="recogLabel">Recognition: Idle</span>
+      </span>
+    </div>
+    <div class="ctrl-row">
+      <button type="button" class="good" id="startBtn" onclick="startMonitoring()">▶ START MONITORING</button>
+      <button type="button" id="pauseBtn" onclick="controlActive('pause')" disabled>⏸ PAUSE</button>
+      <button type="button" id="resumeBtn" onclick="controlActive('resume')" disabled>↻ RESUME</button>
+      <button type="button" class="danger" id="stopBtn" onclick="controlActive('stop')" disabled>■ STOP</button>
+      <label style="display:inline-flex;align-items:center;gap:5px;margin-left:8px;cursor:pointer">
+        <input type="checkbox" id="toggleOverlay" checked onchange="syncOverlayVisibility()"> Overlay
+      </label>
+      <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+        <input type="checkbox" id="toggleNotifs" checked onchange="requestNotifPerm(this.checked)"> Notifications
+      </label>
+      <button type="button" onclick="refreshSessions()" style="margin-left:auto">↻ Refresh Tabs</button>
+    </div>
+    <div id="sessionsList" style="margin-top:10px"></div>
+  </section>
+
+  <!-- Live Observation Test Feed + Analysis Output -->
+  <div class="grid2">
+    <section class="box">
+      <div class="title"><span>Live Observation Feed (Local Read-Only Tester)</span></div>
+      <p style="margin:0 0 8px;font-size:11.5px;color:var(--ps-muted)">Your Browser Extension or Userscript streams read-only updates here automatically. You can also paste any Showdown battle log below to test recommendations, floating overlay, notifications, and the completion report.</p>
+      <textarea id="simLog" placeholder="|player|p1|YourShowdownName|&#10;|player|p2|Opponent|&#10;|tier|[Gen 9] OU&#10;|poke|p1|Great Tusk, M|&#10;|poke|p2|Gholdengo|&#10;|turn|1&#10;|switch|p1a: Great Tusk|Great Tusk|100/100&#10;|switch|p2a: Gholdengo|Gholdengo|100/100"></textarea>
+      <div style="display:flex;gap:7px;margin-top:8px;flex-wrap:wrap">
+        <button type="button" class="primary" onclick="sendTestObserve()">Observe Current State</button>
+        <button type="button" onclick="loadSampleBattle()">Load Sample Log</button>
+      </div>
+    </section>
+
+    <section class="box">
+      <div class="title"><span>Latest Recommendation & Revealed State</span></div>
+      <div id="recArea"><div style="color:var(--ps-muted)">Click <b>START MONITORING</b> and observe a battle to view recommendations, damage ranges, KO chances, alternatives, risks, and win probability.</div></div>
+    </section>
+  </div>
+
+  <!-- Completion Report -->
+  <section class="box" id="reportBox" hidden></section>
+</main>
+
+<!-- Floating Movable Overlay Preview -->
+<div id="floatingOverlay" class="overlay-preview" hidden>
+  <div class="overlay-head" id="ovHead">
+    <b style="color:#fff;font-size:11.5px">⚡ Live Coach <span style="font-size:9px;color:#8cf0be;font-weight:normal">(Read-Only)</span></b>
+    <span>
+      <button type="button" onclick="toggleMinOverlay()" style="padding:1px 6px;font-size:10px">_</button>
+      <button type="button" onclick="hideOverlayBtn()" style="padding:1px 6px;font-size:10px">×</button>
+    </span>
+  </div>
+  <div class="overlay-body" id="ovBody">
+    <div id="ovContent" style="color:var(--ps-muted)">Waiting for battle update...</div>
+  </div>
+</div>
+
+<script>
+let coachOptions = {formats:[], generations:[]};
+let activeTabId = null;
+let ovMinimized = false;
+let pollTimer = null;
+
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function showErr(m){const e=document.getElementById("errBox");e.style.display=m?"block":"none";e.textContent=m||"";}
+function showOk(m){const e=document.getElementById("okBox");e.style.display=m?"block":"none";e.textContent=m||"";if(m)setTimeout(()=>{e.style.display="none";},3200);}
+
+function requestNotifPerm(on){
+  if(on && "Notification" in window && Notification.permission === "default"){
+    Notification.requestPermission().catch(()=>{});
+  }
+}
+
+function syncOverlayVisibility(){
+  const show = document.getElementById("toggleOverlay").checked;
+  document.getElementById("floatingOverlay").hidden = !show;
+}
+function toggleMinOverlay(){
+  ovMinimized = !ovMinimized;
+  document.getElementById("ovBody").style.display = ovMinimized ? "none" : "block";
+}
+function hideOverlayBtn(){
+  document.getElementById("toggleOverlay").checked = false;
+  syncOverlayVisibility();
+}
+
+function wireDraggableOverlay(){
+  const box = document.getElementById("floatingOverlay");
+  const head = document.getElementById("ovHead");
+  let drag=false, sx=0, sy=0, sl=0, st=0;
+  head.addEventListener("mousedown", e => {
+    if(e.target.tagName==="BUTTON") return;
+    drag=true;
+    const r = box.getBoundingClientRect();
+    sx=e.clientX; sy=e.clientY; sl=r.left; st=r.top;
+    box.style.right="auto"; box.style.bottom="auto";
+    box.style.left=r.left+"px"; box.style.top=r.top+"px";
+  });
+  document.addEventListener("mousemove", e => {
+    if(!drag) return;
+    box.style.left = Math.max(4, Math.min(window.innerWidth-box.offsetWidth-4, sl+e.clientX-sx))+"px";
+    box.style.top = Math.max(4, Math.min(window.innerHeight-40, st+e.clientY-sy))+"px";
+  });
+  document.addEventListener("mouseup", ()=>{drag=false;});
+}
+
+async function loadInitial(){
+  const [optRes, cfgRes] = await Promise.all([
+    fetch("/api/live-coach/options").then(r=>r.json()),
+    fetch("/api/live-coach/config").then(r=>r.json())
+  ]);
+  coachOptions = optRes;
+  document.getElementById("formatId").innerHTML = optRes.formats.map(f=>`<option value="${esc(f.id)}">${esc(f.label)}</option>`).join("");
+  document.getElementById("generation").innerHTML = optRes.generations.map(g=>`<option value="${g}">Gen ${g}</option>`).join("");
+
+  document.getElementById("username").value = cfgRes.username || "";
+  document.getElementById("formatId").value = cfgRes.format_id || "gen9ou";
+  document.getElementById("generation").value = cfgRes.generation || 9;
+  document.getElementById("displayMode").value = cfgRes.display_mode || "both";
+  document.getElementById("toggleOverlay").checked = Boolean(cfgRes.overlay_enabled);
+  document.getElementById("toggleNotifs").checked = Boolean(cfgRes.notifications_enabled);
+  document.getElementById("chkSpectatorsOff").checked = Boolean(cfgRes.privacy?.spectators_off_ack);
+  document.getElementById("chkAuthorizedTab").checked = Boolean(cfgRes.privacy?.authorized_tab_ack);
+  document.getElementById("ownTeamPaste").value = cfgRes.own_team_paste || "";
+  document.getElementById("oppTeamPaste").value = cfgRes.opp_team_paste || "";
+
+  if(window.PokemonPilotLib){
+    window.PokemonPilotLib.populateSelect(document.getElementById("libTeamPick"), {placeholder:"Load Library…"});
+  }
+  syncOverlayVisibility();
+  refreshSessions();
+}
+
+async function loadOwnFromLibrary(teamId){
+  if(!teamId || !window.PokemonPilotLib) return;
+  try{
+    const d = await window.PokemonPilotLib.loadTeam(teamId);
+    document.getElementById("ownTeamPaste").value = window.PokemonPilotLib.toShowdownPaste(d.team||[], d.format);
+    document.getElementById("formatId").value = d.format;
+    showOk(`Loaded "${d.name}" into Live Coach.`);
+  }catch(e){showErr(e.message);}
+}
+
+async function saveOwnToLibrary(){
+  if(!window.PokemonPilotLib) return;
+  const paste = document.getElementById("ownTeamPaste").value.trim();
+  if(!paste){showErr("Paste your team first.");return;}
+  try{
+    const fmt = document.getElementById("formatId").value;
+    const imp = await (await fetch("/api/team/import",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({format:fmt==="gen9nationaldex"?"gen9nationaldex":"gen9ou",paste})})).json();
+    if(!imp.team?.length) throw new Error(imp.error||"Invalid team paste.");
+    const nm = prompt("Save team to library as:", `Live Coach Team (${fmt})`);
+    if(!nm?.trim()) return;
+    await window.PokemonPilotLib.saveTeam({name:nm.trim(), format:fmt==="gen9nationaldex"?"gen9nationaldex":"gen9ou", team:imp.team});
+    window.PokemonPilotLib.populateSelect(document.getElementById("libTeamPick"), {placeholder:"Load Library…"});
+    showOk(`Saved "${nm.trim()}" to Teams Library.`);
+  }catch(e){showErr(e.message);}
+}
+
+async function saveCoachConfig(){
+  showErr("");
+  const mode = document.getElementById("displayMode").value;
+  const body = {
+    username: document.getElementById("username").value.trim(),
+    format_id: document.getElementById("formatId").value,
+    generation: Number(document.getElementById("generation").value) || 9,
+    display_mode: mode,
+    overlay_enabled: document.getElementById("toggleOverlay").checked,
+    notifications_enabled: document.getElementById("toggleNotifs").checked,
+    spectators_off_ack: document.getElementById("chkSpectatorsOff").checked,
+    authorized_tab_ack: document.getElementById("chkAuthorizedTab").checked,
+    own_team_paste: document.getElementById("ownTeamPaste").value,
+    opp_team_paste: document.getElementById("oppTeamPaste").value
+  };
+  const res = await fetch("/api/live-coach/config",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const d = await res.json();
+  if(!res.ok){showErr(d.error||"Could not save setup.");return false;}
+  showOk("Live Coach setup saved locally (no password stored).");
+  return true;
+}
+
+async function startMonitoring(){
+  const saved = await saveCoachConfig();
+  if(!saved) return;
+  const tabId = `dashboard-${Date.now()}`;
+  const res = await fetch("/api/live-coach/session/register",{
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({
+      tab_id: tabId,
+      battle_id: `battle-${document.getElementById("formatId").value}-${Date.now()}`,
+      format_id: document.getElementById("formatId").value,
+      username: document.getElementById("username").value.trim()
+    })
+  });
+  const d = await res.json();
+  if(!res.ok){showErr(d.error||"Could not start monitoring.");return;}
+  activeTabId = d.tab_id;
+  updateControlButtons(d.status);
+  showOk("Monitoring started (strictly read-only).");
+  refreshSessions();
+  clearInterval(pollTimer);
+  pollTimer = setInterval(refreshSessions, 3000);
+}
+
+async function controlActive(action){
+  if(!activeTabId) return;
+  const res = await fetch(`/api/live-coach/session/${encodeURIComponent(activeTabId)}/control`,{
+    method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action})
+  });
+  const d = await res.json();
+  if(!res.ok){showErr(d.error||"Control action failed.");return;}
+  updateControlButtons(d.status);
+  refreshSessions();
+}
+
+function updateControlButtons(status){
+  const dot = document.getElementById("connDot");
+  const lbl = document.getElementById("connLabel");
+  dot.className = "dot " + (status==="monitoring"?"on":status==="paused"?"pause":status==="stale"?"err":"");
+  lbl.textContent = status ? status.toUpperCase() : "Disconnected";
+  document.getElementById("pauseBtn").disabled = status !== "monitoring";
+  document.getElementById("resumeBtn").disabled = status !== "paused";
+  document.getElementById("stopBtn").disabled = !["monitoring","paused"].includes(status);
+}
+
+async function refreshSessions(){
+  try{
+    const d = await (await fetch("/api/live-coach/sessions")).json();
+    const list = d.sessions || [];
+    const el = document.getElementById("sessionsList");
+    if(!list.length){
+      el.innerHTML = `<div style="font-size:11.5px;color:var(--ps-muted)">No active battle tabs registered yet.</div>`;
+      return;
+    }
+    el.innerHTML = list.map(s => `
+      <div class="session-card">
+        <div>
+          <b>${esc(s.battle_id)}</b> · <span style="color:#8cf0be">${esc(s.status)}</span> · ${esc(s.format_id)}
+          <div style="font-size:11px;color:var(--ps-muted)">Tab: ${esc(s.tab_id)} · User match: ${s.username_matched?"✓":"Pending"} · Turn ${s.turn} · ${esc(s.player_active||"—")} vs ${esc(s.opp_active||"—")}</div>
+        </div>
+        <button type="button" onclick="activeTabId='${esc(s.tab_id)}';updateControlButtons('${esc(s.status)}')">Select</button>
+      </div>
+    `).join("");
+    const cur = list.find(s=>s.tab_id===activeTabId) || list[0];
+    if(cur){
+      document.getElementById("recogLabel").textContent = `Recognition: Turn ${cur.turn} (${cur.connection_status})`;
+      updateControlButtons(cur.status);
+    }
+  }catch{}
+}
+
+function loadSampleBattle(){
+  const u = document.getElementById("username").value.trim() || "PilotPlayer";
+  document.getElementById("username").value = u;
+  document.getElementById("simLog").value = [
+    `|player|p1|${u}|`,
+    `|player|p2|RivalTrainer|`,
+    `|tier|[Gen 9] OU`,
+    `|poke|p1|Great Tusk, M|`,
+    `|poke|p2|Gholdengo|`,
+    `|turn|1`,
+    `|switch|p1a: Great Tusk|Great Tusk|100/100`,
+    `|switch|p2a: Gholdengo|Gholdengo|100/100`,
+    `|-item|p2a: Gholdengo|Leftovers`,
+    `|move|p2a: Gholdengo|Nasty Plot|p2a: Gholdengo`,
+    `|-boost|p2a: Gholdengo|spa|2`,
+    `|turn|2`
+  ].join("\n");
+}
+
+async function sendTestObserve(){
+  showErr("");
+  if(!activeTabId){
+    await startMonitoring();
+    if(!activeTabId) return;
+  }
+  const res = await fetch(`/api/live-coach/session/${encodeURIComponent(activeTabId)}/observe`,{
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({ battle_log: document.getElementById("simLog").value })
+  });
+  const d = await res.json();
+  if(!res.ok){showErr(d.error||"Observation failed.");return;}
+  renderLiveObservation(d);
+  refreshSessions();
+}
+
+function renderLiveObservation(d){
+  const rec = d.recommendation;
+  const st = d.state || {};
+  const wp = d.win_probability;
+  const area = document.getElementById("recArea");
+  if(!rec || !rec.best_action){
+    area.innerHTML = `<div style="color:var(--ps-muted)">Waiting for active Pokémon on both sides to analyze.</div>`;
+    return;
+  }
+  const b = rec.best_action;
+  const alt = rec.alternative;
+  const rev = rec.opponent_revealed_only || {};
+
+  area.innerHTML = `
+    <div class="rec-hero">
+      <div class="rec-title">Best: ${esc(b.label)} (${b.score}/100)</div>
+      <div style="color:#ffd08a;margin-top:3px">${esc(b.damage_range||"")} ${b.ko_note?`· <b>${esc(b.ko_note)}</b>`:""}</div>
+      <div style="margin-top:4px">${esc((b.reasons||[]).join(" · "))}</div>
+      ${alt?`<div style="margin-top:5px;color:#b2c4de"><b>Alternative:</b> ${esc(alt.label)} (${alt.score}/100)</div>`:""}
+      ${(rec.risks||[]).length?`<div style="margin-top:5px;color:#ffadb9"><b>Risks:</b> ${esc(rec.risks.join(" · "))}</div>`:""}
+    </div>
+    ${wp?`<div style="font-size:12px;margin-bottom:8px"><b>Win Probability:</b> You ${wp.player_win_pct}% / Opp ${wp.opponent_win_pct}% · Confidence: ${esc(wp.model_confidence_label)} (${wp.model_confidence_pct}%)</div>`:""}
+    <div style="font-size:11.5px;color:var(--ps-muted)">
+      <b>Revealed Opponent Info Only:</b> Moves: ${esc((rev.moves||[]).join(", ")||"None yet")} · Item: ${esc(rev.item)} · Ability: ${esc(rev.ability)} · Tera: ${esc(rev.tera)}
+    </div>
+  `;
+
+  // Update floating overlay
+  document.getElementById("ovContent").innerHTML = `
+    <div style="font-weight:bold;color:#fff;margin-bottom:3px">${esc(st.player_active)} (${st.player_hp}%) vs ${esc(st.opp_active)} (${st.opp_hp}%)</div>
+    <div style="color:#8cf0be;font-weight:bold">Best: ${esc(b.label)} (${b.score}/100)</div>
+    <div style="color:#ffd08a">${esc(b.damage_range||"")} ${b.ko_note?"· "+esc(b.ko_note):""}</div>
+    <div style="color:#9eb5d4;margin-top:2px">${alt?"Alt: "+esc(alt.label):""}</div>
+    ${wp?`<div style="color:#b8cde8;margin-top:2px">Win: ${wp.player_win_pct}% / ${wp.opponent_win_pct}% (${esc(wp.model_confidence_label)})</div>`:""}
+    <div style="color:#7e91ad;font-size:10px;margin-top:3px">Updated ${new Date().toLocaleTimeString()} · Read-only</div>
+  `;
+
+  if(document.getElementById("toggleNotifs").checked && "Notification" in window && Notification.permission === "granted"){
+    (d.notifications||[]).forEach(ev => new Notification(`PokémonPilot: ${ev.title}`, {body: ev.message}));
+  }
+
+  if(d.report) renderCompletionReport(d.report);
+}
+
+function renderCompletionReport(r){
+  const box = document.getElementById("reportBox");
+  box.hidden = false;
+  box.innerHTML = `
+    <div class="title"><span>Battle Completion Report — ${esc((r.result||"").toUpperCase())}</span><span>Performance: ${r.performance_score}/100</span></div>
+    <div class="kpi-row">
+      <div class="kpi"><b>${r.performance_score}</b><span>Score</span></div>
+      <div class="kpi"><b style="color:var(--good)">${r.counts?.excellent??0}</b><span>Excellent</span></div>
+      <div class="kpi"><b style="color:var(--warn)">${r.counts?.suboptimal??0}</b><span>Suboptimal</span></div>
+      <div class="kpi"><b style="color:var(--bad)">${r.counts?.mistake??0}</b><span>Mistakes</span></div>
+    </div>
+    <ul style="margin:0 0 10px;padding-left:18px">${(r.recommendations||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+    <div style="overflow-x:auto">
+      <table><thead><tr><th>Turn</th><th>Matchup</th><th>Play</th><th>Alternative</th><th>Verdict</th><th>Reason</th></tr></thead>
+      <tbody>${(r.turns||[]).map(t=>`<tr><td>${t.turn}</td><td>${esc(t.player_active)} vs ${esc(t.opp_active)}</td><td>${esc(t.actual_action)}</td><td>${esc(t.better_alternative)}</td><td>${esc(t.verdict)}</td><td>${esc(t.why)}</td></tr>`).join("")}</tbody></table>
+    </div>
+  `;
+}
+
+wireDraggableOverlay();
+loadInitial();
+</script>
+</body>
+</html>

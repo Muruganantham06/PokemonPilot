@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PokémonPilot — Damage Calculator</title>
+<link rel="icon" type="image/jpeg" href="/static/sirfetchd-logo-3d.jpg">
+<link rel="stylesheet" href="/static/theme.css">
+<script src="/static/theme.js"></script>
+<script src="/static/library.js"></script>
+<style>
+:root{
+  --ps-bg:#22262e;--ps-surface:#2c313c;--ps-panel:#252a33;--ps-input:#1d2128;
+  --ps-border:#454f61;--ps-text:#e9eef5;--ps-muted:#9eacc2;
+  --ps-accent:#4e78b5;--good:#42c88a;--warn:#f0b84e;--bad:#eb6c78;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ps-bg);color:var(--ps-text);font-family:Verdana,Arial,sans-serif;font-size:12.5px;line-height:1.35}
+header{
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  gap:10px;flex-wrap:wrap;padding:8px 18px;background:linear-gradient(180deg,#3d4f69,#2e3b4f);
+  border-bottom:2px solid #5f82b0;box-shadow:0 2px 6px #0006;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:52px;height:52px;border-radius:10px;background:#222b3a;border:none;overflow:hidden;flex-shrink:0}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.brand h1{margin:0;font-size:16px;color:#fff}
+.brand small{color:#c9d7eb;font-size:11px}
+nav{display:flex;gap:5px;flex-wrap:wrap}
+nav a{color:#e0e8f5;text-decoration:none;background:#263242;border:1px solid #4c6485;border-radius:4px;padding:6px 11px;font-size:12px;font-weight:bold}
+nav a:hover{background:#344459}
+nav a.active{background:#5f82b0;border-color:#91b3e0;color:#fff}
+
+.wrap{max-width:1380px;margin:0 auto;padding:12px 16px 50px}
+select,input,button{font-family:inherit;font-size:12px;color:var(--ps-text);background:var(--ps-input);border:1px solid #505b70;border-radius:4px;padding:6px 8px}
+select:focus,input:focus{outline:none;border-color:#84ace6}
+button{cursor:pointer;font-weight:bold;background:#374050;border:1px solid #58657c}
+button:hover{background:#445064;border-color:#7d92b5}
+.primary{background:linear-gradient(180deg,#5982bd,#41669c);border-color:#7ba4de;color:#fff}
+.primary:hover{background:linear-gradient(180deg,#6892cf,#4d74ad)}
+.small{font-size:11px;padding:4px 8px}
+
+/* Top Result Box */
+.result-hero{
+  background:var(--ps-surface);border:1px solid #5d7da8;border-radius:6px;padding:12px 14px;
+  margin-bottom:12px;box-shadow:0 4px 12px #0004;
+}
+.move-pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.move-pill-btn{
+  text-align:left;padding:7px 9px;background:#232934;border:1px solid #465268;border-radius:4px;
+  display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:0;
+}
+.move-pill-btn.active{background:#304566;border-color:#84b0f0;box-shadow:0 0 0 1px #84b0f055}
+.move-pill-btn .m-name{font-weight:bold;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.move-pill-btn .m-pct{font-size:11px;color:#8cf0be;font-weight:bold;flex-shrink:0}
+.desc-line{font-size:14.5px;font-weight:bold;color:#fff;margin-bottom:6px;word-break:break-word}
+.meta-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.badge{font-size:11px;padding:2px 8px;border-radius:3px;font-weight:bold;background:#1f2631;border:1px solid #465268;color:#d6e3f5}
+.badge.ko{background:#193d2e;border-color:#3ecf8e;color:#8ef0be}
+.badge.roll{background:#3f3016;border-color:#f0b84e;color:#ffd885}
+.badge.immune{background:#422126;border-color:#eb6c78;color:#ffadb9}
+.dmg-bar-wrap{height:10px;background:#181c23;border:1px solid #404a5d;border-radius:3px;overflow:hidden;position:relative;margin-bottom:7px}
+.dmg-bar-min{position:absolute;top:0;left:0;bottom:0;background:#42c88a}
+.dmg-bar-max{position:absolute;top:0;left:0;bottom:0;background:#42c88a66}
+.rolls-row{display:flex;gap:4px;flex-wrap:wrap;font-size:10.5px;color:var(--ps-muted);align-items:center}
+.roll-chip{background:#1c2129;border:1px solid #3c4657;border-radius:3px;padding:2px 5px;color:#dce6f5;font-variant-numeric:tabular-nums}
+.roll-chip.ko-hit{background:#1a3a2d;border-color:#3ecf8e;color:#8ef0be;font-weight:bold}
+
+/* Conditions Strip */
+.cond-box{background:var(--ps-surface);border:1px solid var(--ps-border);border-radius:6px;padding:10px 12px;margin-bottom:12px}
+.cond-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cond-top label{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:#c2d0e6}
+.adv-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--ps-border)}
+.side-checks{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:#d6e0f0}
+.side-checks label{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+
+/* Main Attacker / Defender Grid */
+.calc-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:start}
+.swap-col{padding-top:42px}
+.mon-panel{background:var(--ps-surface);border:1px solid var(--ps-border);border-radius:6px;padding:12px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--ps-border)}
+.panel-head b{font-size:13px;color:#9cc0f2;text-transform:uppercase;letter-spacing:.4px}
+.mon-top{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.sprite-box{width:64px;height:60px;background:var(--ps-input);border:1px solid var(--ps-border);border-radius:5px;display:grid;place-items:center;flex-shrink:0}
+.sprite-box img{width:60px;height:56px;object-fit:contain;image-rendering:pixelated}
+.type-badge{font-size:9px;font-weight:bold;text-transform:uppercase;padding:1px 5px;border-radius:3px;color:#fff;margin-right:3px}
+.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:8px}
+.field{display:flex;flex-direction:column;gap:3px;min-width:0}
+.field label{font-size:10.5px;color:#a9bad4;font-weight:bold}
+.field input,.field select{width:100%}
+
+details{background:var(--ps-panel);border:1px solid #3c4658;border-radius:4px;padding:7px 9px;margin-top:6px}
+summary{cursor:pointer;font-weight:bold;font-size:11.5px;color:#a9c5ed;user-select:none}
+.stat-grid{display:grid;grid-template-columns:36px 52px 46px 50px;gap:5px;align-items:center;margin-top:6px;font-size:11px}
+.stat-grid input,.stat-grid select{padding:3px 4px;font-size:11px;text-align:center}
+.moves-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+.error-banner{background:#422126;border:1px solid #eb6c78;color:#ffc4ce;border-radius:5px;padding:8px 12px;margin-bottom:10px;display:none}
+
+@media(max-width:980px){
+  .calc-grid{grid-template-columns:1fr}
+  .swap-col{padding:0;text-align:center}
+  .move-pills{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .adv-grid{grid-template-columns:1fr}
+}
+@media(max-width:540px){
+  header{padding:8px 10px;gap:6px}
+  .logo{width:40px;height:40px}
+  nav{width:100%;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+  nav::-webkit-scrollbar{display:none}
+  nav a{flex-shrink:0;padding:6px 10px}
+  .wrap{padding:8px 8px 40px}
+  .field-grid,.moves-grid{grid-template-columns:1fr}
+  .move-pills{grid-template-columns:1fr}
+  .cond-top{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .cond-top #calcBtn{grid-column:1 / -1;margin-left:0 !important;width:100%;padding:10px}
+  .rolls-row{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+  .roll-chip{flex-shrink:0}
+  .field input,.field select{font-size:16px}
+  .stat-grid{grid-template-columns:34px 1fr 1fr 1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><img src="/static/sirfetchd-logo-3d.jpg" alt="PokémonPilot 3D Sirfetch'd"></div>
+    <div>
+      <h1>PokémonPilot</h1>
+      <small>Showdown Damage Calculator (@smogon/calc)</small>
+    </div>
+  </div>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/generator">Generator</a>
+    <a href="/team">Team</a>
+    <a href="/calculator" class="active">Calc</a>
+    <a href="/evolution">Evolve</a>
+    <a href="/arena">Arena</a>
+    <a href="/history">History</a>
+    <a href="/analytics">Stats</a>
+    <a href="/battle">Live</a>
+    <a href="/settings">⚙</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div id="errBox" class="error-banner"></div>
+
+  <!-- Live Result Panel -->
+  <section class="result-hero">
+    <div class="move-pills" id="movePills"></div>
+    <div class="desc-line" id="resultDesc">Click Calculate to run exact @smogon/calc damage rolls.</div>
+    <div class="meta-badges" id="resultBadges"></div>
+    <div class="dmg-bar-wrap">
+      <div class="dmg-bar-max" id="barMax" style="width:0%"></div>
+      <div class="dmg-bar-min" id="barMin" style="width:0%"></div>
+    </div>
+    <div class="rolls-row" id="rollsRow"></div>
+  </section>
+
+  <!-- Compact Battle Conditions Bar -->
+  <section class="cond-box">
+    <div class="cond-top">
+      <label>Gen
+        <select id="genSelect">
+          <option value="9" selected>Gen 9</option><option value="8">Gen 8</option><option value="7">Gen 7</option>
+          <option value="6">Gen 6</option><option value="5">Gen 5</option><option value="4">Gen 4</option>
+          <option value="3">Gen 3</option><option value="2">Gen 2</option><option value="1">Gen 1</option>
+        </select>
+      </label>
+      <label>Mode
+        <select id="gameType"><option>Singles</option><option>Doubles</option></select>
+      </label>
+      <label>Weather
+        <select id="weather">
+          <option>None</option><option>Sun</option><option>Rain</option><option>Sand</option><option>Snow</option>
+          <option>Harsh Sunshine</option><option>Heavy Rain</option>
+        </select>
+      </label>
+      <label>Terrain
+        <select id="terrain"><option>None</option><option>Electric</option><option>Grassy</option><option>Psychic</option><option>Misty</option></select>
+      </label>
+      <label><input type="checkbox" id="forceCrit"> Force Crit</label>
+      <label>Hits <input id="multiHits" type="number" min="0" max="10" placeholder="Auto" style="width:58px"></label>
+      <select id="calcLibSelect" onchange="loadLibraryForCalc(this.value)" style="max-width:190px;padding:6px 7px"><option value="">Load Library Team…</option></select>
+      <button class="primary" id="calcBtn" style="margin-left:auto;padding:7px 16px">Calculate Damage</button>
+    </div>
+
+    <details style="margin-top:8px">
+      <summary>Advanced Field & Side Conditions (Screens, Hazards, Doubles Modifiers)</summary>
+      <div class="adv-grid">
+        <div>
+          <div style="font-size:10.5px;color:#9cc0f2;font-weight:bold;margin-bottom:4px">ATTACKER SIDE</div>
+          <div class="side-checks">
+            <label><input type="checkbox" id="atk_isHelpingHand"> Helping Hand</label>
+            <label><input type="checkbox" id="atk_isTailwind"> Tailwind</label>
+            <label><input type="checkbox" id="atk_isBattery"> Battery</label>
+            <label><input type="checkbox" id="atk_isPowerSpot"> Power Spot</label>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:10.5px;color:#9cc0f2;font-weight:bold;margin-bottom:4px">DEFENDER SIDE</div>
+          <div class="side-checks">
+            <label><input type="checkbox" id="def_isReflect"> Reflect</label>
+            <label><input type="checkbox" id="def_isLightScreen"> Light Screen</label>
+            <label><input type="checkbox" id="def_isAuroraVeil"> Aurora Veil</label>
+            <label><input type="checkbox" id="def_isSR"> Stealth Rock</label>
+            <label><input type="checkbox" id="def_isFriendGuard"> Friend Guard</label>
+            <label>Spikes <select id="def_spikes" style="padding:2px 4px"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+          </div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- Attacker vs Defender Panels -->
+  <div class="calc-grid">
+    <section class="mon-panel" id="atkPanel"></section>
+    <div class="swap-col"><button id="swapBtn" title="Swap Attacker & Defender" style="padding:10px 12px;font-size:16px">⇄</button></div>
+    <section class="mon-panel" id="defPanel"></section>
+  </div>
+
+  <datalist id="speciesList"></datalist>
+  <datalist id="itemList"></datalist>
+  <datalist id="moveList"></datalist>
+  <datalist id="abilityList"></datalist>
+</main>
+
+<script>
+const STATS = ["hp","atk","def","spa","spd","spe"];
+const STAT_LABELS = {hp:"HP",atk:"Atk",def:"Def",spa:"SpA",spd:"SpD",spe:"Spe"};
+const TYPES = ["Normal","Fire","Water","Electric","Grass","Ice","Fighting","Poison","Ground","Flying","Psychic","Bug","Rock","Ghost","Dragon","Dark","Steel","Fairy"];
+const TYPE_COLORS = {
+  Normal:"#919aa2",Fire:"#ee8130",Water:"#6390f0",Electric:"#d9b416",Grass:"#5eae40",
+  Ice:"#64bfb9",Fighting:"#c22e28",Poison:"#a33ea1",Ground:"#c2a24f",Flying:"#8276d4",
+  Psychic:"#e64d80",Bug:"#8da018",Rock:"#a38c2a",Ghost:"#6d5291",Dragon:"#6430eb",
+  Dark:"#634f40",Steel:"#7e7e99",Fairy:"#d973a6"
+};
+
+let db = {species:[],items:[],moves:[],abilities:[],natures:[]};
+let spriteMap = {};
+let itemSprites = {};
+let savedTeam = [];
+let lastResults = [];
+let activeResultIdx = 0;
+
+let state = {
+  atk: {
+    species:"Great Tusk", level:100, ability:"Protosynthesis", item:"Heavy-Duty Boots",
+    nature:"Jolly", teraType:"", status:"", hpPercent:100,
+    evs:{hp:0,atk:252,def:4,spa:0,spd:0,spe:252},
+    ivs:{hp:31,atk:31,def:31,spa:31,spd:31,spe:31},
+    boosts:{atk:0,def:0,spa:0,spd:0,spe:0},
+    moves:["Headlong Rush","Close Combat","Ice Spinner","Rapid Spin"]
+  },
+  def: {
+    species:"Gholdengo", level:100, ability:"Good as Gold", item:"Leftovers",
+    nature:"Timid", teraType:"", status:"", hpPercent:100,
+    evs:{hp:0,atk:0,def:0,spa:252,spd:4,spe:252},
+    ivs:{hp:31,atk:0,def:31,spa:31,spd:31,spe:31},
+    boosts:{atk:0,def:0,spa:0,spd:0,spe:0},
+    moves:["Make It Rain","Shadow Ball","Nasty Plot","Recover"]
+  }
+};
+
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function spriteSlug(name){
+  const low=String(name||"").toLowerCase().trim();
+  return spriteMap[low] || spriteMap[low.replace(/[^a-z0-9]/g,"")] || low.replace(/[^a-z0-9]/g,"");
+}
+function itemIconHTML(name, size=20){
+  const low=String(name||"").toLowerCase().trim();
+  const num=typeof itemSprites[low]==="number"?itemSprites[low]:(typeof itemSprites[low.replace(/[^a-z0-9]/g,"")]==="number"?itemSprites[low.replace(/[^a-z0-9]/g,"")]:-1);
+  if(num<0) return "";
+  const top=Math.floor(num/16)*24, left=(num%16)*24, sc=size/24;
+  return `<span style="display:inline-block;width:${size}px;height:${size}px;overflow:hidden;flex-shrink:0"><span style="display:block;width:24px;height:24px;background:transparent url(https://play.pokemonshowdown.com/sprites/itemicons-sheet.png) no-repeat -${left}px -${top}px;image-rendering:pixelated;transform:scale(${sc});transform-origin:top left"></span></span>`;
+}
+function typeBadges(list){return (list||[]).map(t=>`<span class="type-badge" style="background:${TYPE_COLORS[t]||"#556"}">${esc(t)}</span>`).join("")}
+
+function renderPanel(side) {
+  const m = state[side];
+  const label = side === "atk" ? "Attacker" : "Defender";
+  const spInfo = db.species.find(s => s.name.toLowerCase() === (m.species||"").toLowerCase()) || {};
+  const natOpts = db.natures.map(n => {
+    const name = typeof n === "string" ? n : n.name;
+    return `<option value="${esc(name)}" ${m.nature===name?"selected":""}>${esc(name)}</option>`;
+  }).join("");
+  const teamOpts = savedTeam.length
+    ? `<select class="small" onchange="loadFromTeam('${side}', this.value); this.value=''"><option value="">Load My Team…</option>${savedTeam.map((t,i)=>`<option value="${i}">${esc(t.name||t.species)}</option>`).join("")}</select>`
+    : "";
+
+  document.getElementById(side + "Panel").innerHTML = `
+    <div class="panel-head">
+      <b>${label}</b>
+      <div style="display:flex;gap:5px;flex-wrap:wrap">
+        ${teamOpts}
+        <button class="small" onclick="autoFillSet('${side}')">Auto-fill OU Set</button>
+      </div>
+    </div>
+    <div class="mon-top">
+      <div class="sprite-box"><img src="https://play.pokemonshowdown.com/sprites/gen5/${encodeURIComponent(spriteSlug(m.species))}.png" alt="" onerror="this.style.visibility='hidden'"></div>
+      <div style="flex:1;min-width:0">
+        <input list="speciesList" value="${esc(m.species)}" placeholder="Species..." style="width:100%;font-weight:bold;font-size:13.5px;margin-bottom:4px"
+          onchange="state.${side}.species=this.value.trim();renderPanel('${side}')">
+        <div>${typeBadges(spInfo.types || [])}</div>
+      </div>
+    </div>
+    <div class="field-grid">
+      <div class="field"><label>Held Item</label>
+        <div style="display:flex;align-items:center;gap:5px">${itemIconHTML(m.item, 20)}<input list="itemList" value="${esc(m.item)}" placeholder="Item..." onchange="state.${side}.item=this.value.trim();renderPanel('${side}')"></div>
+      </div>
+      <div class="field"><label>Ability</label><input list="abilityList" value="${esc(m.ability)}" onchange="state.${side}.ability=this.value.trim()"></div>
+      <div class="field"><label>Nature</label><select onchange="state.${side}.nature=this.value">${natOpts}</select></div>
+      <div class="field"><label>Tera Type</label>
+        <select onchange="state.${side}.teraType=this.value">
+          <option value="">None</option>
+          ${TYPES.map(t=>`<option value="${t}" ${m.teraType===t?"selected":""}>${t}</option>`).join("")}
+        </select>
+      </div>
+      <div class="field"><label>Level / HP %</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+          <input type="number" min="1" max="100" value="${m.level}" title="Level" onchange="state.${side}.level=Number(this.value)||100">
+          <input type="number" min="1" max="100" value="${m.hpPercent}" title="Current HP %" onchange="state.${side}.hpPercent=Number(this.value)||100">
+        </div>
+      </div>
+      <div class="field"><label>Status</label>
+        <select onchange="state.${side}.status=this.value">
+          <option value="" ${!m.status?"selected":""}>Healthy</option>
+          <option value="brn" ${m.status==="brn"?"selected":""}>Burned</option>
+          <option value="par" ${m.status==="par"?"selected":""}>Paralyzed</option>
+          <option value="psn" ${m.status==="psn"?"selected":""}>Poisoned</option>
+          <option value="tox" ${m.status==="tox"?"selected":""}>Badly Poisoned</option>
+          <option value="slp" ${m.status==="slp"?"selected":""}>Asleep</option>
+          <option value="frz" ${m.status==="frz"?"selected":""}>Frozen</option>
+        </select>
+      </div>
+    </div>
+
+    ${side === "atk" ? `
+      <div style="font-size:10.5px;color:#a9bad4;font-weight:bold;margin-top:6px">Moves (All 4 Calculated)</div>
+      <div class="moves-grid">
+        ${[0,1,2,3].map(i=>`<input list="moveList" value="${esc(m.moves[i]||"")}" placeholder="Move ${i+1}" onchange="state.atk.moves[${i}]=this.value.trim()">`).join("")}
+      </div>
+    ` : ""}
+
+    <details>
+      <summary>EVs, IVs & Stat Stages (${STATS.filter(s=>(m.evs[s]||0)>0).map(s=>`${m.evs[s]} ${STAT_LABELS[s]}`).join(" / ") || "0 EVs"})</summary>
+      <div class="stat-grid" style="color:var(--ps-muted);font-weight:bold"><span>Stat</span><span>EV</span><span>IV</span><span>Stage</span></div>
+      ${STATS.map(s=>`
+        <div class="stat-grid">
+          <b>${STAT_LABELS[s]}</b>
+          <input type="number" min="0" max="252" step="4" value="${m.evs[s]||0}" onchange="state.${side}.evs.${s}=Number(this.value)||0">
+          <input type="number" min="0" max="31" value="${m.ivs[s]??31}" onchange="state.${side}.ivs.${s}=Math.min(31,Math.max(0,Number(this.value)||0))">
+          ${s==="hp" ? `<span style="text-align:center;color:var(--ps-muted)">—</span>` :
+            `<select onchange="state.${side}.boosts.${s}=Number(this.value)">${[-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6].map(b=>`<option value="${b}" ${(m.boosts[s]||0)===b?"selected":""}>${b>0?"+"+b:b}</option>`).join("")}</select>`}
+        </div>
+      `).join("")}
+    </details>
+  `;
+}
+
+function loadFromTeam(side, idx) {
+  if (idx === "") return;
+  const p = savedTeam[Number(idx)];
+  if (!p) return;
+  state[side] = {
+    species: p.name || p.species,
+    level: p.level || 100,
+    ability: p.ability || "",
+    item: p.item || "",
+    nature: p.nature || "Serious",
+    teraType: p.tera || p.teraType || "",
+    status: "",
+    hpPercent: 100,
+    evs: {hp:0,atk:0,def:0,spa:0,spd:0,spe:0, ...(p.evs||{})},
+    ivs: {hp:31,atk:31,def:31,spa:31,spd:31,spe:31, ...(p.ivs||{})},
+    boosts: {atk:0,def:0,spa:0,spd:0,spe:0},
+    moves: [...(p.moves||[]),"","","",""].slice(0,4)
+  };
+  renderPanel(side);
+  runCalc();
+}
+
+async function loadLibraryForCalc(teamId) {
+  if (!teamId || !window.PokemonPilotLib) return;
+  const errBox = document.getElementById("errBox");
+  errBox.style.display = "none";
+  try {
+    const data = await window.PokemonPilotLib.loadTeam(teamId);
+    savedTeam = (data.team || []).filter(p => {
+      const nm = String(p?.name || p?.species || "").trim();
+      return nm && !nm.includes("://");
+    });
+    renderPanel("atk");
+    renderPanel("def");
+  } catch (e) {
+    errBox.style.display = "block";
+    errBox.textContent = e.message;
+  }
+}
+
+async function autoFillSet(side) {
+  const sp = state[side].species;
+  if (!sp) return;
+  try {
+    const res = await fetch(`/api/builder/suggestions/gen9ou/${encodeURIComponent(sp)}`);
+    const d = await res.json();
+    if (d.items?.length) state[side].item = d.items[0].name;
+    if (d.abilities?.length) state[side].ability = d.abilities[0].name;
+    if (d.spreads?.length) { state[side].nature = d.spreads[0].nature; state[side].evs = {...d.spreads[0].evs}; }
+    if (d.moves?.length) state[side].moves = d.moves.slice(0,4).map(m=>m.name);
+    state[side].level = 100;
+    renderPanel(side);
+    runCalc();
+  } catch {}
+}
+
+function showResultDetail(idx) {
+  activeResultIdx = idx;
+  const pills = document.querySelectorAll(".move-pill-btn");
+  pills.forEach((b, i) => b.classList.toggle("active", i === idx));
+  const r = lastResults[idx];
+  if (!r) return;
+  if (!r.success) {
+    document.getElementById("resultDesc").textContent = `${r.move}: ${r.error}`;
+    document.getElementById("resultBadges").innerHTML = "";
+    document.getElementById("rollsRow").innerHTML = "";
+    return;
+  }
+  const [lo, hi] = r.damagePercentRange || [0, 0];
+  document.getElementById("resultDesc").textContent = r.description;
+  document.getElementById("barMin").style.width = `${Math.min(100, lo)}%`;
+  document.getElementById("barMax").style.width = `${Math.min(100, hi)}%`;
+
+  const isImmuneCalc = r.category !== "Status" && (r.damageRange?.[1] === 0);
+  const effText = r.effectiveness === null ? "Status" : (r.effectiveness === 0 || isImmuneCalc) ? "0× Immune" : `${r.effectiveness}×`;
+  const badges = [
+    `<span class="badge ${(r.effectiveness===0||isImmuneCalc)?"immune":""}">${esc(r.moveType)} · ${effText}</span>`,
+    `<span class="badge ${r.guaranteedKO?"ko":r.possibleKO?"roll":""}">${isImmuneCalc?"Immune":r.guaranteedKO?"Guaranteed KO":r.possibleKO?`${r.ohkoChance}% OHKO`:r.koText||`${r.hitsRequired} hits`}</span>`,
+  ];
+  if (r.critPercentRange) {
+    badges.push(`<span class="badge">Crit: ${r.critPercentRange[0]}–${r.critPercentRange[1]}%</span>`);
+  }
+  if (r.hits > 1) {
+    badges.push(`<span class="badge">${r.hits} Hits</span>`);
+  }
+  document.getElementById("resultBadges").innerHTML = badges.join("");
+
+  const curHP = r.defenderCurHP || r.defenderMaxHP;
+  document.getElementById("rollsRow").innerHTML = (r.rolls || []).length > 1
+    ? `<span>16 Rolls:</span>` + r.rolls.map(v => `<span class="roll-chip ${v>=curHP?"ko-hit":""}">${v}</span>`).join("")
+    : "";
+}
+
+async function runCalc() {
+  const errBox = document.getElementById("errBox");
+  errBox.style.display = "none";
+  const moves = (state.atk.moves || []).filter(Boolean);
+  if (!moves.length) { errBox.style.display="block"; errBox.textContent="Add at least one move for the attacker."; return; }
+
+  const field = {
+    gameType: document.getElementById("gameType").value,
+    weather: document.getElementById("weather").value,
+    terrain: document.getElementById("terrain").value,
+    attackerSide: {
+      isHelpingHand: document.getElementById("atk_isHelpingHand").checked,
+      isTailwind: document.getElementById("atk_isTailwind").checked,
+      isBattery: document.getElementById("atk_isBattery").checked,
+      isPowerSpot: document.getElementById("atk_isPowerSpot").checked,
+    },
+    defenderSide: {
+      isReflect: document.getElementById("def_isReflect").checked,
+      isLightScreen: document.getElementById("def_isLightScreen").checked,
+      isAuroraVeil: document.getElementById("def_isAuroraVeil").checked,
+      isSR: document.getElementById("def_isSR").checked,
+      isFriendGuard: document.getElementById("def_isFriendGuard").checked,
+      spikes: Number(document.getElementById("def_spikes").value) || 0,
+    }
+  };
+  const hitsVal = Number(document.getElementById("multiHits").value);
+  const options = { isCrit: document.getElementById("forceCrit").checked };
+  if (hitsVal >= 1) options.hits = hitsVal;
+
+  try {
+    const res = await fetch("/api/calc/damage", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        generation: Number(document.getElementById("genSelect").value) || 9,
+        attacker: state.atk,
+        defender: state.def,
+        moves,
+        field,
+        options
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Calculation failed");
+    lastResults = data.results || [];
+    document.getElementById("movePills").innerHTML = lastResults.map((r, i) => `
+      <button type="button" class="move-pill-btn ${i===activeResultIdx?"active":""}" onclick="showResultDetail(${i})">
+        <span class="m-name">${esc(r.move)}</span>
+        <span class="m-pct">${r.success ? `${r.damagePercentRange[0]}–${r.damagePercentRange[1]}%` : "ERR"}</span>
+      </button>
+    `).join("");
+    showResultDetail(Math.min(activeResultIdx, Math.max(0, lastResults.length - 1)));
+  } catch (err) {
+    errBox.style.display = "block";
+    errBox.textContent = err.message;
+  }
+}
+
+document.getElementById("calcBtn").addEventListener("click", runCalc);
+document.getElementById("swapBtn").addEventListener("click", () => {
+  const tmp = state.atk; state.atk = state.def; state.def = tmp;
+  activeResultIdx = 0;
+  renderPanel("atk"); renderPanel("def"); runCalc();
+});
+
+(async () => {
+  try {
+    const [optRes, spRes, isRes] = await Promise.all([
+      fetch("/api/options"), fetch("/api/sprite-map"), fetch("/api/item-sprites")
+    ]);
+    db = await optRes.json();
+    spriteMap = await spRes.json();
+    itemSprites = await isRes.json();
+    // Populate species list via search endpoint? Use db.items/moves/abilities directly
+    document.getElementById("itemList").innerHTML = db.items.map(i=>`<option value="${esc(i.name||i)}"></option>`).join("");
+    document.getElementById("moveList").innerHTML = db.moves.map(m=>`<option value="${esc(m.name||m)}"></option>`).join("");
+    document.getElementById("abilityList").innerHTML = db.abilities.map(a=>`<option value="${esc(a.name||a)}"></option>`).join("");
+    const spPool = await (await fetch("/api/species?limit=100")).json();
+    db.species = spPool;
+    document.getElementById("speciesList").innerHTML = spPool.map(s=>`<option value="${esc(s.name)}"></option>`).join("");
+  } catch {}
+
+  try {
+    const raw = localStorage.getItem("pokemonpilot-team");
+    if (raw) savedTeam = (JSON.parse(raw).team || []).filter(p => {
+      const nm = String(p?.name || p?.species || "").trim();
+      return nm && !nm.includes("://");
+    });
+    const pre = localStorage.getItem("pokemonpilot-calc-preload");
+    if (pre) {
+      const p = JSON.parse(pre);
+      state.atk = {
+        species: p.name || p.species, level: p.level || 100, ability: p.ability || "",
+        item: p.item || "", nature: p.nature || "Serious", teraType: p.tera || p.teraType || "",
+        status: "", hpPercent: 100,
+        evs: {hp:0,atk:0,def:0,spa:0,spd:0,spe:0, ...(p.evs||{})},
+        ivs: {hp:31,atk:31,def:31,spa:31,spd:31,spe:31, ...(p.ivs||{})},
+        boosts: {atk:0,def:0,spa:0,spd:0,spe:0},
+        moves: [...(p.moves||[]),"","","",""].slice(0,4)
+      };
+      localStorage.removeItem("pokemonpilot-calc-preload");
+    }
+  } catch {}
+
+  renderPanel("atk");
+  renderPanel("def");
+  if (window.PokemonPilotLib) {
+    window.PokemonPilotLib.populateSelect(document.getElementById("calcLibSelect"), { placeholder: "Load Library Team…" });
+  }
+  runCalc();
+})();
+</script>
+</body>
+</html>

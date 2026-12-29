@@ -1,0 +1,19 @@
+{
+    "analysis_version": 4,
+    "formats": {
+        "gen9ou": {
+            "total": 50,
+            "analyzed": 50,
+            "failed": 0,
+            "top_team": "PokemonPilot Original 27",
+            "top_score": 90
+        },
+        "gen9nationaldex": {
+            "total": 50,
+            "analyzed": 50,
+            "failed": 0,
+            "top_team": "PokemonPilot Original 50",
+            "top_score": 87
+        }
+    }
+}

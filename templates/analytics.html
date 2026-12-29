@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PokémonPilot — Competitive Analytics & AI Coach</title>
+<link rel="icon" type="image/jpeg" href="/static/sirfetchd-logo-3d.jpg">
+<link rel="stylesheet" href="/static/theme.css">
+<script src="/static/theme.js"></script>
+<style>
+:root{--ps-bg:#22262e;--ps-surface:#2c313c;--ps-panel:#252a33;--ps-input:#1d2128;--ps-border:#454f61;--ps-text:#e9eef5;--ps-muted:#9eacc2;--good:#42c88a;--warn:#f0b84e}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;background:var(--ps-bg);color:var(--ps-text);font-family:Verdana,Arial,sans-serif;font-size:12.5px}
+header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 16px;background:linear-gradient(180deg,#3d4f69,#2e3b4f);border-bottom:2px solid #5f82b0}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:50px;height:50px;border-radius:10px;overflow:hidden;flex-shrink:0}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.brand h1{margin:0;font-size:16px;color:#fff}.brand small{color:#c9d7eb;font-size:11px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#e0e8f5;text-decoration:none;background:#263242;border:1px solid #4c6485;border-radius:4px;padding:5px 8px;font-size:11.5px;font-weight:bold}
+nav a.active{background:#5f82b0;border-color:#91b3e0;color:#fff}
+.wrap{max-width:1320px;margin:0 auto;padding:12px 16px 50px}
+.box{background:var(--ps-surface);border:1px solid var(--ps-border);border-radius:6px;padding:14px;margin-bottom:14px}
+.title{font-size:11.5px;font-weight:bold;text-transform:uppercase;letter-spacing:.5px;color:#9cc0f2;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+select,input,button{font-family:inherit;font-size:12.5px;color:var(--ps-text);background:var(--ps-input);border:1px solid #505b70;border-radius:4px;padding:7px 10px}
+button{cursor:pointer;font-weight:bold;background:#374050;border:1px solid #58657c}
+button.primary{background:linear-gradient(180deg,#5982bd,#41669c);border-color:#7ba4de;color:#fff}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab.active{background:#5f82b0;border-color:#91b3e0;color:#fff}
+.meta-strip{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#b2c4de;align-items:center}
+.meta-strip b{color:#fff}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:6px 8px;border-bottom:1px solid #364052;text-align:left;vertical-align:middle}
+th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
+td img{width:34px;height:30px;object-fit:contain;image-rendering:pixelated;vertical-align:middle;margin-right:5px}
+.bar-row{display:grid;grid-template-columns:130px 1fr 56px;gap:8px;align-items:center;margin-bottom:7px;font-size:12px}
+.bar-bg{height:10px;background:#1a1f27;border:1px solid #3c4657;border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,#4e78b5,#42c88a)}
+.coach-log{display:grid;gap:9px;margin-top:12px;max-height:360px;overflow-y:auto}
+.coach-msg{background:var(--ps-panel);border:1px solid #3e4a5e;border-radius:5px;padding:10px 12px}
+.coach-msg.user{border-left:3px solid #6ba0ed}.coach-msg.ai{border-left:3px solid var(--good)}
+.chip{display:inline-block;padding:2px 7px;border-radius:3px;background:#1e2633;border:1px solid #414e64;font-size:11px;margin:2px;color:#cfe0f7}
+.stale{color:var(--warn);font-weight:bold}
+@media(max-width:680px){
+  header{padding:8px 10px;gap:6px}
+  .logo{width:40px;height:40px}
+  nav{width:100%;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+  nav::-webkit-scrollbar{display:none}
+  nav a{flex-shrink:0;padding:6px 10px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex-shrink:0}
+  .wrap{padding:8px 8px 40px}
+  .box{padding:10px}
+  table{min-width:640px}
+  th,td{white-space:nowrap}
+  .bar-row{grid-template-columns:100px 1fr 48px}
+  #coachInput{font-size:16px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><img src="/static/sirfetchd-logo-3d.jpg" alt="PokémonPilot"></div>
+    <div><h1>PokémonPilot</h1><small>Competitive Analytics & Unified AI Coach</small></div>
+  </div>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/generator">Generator</a>
+    <a href="/team">Team</a>
+    <a href="/calculator">Calc</a>
+    <a href="/evolution">Evolve</a>
+    <a href="/arena">Arena</a>
+    <a href="/history">History</a>
+    <a href="/analytics" class="active">Stats</a>
+    <a href="/battle">Live</a>
+    <a href="/settings">⚙</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div class="meta-strip" id="metaStrip">Loading traceable format stats...</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select id="formatSelect" onchange="loadAnalytics()">
+          <option value="gen9ou">Gen 9 OU</option>
+          <option value="gen9nationaldex">National Dex OU</option>
+        </select>
+        <button onclick="loadAnalytics()">↻ Reload</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="tabs">
+    <button class="tab active" data-t="usage" onclick="switchTab('usage')">Usage & Viability</button>
+    <button class="tab" data-t="speed" onclick="switchTab('speed')">Speed Tiers</button>
+    <button class="tab" data-t="trends" onclick="switchTab('trends')">Metagame Trends</button>
+    <button class="tab" data-t="coach" onclick="switchTab('coach')">Ask AI Coach</button>
+  </div>
+
+  <section id="tab_usage" class="box" style="overflow-x:auto">
+    <div class="title"><span>Top Competitive Usage Rankings</span></div>
+    <table><thead><tr><th>#</th><th>Pokémon</th><th>Weighted</th><th>Real</th><th>Top Item</th><th>Top Ability</th><th>Top Move</th><th id="teraColHead">Top Tera</th></tr></thead><tbody id="usageBody"></tbody></table>
+  </section>
+
+  <section id="tab_speed" class="box" style="overflow-x:auto" hidden>
+    <div class="title"><span>Top Speed Tiers (Lv 100 · Includes Choice Scarf)</span></div>
+    <table><thead><tr><th>Pokémon</th><th>Base Spe</th><th>Spread</th><th>Item</th><th>Raw Spe</th><th>Effective Spe</th></tr></thead><tbody id="speedBody"></tbody></table>
+  </section>
+
+  <section id="tab_trends" class="box" hidden>
+    <div class="title"><span>Metagame Archetype Tags</span></div>
+    <div id="trendsBox"></div>
+  </section>
+
+  <section id="tab_coach" class="box" hidden>
+    <div class="title"><span>Grounded AI Competitive Coach (Cites Real Ladder Data)</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <input id="coachInput" placeholder="e.g., How do I counter Kingambit? | Best set for Gholdengo? | Analyze my team weaknesses" style="flex:1;min-width:220px">
+      <button class="primary" onclick="askCoach()">Ask Coach</button>
+    </div>
+    <div style="margin-top:7px;display:flex;gap:5px;flex-wrap:wrap">
+      <button style="font-size:11px;padding:4px 8px" onclick="quickAsk('How do I counter Kingambit?')">Counter Kingambit?</button>
+      <button style="font-size:11px;padding:4px 8px" onclick="quickAsk('Best set for Gholdengo?')">Best Gholdengo set?</button>
+      <button style="font-size:11px;padding:4px 8px" onclick="quickAsk('Does Iron Valiant outspeed Roaring Moon?')">Valiant vs Moon speed?</button>
+      <button style="font-size:11px;padding:4px 8px" onclick="quickAsk('Analyze my team weaknesses')">My team weaknesses?</button>
+      <button style="font-size:11px;padding:4px 8px" onclick="quickAsk('How is my Arena win rate?')">My Arena stats?</button>
+    </div>
+    <div id="coachLog" class="coach-log"></div>
+  </section>
+</main>
+
+<script>
+let itemSprites = {};
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function itemIcon(n,sz=18){const l=String(n||"").toLowerCase().trim();const num=typeof itemSprites[l]==="number"?itemSprites[l]:(typeof itemSprites[l.replace(/[^a-z0-9]/g,"")]==="number"?itemSprites[l.replace(/[^a-z0-9]/g,"")]:-1);if(num<0)return"";const t=Math.floor(num/16)*24,lf=(num%16)*24;return`<span style="display:inline-block;width:${sz}px;height:${sz}px;overflow:hidden;vertical-align:-4px;margin-right:4px"><span style="display:block;width:24px;height:24px;background:transparent url(https://play.pokemonshowdown.com/sprites/itemicons-sheet.png) no-repeat -${lf}px -${t}px;image-rendering:pixelated;transform:scale(${sz/24});transform-origin:top left"></span></span>`;}
+
+function switchTab(t) {
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.t === t));
+  ["usage","speed","trends","coach"].forEach(id => { document.getElementById("tab_" + id).hidden = id !== t; });
+}
+
+async function loadAnalytics() {
+  const fmt = document.getElementById("formatSelect").value;
+  const d = await (await fetch(`/api/analytics/${encodeURIComponent(fmt)}`)).json();
+  const staleTag = d.freshness?.stale ? ` <span class="stale">(May be outdated)</span>` : "";
+  document.getElementById("metaStrip").innerHTML = `
+    <span>Format: <b>${esc(d.label)}</b></span>
+    <span>Source: <b>${esc(d.source)}</b></span>
+    <span>Battles: <b>${Number(d.battles||0).toLocaleString()}</b></span>
+    <span>Updated: <b>${esc(d.freshness?.label||"N/A")}</b>${staleTag}</span>
+  `;
+  const showTera = fmt !== "gen9nationaldex";
+  document.getElementById("teraColHead").style.display = showTera ? "" : "none";
+  document.getElementById("usageBody").innerHTML = (d.usage_rankings||[]).map(r => `
+    <tr>
+      <td><b>${r.rank}</b></td>
+      <td><img src="https://play.pokemonshowdown.com/sprites/gen5/${encodeURIComponent(r.sprite)}.png" alt="" onerror="this.style.visibility='hidden'"><b>${esc(r.name)}</b></td>
+      <td><b>${r.usage_weighted}%</b></td>
+      <td>${r.usage_real}%</td>
+      <td>${itemIcon(r.top_item,16)}${esc(r.top_item)}</td>
+      <td>${esc(r.top_ability)}</td>
+      <td>${esc(r.top_move)}</td>
+      ${showTera ? `<td>${esc(r.top_tera||"—")}</td>` : ""}
+    </tr>
+  `).join("");
+
+  document.getElementById("speedBody").innerHTML = (d.speed_tiers||[]).map(s => `
+    <tr>
+      <td><img src="https://play.pokemonshowdown.com/sprites/gen5/${encodeURIComponent(s.sprite)}.png" alt="" onerror="this.style.visibility='hidden'"><b>${esc(s.name)}</b></td>
+      <td>${s.base_spe}</td>
+      <td>${esc(s.nature)} ${s.spe_ev} EV</td>
+      <td>${itemIcon(s.item,16)}${esc(s.item)}</td>
+      <td>${s.raw_speed}</td>
+      <td><b>${s.effective_speed}</b>${s.scarf ? ' <span class="chip">Scarf</span>' : ""}</td>
+    </tr>
+  `).join("");
+
+  const maxPct = Math.max(1, ...(d.metagame_trends||[]).map(t => t.pct));
+  document.getElementById("trendsBox").innerHTML = (d.metagame_trends||[]).map(t => `
+    <div class="bar-row">
+      <b style="text-transform:capitalize">${esc(t.tag)}</b>
+      <div class="bar-bg"><div class="bar-fill" style="width:${(t.pct/maxPct)*100}%"></div></div>
+      <span style="text-align:right">${t.pct}%</span>
+    </div>
+  `).join("");
+}
+
+function quickAsk(text) {
+  document.getElementById("coachInput").value = text;
+  askCoach();
+}
+
+async function askCoach() {
+  const input = document.getElementById("coachInput");
+  const q = input.value.trim();
+  if (!q) return;
+  const log = document.getElementById("coachLog");
+  log.innerHTML = `<div class="coach-msg user"><b>You:</b> ${esc(q)}</div>` + log.innerHTML;
+  input.value = "";
+  let team = null;
+  try { team = JSON.parse(localStorage.getItem("pokemonpilot-team")||"{}").team || null; } catch {}
+  const res = await fetch("/api/coach/ask", {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({ question: q, format: document.getElementById("formatSelect").value, team })
+  });
+  const d = await res.json();
+  const chips = (d.highlights||[]).map(h => `<span class="chip">${esc(h)}</span>`).join("");
+  log.innerHTML = `<div class="coach-msg ai"><b>Coach</b> <small style="color:var(--ps-muted)">${esc(d.source||"")}</small><div style="margin-top:4px">${esc(d.answer || d.error)}</div><div style="margin-top:5px">${chips}</div></div>` + log.innerHTML;
+}
+
+document.getElementById("coachInput").addEventListener("keydown", e => { if (e.key === "Enter") askCoach(); });
+
+(async () => {
+  try { itemSprites = await (await fetch("/api/item-sprites")).json(); } catch {}
+  loadAnalytics();
+})();
+</script>
+</body>
+</html>

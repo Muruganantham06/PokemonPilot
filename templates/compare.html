@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PokémonPilot — Side-by-Side Team Comparison</title>
+<link rel="icon" type="image/jpeg" href="/static/sirfetchd-logo-3d.jpg">
+<link rel="stylesheet" href="/static/theme.css">
+<script src="/static/theme.js"></script>
+<script src="/static/library.js"></script>
+<style>
+:root{--ps-bg:#22262e;--ps-surface:#2c313c;--ps-panel:#252a33;--ps-input:#1d2128;--ps-border:#454f61;--ps-text:#e9eef5;--ps-muted:#9eacc2;--good:#42c88a;--warn:#f0b84e}
+*{box-sizing:border-box}[hidden]{display:none !important}
+html,body{margin:0;background:var(--ps-bg);color:var(--ps-text);font-family:Verdana,Arial,sans-serif;font-size:12.5px}
+header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 16px;background:linear-gradient(180deg,#3d4f69,#2e3b4f);border-bottom:2px solid #5f82b0}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:50px;height:50px;border-radius:10px;overflow:hidden;flex-shrink:0}.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.brand h1{margin:0;font-size:16px;color:#fff}.brand small{color:#c9d7eb;font-size:11px}
+nav{display:flex;gap:4px;flex-wrap:wrap}nav a{color:#e0e8f5;text-decoration:none;background:#263242;border:1px solid #4c6485;border-radius:4px;padding:5px 8px;font-size:11.5px;font-weight:bold}
+.wrap{max-width:1320px;margin:0 auto;padding:14px 16px 50px}
+.box{background:var(--ps-surface);border:1px solid var(--ps-border);border-radius:6px;padding:14px;margin-bottom:14px}
+.title{font-size:11.5px;font-weight:bold;text-transform:uppercase;letter-spacing:.5px;color:#9cc0f2;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+textarea,input,select,button{font-family:inherit;font-size:12px;color:var(--ps-text);background:var(--ps-input);border:1px solid #505b70;border-radius:4px;padding:7px 9px}
+textarea{width:100%;min-height:190px;font-family:Consolas,monospace;font-size:11.5px}
+button{cursor:pointer;font-weight:bold;background:#374050;border:1px solid #58657c}
+button.primary{background:linear-gradient(180deg,#5982bd,#41669c);border-color:#7ba4de;color:#fff}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:8px 10px;border-bottom:1px solid #364052;text-align:center}
+th{background:#303d52;color:#dce8fa;font-size:11px;text-transform:uppercase}
+td.win{color:var(--good);font-weight:bold}
+.err{background:#422126;border:1px solid #eb6c78;color:#ffc4ce;padding:10px;border-radius:5px;margin-bottom:12px;display:none}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><img src="/static/sirfetchd-logo-3d.jpg" alt="PokémonPilot"></div>
+    <div><h1>PokémonPilot</h1><small>Side-by-Side Team Comparison</small></div>
+  </div>
+  <nav>
+    <a href="/">Home</a><a href="/generator">Generator</a><a href="/team">Team</a>
+    <a href="/calculator">Calc</a><a href="/evolution">Evolve</a><a href="/arena">Arena</a>
+    <a href="/history">History</a><a href="/analytics">Stats</a><a href="/battle">Live</a><a href="/settings">⚙</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div id="errBox" class="err"></div>
+  <section class="box">
+    <div class="title">
+      <span>Load Two 6-Pokémon Teams to Compare</span>
+      <select id="format"><option value="gen9ou">Gen 9 OU</option><option value="gen9nationaldex">National Dex OU</option></select>
+    </div>
+    <div class="grid2">
+      <div>
+        <div style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap">
+          <input id="labelA" value="Team A" style="flex:1;min-width:110px">
+          <select id="libSelectA" onchange="loadLibraryInto('A', this.value)" style="max-width:165px"><option value="">Library…</option></select>
+          <button onclick="loadSavedInto('A')">My Saved</button>
+          <button onclick="loadRankedInto('A', 0)">Ranked #1</button>
+        </div>
+        <textarea id="pasteA" placeholder="Paste Team A in Showdown format..."></textarea>
+      </div>
+      <div>
+        <div style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap">
+          <input id="labelB" value="Team B" style="flex:1;min-width:110px">
+          <select id="libSelectB" onchange="loadLibraryInto('B', this.value)" style="max-width:165px"><option value="">Library…</option></select>
+          <button onclick="loadSavedInto('B')">My Saved</button>
+          <button onclick="loadRankedInto('B', 1)">Ranked #2</button>
+        </div>
+        <textarea id="pasteB" placeholder="Paste Team B in Showdown format..."></textarea>
+      </div>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+      <button id="compareBtn" class="primary" style="padding:10px 20px;font-size:13.5px" onclick="runCompare()">⚖ Compare Teams</button>
+      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+        <input type="checkbox" id="runSim" checked style="accent-color:#5f82b0">
+        Run 25 local BattleStream head-to-head battles
+      </label>
+    </div>
+  </section>
+
+  <section id="resultArea" class="box" hidden></section>
+</main>
+
+<script>
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toPaste(team){
+  const labels={hp:"HP",atk:"Atk",def:"Def",spa:"SpA",spd:"SpD",spe:"Spe"};
+  return (team||[]).map(p=>{
+    let r=(p.name||p.species)+(p.item?" @ "+p.item:"")+"\n";
+    if(p.ability) r+="Ability: "+p.ability+"\n";
+    const evs=Object.keys(labels).filter(s=>(p.evs?.[s]||0)>0).map(s=>`${p.evs[s]} ${labels[s]}`);
+    if(evs.length) r+="EVs: "+evs.join(" / ")+"\n";
+    r+=(p.nature||"Serious")+" Nature\n";
+    (p.moves||[]).filter(Boolean).forEach(m=>r+="- "+m+"\n");
+    return r.trim();
+  }).join("\n\n");
+}
+function loadSavedInto(side){
+  try{
+    const saved=JSON.parse(localStorage.getItem("pokemonpilot-team")||"{}");
+    if(!saved.team?.length){alert("No saved team found.");return;}
+    document.getElementById("paste"+side).value=toPaste(saved.team);
+    document.getElementById("label"+side).value="My Saved Team";
+  }catch{}
+}
+async function loadLibraryInto(side, teamId){
+  if(!teamId || !window.PokemonPilotLib) return;
+  try{
+    const data=await window.PokemonPilotLib.loadTeam(teamId);
+    document.getElementById("paste"+side).value=window.PokemonPilotLib.toShowdownPaste(data.team||[], data.format);
+    document.getElementById("label"+side).value=data.name;
+    document.getElementById("format").value=data.format;
+  }catch(e){
+    const err=document.getElementById("errBox"); err.style.display="block"; err.textContent=e.message;
+  }
+}
+async function loadRankedInto(side, idx){
+  const fmt=document.getElementById("format").value;
+  const d=await (await fetch(`/api/generator/ranked/${encodeURIComponent(fmt)}?limit=5`)).json();
+  const t=d.teams?.[idx];
+  if(!t) return;
+  document.getElementById("paste"+side).value=t.showdown_paste;
+  document.getElementById("label"+side).value=t.name;
+}
+async function runCompare(){
+  const err=document.getElementById("errBox"); err.style.display="none";
+  const btn=document.getElementById("compareBtn"); btn.disabled=true; btn.textContent="Comparing...";
+  try{
+    const res=await fetch("/api/team/compare",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        format:document.getElementById("format").value,
+        team_a:document.getElementById("pasteA").value,
+        team_b:document.getElementById("pasteB").value,
+        label_a:document.getElementById("labelA").value||"Team A",
+        label_b:document.getElementById("labelB").value||"Team B",
+        run_sim:document.getElementById("runSim").checked,
+        sim_battles:25
+      })
+    });
+    const d=await res.json();
+    if(!res.ok) throw new Error(d.error||"Comparison failed");
+    const a=d.team_a, b=d.team_b, cw=d.category_winners;
+    const rows=[
+      ["Overall Score", a.overall, b.overall, cw.overall],
+      ["Defensive Synergy", a.defensive, b.defensive, cw.defensive],
+      ["Offensive Coverage", a.offensive, b.offensive, cw.offensive],
+      ["Speed Score", a.speed, b.speed, cw.speed],
+      ["Role Coverage", a.roles, b.roles, cw.roles],
+      ["Type Matchups", a.matchups, b.matchups, cw.matchups],
+      ["Top 15 Meta Checks", `${a.meta_checked}/${a.meta_total} (${a.meta_pct}%)`, `${b.meta_checked}/${b.meta_total} (${b.meta_pct}%)`, cw.meta_pct],
+    ];
+    const h2h=d.head_to_head ? `<div style="margin-top:12px;padding:10px;background:var(--ps-panel);border:1px solid #4e78b5;border-radius:5px;text-align:center"><b>Head-to-Head Simulation (25 Local Battles):</b> ${esc(a.label)} <b>${h2hWin(d.head_to_head.wins)}</b> – <b>${d.head_to_head.losses}</b> ${esc(b.label)} (${d.head_to_head.win_rate}% win rate · avg ${d.head_to_head.avg_turns} turns)</div>` : "";
+    const area=document.getElementById("resultArea"); area.hidden=false;
+    area.innerHTML=`
+      <div class="title"><span>Comparison Verdict — Winner: ${d.winner==="A"?esc(a.label):d.winner==="B"?esc(b.label):"Tie"}</span></div>
+      <table>
+        <thead><tr><th>${esc(a.label)}</th><th>Category</th><th>${esc(b.label)}</th></tr></thead>
+        <tbody>
+          ${rows.map(([cat,va,vb,w])=>`<tr><td class="${w==='A'?'win':''}">${va}</td><td><b>${cat}</b></td><td class="${w==='B'?'win':''}">${vb}</td></tr>`).join("")}
+        </tbody>
+      </table>
+      ${h2h}
+      <div class="grid2" style="margin-top:12px">
+        <div style="background:var(--ps-panel);padding:10px;border-radius:5px">
+          <b>${esc(a.label)}</b><br>
+          <small style="color:var(--ps-muted)">Roles: ${esc(a.roles_list.join(", ")||"None")}</small><br>
+          <small style="color:#ffd08a">Uncovered Def: ${esc(a.uncovered_defensive.join(", ")||"None")}</small><br>
+          <small style="color:#ffadb9">Meta Watchlist: ${esc(a.vulnerable_meta.join(", ")||"None")}</small>
+        </div>
+        <div style="background:var(--ps-panel);padding:10px;border-radius:5px">
+          <b>${esc(b.label)}</b><br>
+          <small style="color:var(--ps-muted)">Roles: ${esc(b.roles_list.join(", ")||"None")}</small><br>
+          <small style="color:#ffd08a">Uncovered Def: ${esc(b.uncovered_defensive.join(", ")||"None")}</small><br>
+          <small style="color:#ffadb9">Meta Watchlist: ${esc(b.vulnerable_meta.join(", ")||"None")}</small>
+        </div>
+      </div>
+    `;
+  }catch(e){err.style.display="block";err.textContent=e.message;}
+  finally{btn.disabled=false;btn.textContent="⚖ Compare Teams";}
+}
+function h2hWin(w){return w;}
+(async()=>{
+  if(window.PokemonPilotLib){
+    window.PokemonPilotLib.populateSelect(document.getElementById("libSelectA"), {placeholder:"Library…"});
+    window.PokemonPilotLib.populateSelect(document.getElementById("libSelectB"), {placeholder:"Library…"});
+  }
+  await loadRankedInto('A',0);
+  await loadRankedInto('B',1);
+})();
+</script>
+</body>
+</html>

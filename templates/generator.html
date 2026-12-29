@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PokémonPilot — Showdown Team Generator</title>
+<link rel="icon" type="image/jpeg" href="/static/sirfetchd-logo-3d.jpg">
+<link rel="stylesheet" href="/static/theme.css">
+<script src="/static/theme.js"></script>
+<style>
+:root{
+  --bg:#22262e;
+  --panel:#2c313c;
+  --panel-alt:#262b34;
+  --border:#454f61;
+  --border-hi:#6f95cc;
+  --text:#e9eef5;
+  --muted:#9eacc2;
+  --accent:#4e78b5;
+  --accent-hi:#628fd1;
+  --good:#42c88a;
+  --good-bg:#1a3a2d;
+  --warn:#f0b84e;
+  --warn-bg:#3c3018;
+  --bad:#eb6c78;
+  --bad-bg:#422126;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:Verdana,Arial,sans-serif;line-height:1.4;-webkit-font-smoothing:antialiased}
+
+/* Header & Nav (Showdown-style) */
+header{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:8px 18px;background:linear-gradient(180deg,#3d4f69,#2e3b4f);
+  border-bottom:2px solid #5f82b0;box-shadow:0 2px 6px #0006;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-logo{width:56px;height:56px;border-radius:10px;background:#222b3a;border:none;display:grid;place-items:center;overflow:hidden;flex-shrink:0}
+.brand-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.brand h1{margin:0;font-size:18px;letter-spacing:.2px;color:#f3f6ff}
+.brand p{margin:0;font-size:11px;color:var(--muted)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{
+  color:#cfd9eb;text-decoration:none;background:#1e2634;border:1px solid var(--border);
+  border-radius:6px;padding:7px 12px;font-size:13px;font-weight:600;transition:.15s;
+}
+nav a:hover{background:#2a364a;border-color:#445572}
+nav a.active{background:var(--accent);border-color:#729aff;color:#fff}
+
+.container{max-width:1360px;margin:0 auto;padding:16px 20px 60px}
+
+/* PvP Data Bar */
+.meta-bar{
+  background:var(--panel);border:1px solid var(--border);border-radius:10px;
+  padding:12px 14px;margin-bottom:16px;display:flex;flex-direction:column;gap:10px;
+}
+.meta-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.meta-stats{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center}
+.meta-stats b{color:#eef3ff}
+.threat-strip{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.threat-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  background:#1c2330;border:1px solid #2e3a4e;border-radius:999px;
+  padding:2px 9px 2px 4px;font-size:11px;color:#d6e0f2;
+}
+.threat-chip img{width:20px;height:20px;object-fit:contain;image-rendering:pixelated}
+
+/* Builder Panel (Showdown-inspired) */
+.builder-panel{
+  background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  padding:16px;margin-bottom:18px;display:flex;flex-direction:column;gap:16px;
+}
+.section-label{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:#9eb0cf;font-weight:700;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.section-label small{text-transform:none;letter-spacing:0;font-weight:400;color:var(--muted)}
+
+.top-row{display:grid;grid-template-columns:220px 1fr 1fr;gap:14px;align-items:start}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:12px;color:#b2c0d8;font-weight:600}
+
+select,input,button{
+  font-family:inherit;font-size:14px;color:var(--text);
+  background:#1b2230;border:1px solid #354259;border-radius:7px;padding:9px 11px;
+}
+select:focus,input:focus{outline:none;border-color:#6994ff;box-shadow:0 0 0 2px #4f79db33}
+button{cursor:pointer;font-weight:600;transition:.15s;white-space:nowrap}
+button:hover{background:#273246;border-color:#4b5f80}
+button:disabled{opacity:.55;cursor:not-allowed}
+.primary{background:linear-gradient(180deg,#5580e8,#3e67c9);border-color:#749cff;color:#fff}
+.primary:hover{background:linear-gradient(180deg,#648ef2,#4872d6)}
+.ghost{background:transparent;border-color:var(--border);color:#c2cee3;font-size:12px;padding:6px 10px}
+.small-btn{font-size:12px;padding:6px 11px}
+
+/* Autocomplete */
+.search-wrap{position:relative}
+.suggestions{
+  position:absolute;z-index:25;top:100%;left:0;right:0;margin-top:4px;
+  background:#1e2634;border:1px solid #4b5d7a;border-radius:8px;
+  max-height:240px;overflow-y:auto;box-shadow:0 12px 28px #00000080;
+}
+.suggestion{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 11px;cursor:pointer;font-size:13px;border-bottom:1px solid #283244;
+}
+.suggestion:last-child{border-bottom:none}
+.suggestion:hover{background:#2f3e57}
+.sug-left{display:flex;align-items:center;gap:8px;min-width:0}
+.sug-left img{width:28px;height:24px;object-fit:contain;image-rendering:pixelated}
+.sug-usage{font-size:11px;color:var(--muted);flex-shrink:0}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap;min-height:24px;align-items:center}
+.chip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 9px 3px 5px;border-radius:999px;font-size:12px;font-weight:600;
+  background:#22314d;border:1px solid #4e70b3;color:#e7efff;
+}
+.chip.exclude{background:#3a1d24;border-color:#964352;color:#ffcbd3}
+.chip img{width:20px;height:18px;object-fit:contain;image-rendering:pixelated}
+.chip button{background:none;border:none;color:inherit;padding:0 0 0 2px;font-size:15px;line-height:1;opacity:.8}
+.chip button:hover{background:none;opacity:1}
+
+/* Playstyle Pills */
+.pill-grid{display:flex;gap:7px;flex-wrap:wrap}
+.style-pill{
+  padding:7px 12px;border-radius:7px;font-size:12px;font-weight:600;
+  background:#1c2433;border:1px solid #303d54;color:#c3cfe3;cursor:pointer;transition:.15s;
+}
+.style-pill:hover{background:#263247;border-color:#4b6287}
+.style-pill.active{background:#2d4a88;border-color:#78a0ff;color:#fff;box-shadow:0 0 0 1px #78a0ff55}
+.style-desc{font-size:12px;color:#9eb0cf;margin-top:6px;min-height:17px}
+
+/* Optional Needs Checkboxes */
+.needs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.need-item{
+  display:flex;align-items:flex-start;gap:8px;padding:8px 10px;
+  background:#1a212e;border:1px solid #2b364b;border-radius:8px;cursor:pointer;
+  transition:.15s;user-select:none;
+}
+.need-item:hover{border-color:#465a7d}
+.need-item.checked{background:#1d2e4c;border-color:#6892f5}
+.need-item input{margin:2px 0 0;padding:0;accent-color:#5a86f2;flex-shrink:0}
+.need-title{font-size:12px;font-weight:600;color:#eaf0fa;display:block}
+.need-sub{font-size:10px;color:var(--muted);display:block;line-height:1.25;margin-top:2px}
+
+/* Generate Action Bar */
+.action-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding-top:12px;border-top:1px solid var(--border);
+}
+.action-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.action-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gen-btn{padding:11px 22px;font-size:15px}
+
+/* Results Tabs */
+.results-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{background:var(--panel);border:1px solid var(--border);color:#adbcd4;padding:8px 14px;border-radius:7px;font-size:13px}
+.tab.active{background:#253759;border-color:#749cff;color:#fff}
+.status-text{font-size:13px;color:var(--muted)}
+.error-banner{background:var(--bad-bg);border:1px solid #8f3a47;color:#ffc4ce;border-radius:9px;padding:11px 14px;margin-bottom:14px;font-size:13px}
+
+/* Team Cards */
+.teams-grid{display:grid;gap:16px}
+.team-card{
+  background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  padding:16px;box-shadow:0 4px 16px #00000033;
+}
+.team-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.team-title{margin:0;font-size:18px;color:#f2f6ff}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.badge{
+  font-size:11px;padding:3px 9px;border-radius:999px;font-weight:600;
+  background:#1f2736;border:1px solid #354259;color:#cdd8ea;
+}
+.badge.score{background:#1f335c;border-color:#5b84e6;color:#b9d0ff;font-size:12px}
+.badge.legal{background:var(--good-bg);border-color:#2f7d57;color:#8ef0be}
+.badge.illegal{background:var(--bad-bg);border-color:#8f3a47;color:#ffadb9}
+.badge.style{background:#2c2548;border-color:#7158c4;color:#d6c7ff}
+.badge.meta{background:#16303d;border-color:#3a7c9c;color:#9de2ff}
+.badge.need-ok{background:var(--good-bg);border-color:#2e7d55;color:#8cf0be}
+.badge.need-miss{background:var(--warn-bg);border-color:#8f6827;color:#ffd08a}
+
+.export-actions{display:flex;gap:6px;flex-wrap:wrap}
+.pokepaste-result{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  background:#122436;border:1px solid #386591;border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:13px;
+}
+.pokepaste-result a{color:#7cc4ff;font-weight:700;word-break:break-all}
+
+/* Score Bars */
+.score-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.metric{background:var(--panel-alt);border:1px solid #242e3f;border-radius:7px;padding:7px 9px}
+.metric-top{display:flex;justify-content:space-between;font-size:11px;color:#9fb0cc;margin-bottom:4px}
+.metric-top b{color:#eef3ff}
+.bar{height:5px;background:#252f42;border-radius:99px;overflow:hidden}
+.bar > div{height:100%;background:linear-gradient(90deg,#4f79db,#4fd1ff);border-radius:99px}
+.bar.good > div{background:linear-gradient(90deg,#2fa872,#62ebac)}
+.bar.warn > div{background:linear-gradient(90deg,#c98a2c,#ffd070)}
+
+/* Showdown-style Pokémon Cards */
+.pokemon-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.poke-card{
+  background:var(--panel-alt);border:1px solid #273244;border-radius:9px;padding:10px;
+  display:flex;flex-direction:column;gap:6px;min-width:0;
+}
+.poke-top{display:flex;align-items:center;gap:9px}
+.sprite-box{
+  width:52px;height:48px;border-radius:8px;background:#1a2230;border:1px solid #2c384e;
+  display:grid;place-items:center;flex-shrink:0;overflow:hidden;
+}
+.sprite-box img{width:52px;height:48px;object-fit:contain;image-rendering:pixelated}
+.sprite-fallback{font-size:13px;font-weight:700;color:#8fa6cc}
+.poke-id{min-width:0;flex:1}
+.poke-name{font-weight:700;font-size:14px;color:#f5f8ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poke-role{font-size:11px;color:#8ab3ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.type-row{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.type-badge{
+  font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;
+  padding:1px 6px;border-radius:4px;color:#fff;text-shadow:0 1px 1px #00000066;
+}
+.poke-meta{font-size:11.5px;color:#b2bfd6;display:flex;flex-direction:column;gap:2px}
+.poke-meta b{color:#dce5f5;font-weight:600}
+.poke-evs{font-size:10.5px;color:#8c9db8}
+.move-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.move-pill{
+  background:#1c2535;border:1px solid #2d3b52;border-radius:5px;
+  padding:4px 6px;font-size:11px;color:#e0e8f7;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* Meta Check & Footer */
+.meta-box{
+  background:#121824;border:1px solid #243044;border-radius:8px;
+  padding:9px 11px;margin-bottom:10px;display:flex;flex-direction:column;gap:6px;
+}
+.meta-line{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:#a8b6cf}
+.meta-pill{font-size:10.5px;padding:2px 7px;border-radius:5px;font-weight:600}
+.meta-pill.ok{background:var(--good-bg);color:#8df0be;border:1px solid #2c6f4f}
+.meta-pill.risk{background:var(--warn-bg);color:#ffd18a;border:1px solid #7d5b23}
+
+.team-footer{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  padding-top:10px;border-top:1px solid #252f42;font-size:12px;
+}
+.roles-wrap{display:flex;gap:5px;flex-wrap:wrap;align-items:center;color:var(--muted)}
+.paste-box{
+  width:100%;margin-top:10px;background:#0b0f16;color:#d6e3fa;
+  border:1px solid #303d54;border-radius:7px;padding:10px;
+  font-family:Consolas,"Courier New",monospace;font-size:12px;min-height:175px;resize:vertical;
+}
+.problems-list{margin:8px 0 0;padding-left:18px;color:#ffadb9;font-size:12px}
+
+.empty-state{
+  background:var(--panel);border:1px dashed #3a4861;border-radius:12px;
+  padding:36px 20px;text-align:center;color:var(--muted);
+}
+.spinner{
+  display:inline-block;width:14px;height:14px;border:2px solid #ffffff55;border-top-color:#fff;
+  border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:6px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:18px;right:18px;z-index:100;
+  background:#1f3154;border:1px solid #6089eb;color:#f3f7ff;
+  padding:11px 16px;border-radius:9px;font-size:13px;font-weight:600;
+  box-shadow:0 10px 26px #00000088;opacity:0;transform:translateY(10px);
+  pointer-events:none;transition:.2s;max-width:90vw;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.err{background:#3e1c24;border-color:#a84556}
+
+/* Responsive Breakpoints */
+@media(max-width:1100px){
+  .score-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .top-row{grid-template-columns:1fr 1fr}
+  .top-row > :first-child{grid-column:1 / -1}
+}
+@media(max-width:860px){
+  .pokemon-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  header{padding:10px 14px}
+  .container{padding:12px 12px 60px}
+  .builder-panel,.team-card{padding:13px}
+  .top-row{grid-template-columns:1fr}
+  .pokemon-grid{grid-template-columns:1fr}
+  .score-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .needs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gen-btn{width:100%}
+  .action-left,.action-right{width:100%}
+  .export-actions{width:100%}
+  .export-actions button{flex:1 1 auto;font-size:12px;padding:8px 9px}
+  .toast{left:12px;right:12px;bottom:12px;text-align:center}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-logo"><img src="/static/sirfetchd-logo-3d.jpg" alt="PokémonPilot 3D Sirfetch'd"></div>
+    <div>
+      <h1>PokémonPilot</h1>
+      <p>BUILD. TEST. PILOT. — Showdown PvP Team Generator</p>
+    </div>
+  </div>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/generator" class="active">Generator</a>
+    <a href="/team">Team</a>
+    <a href="/calculator">Calc</a>
+    <a href="/evolution">Evolve</a>
+    <a href="/arena">Arena</a>
+    <a href="/history">History</a>
+    <a href="/analytics">Stats</a>
+    <a href="/battle">Live</a>
+    <a href="/settings">⚙</a>
+  </nav>
+</header>
+
+<main class="container">
+  <!-- Live PvP Data Bar -->
+  <section class="meta-bar">
+    <div class="meta-top">
+      <div class="meta-stats" id="metaStats">
+        <span>Loading Showdown PvP data...</span>
+      </div>
+      <button id="refreshDataBtn" class="ghost small-btn" title="Download latest teams, stats, sets & analyses from pkmn.cc">↻ Refresh PvP Data</button>
+    </div>
+    <div class="threat-strip" id="threatStrip"></div>
+  </section>
+
+  <!-- Custom Team Builder Controls -->
+  <section class="builder-panel">
+    <div class="top-row">
+      <div class="field">
+        <label for="formatSelect">Format (PvP Focus)</label>
+        <select id="formatSelect">
+          <option value="gen9ou">Gen 9 OU</option>
+          <option value="gen9nationaldex">National Dex OU</option>
+        </select>
+      </div>
+
+      <div class="field search-wrap">
+        <label for="seedInput">Must Include Pokémon <span style="color:var(--muted);font-weight:400">(optional, up to 5)</span></label>
+        <input id="seedInput" placeholder="e.g., Great Tusk, Gholdengo, Kingambit..." autocomplete="off">
+        <div id="seedSuggestions" class="suggestions" hidden></div>
+        <div class="chips" id="seedChips"></div>
+      </div>
+
+      <div class="field search-wrap">
+        <label for="excludeInput">Exclude / Ban Pokémon <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+        <input id="excludeInput" placeholder="Ban Pokémon you don't want on the team..." autocomplete="off">
+        <div id="excludeSuggestions" class="suggestions" hidden></div>
+        <div class="chips" id="excludeChips"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">
+        <span>Playstyle / Archetype</span>
+        <small>Choose a strategy or leave on Best Overall</small>
+      </div>
+      <div class="pill-grid" id="playstylePills"></div>
+      <div class="style-desc" id="playstyleDesc"></div>
+    </div>
+
+    <div>
+      <div class="section-label">
+        <span>Optional Team Needs</span>
+        <small>
+          Check what you want guaranteed on your team
+          <button type="button" id="clearNeedsBtn" class="ghost" style="margin-left:8px;padding:2px 8px">Clear</button>
+        </small>
+      </div>
+      <div class="needs-grid" id="needsGrid"></div>
+    </div>
+
+    <div class="action-bar">
+      <div class="action-left">
+        <button id="generateBtn" class="primary gen-btn">⚡ Generate Best Teams</button>
+        <select id="countSelect" aria-label="Number of teams">
+          <option value="1">1 Team</option>
+          <option value="3" selected>3 Teams</option>
+          <option value="5">5 Teams</option>
+        </select>
+      </div>
+      <div class="action-right">
+        <a href="/compare"><button type="button" class="small-btn">⚖ Compare Teams</button></a>
+        <button id="filterRankedBtn" class="small-btn">Match Top Ranked Library</button>
+        <button id="resetAllBtn" class="ghost small-btn">Reset Filters</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="results-bar">
+    <div class="tabs">
+      <button class="tab" id="tabGenerated">Generated Teams</button>
+      <button class="tab active" id="tabRanked">Top Ranked Library</button>
+    </div>
+    <div class="status-text" id="statusText">Loading competitive teams...</div>
+  </div>
+
+  <div id="errorBox" class="error-banner" hidden></div>
+  <div id="results" class="teams-grid"></div>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const TYPE_COLORS = {
+  Normal:"#919aa2",Fire:"#ee8130",Water:"#6390f0",Electric:"#e5be1a",Grass:"#67b848",
+  Ice:"#7ccbc6",Fighting:"#c22e28",Poison:"#a33ea1",Ground:"#c9a959",Flying:"#8f82e0",
+  Psychic:"#ea5586",Bug:"#97a81c",Rock:"#ad9632",Ghost:"#735797",Dragon:"#6f35fc",
+  Dark:"#6c5646",Steel:"#8e8ea8",Fairy:"#df7dae"
+};
+const STAT_LABELS = {hp:"HP",atk:"Atk",def:"Def",spa:"SpA",spd:"SpD",spe:"Spe"};
+
+let options = {formats:[],playstyles:[],needs:[]};
+let poolSpecies = [];
+let selectedPlaystyle = "any";
+let selectedNeeds = new Set();
+let selectedSeeds = [];
+let selectedExcludes = [];
+let activeTab = "ranked";
+let generatedTeams = [];
+let rankedTeams = [];
+let pokepasteUrls = {};
+
+const formatSelect = document.getElementById("formatSelect");
+const seedInput = document.getElementById("seedInput");
+const seedSuggestions = document.getElementById("seedSuggestions");
+const seedChips = document.getElementById("seedChips");
+const excludeInput = document.getElementById("excludeInput");
+const excludeSuggestions = document.getElementById("excludeSuggestions");
+const excludeChips = document.getElementById("excludeChips");
+const playstylePills = document.getElementById("playstylePills");
+const playstyleDesc = document.getElementById("playstyleDesc");
+const needsGrid = document.getElementById("needsGrid");
+const countSelect = document.getElementById("countSelect");
+const generateBtn = document.getElementById("generateBtn");
+const filterRankedBtn = document.getElementById("filterRankedBtn");
+const resetAllBtn = document.getElementById("resetAllBtn");
+const clearNeedsBtn = document.getElementById("clearNeedsBtn");
+const refreshDataBtn = document.getElementById("refreshDataBtn");
+const tabGenerated = document.getElementById("tabGenerated");
+const tabRanked = document.getElementById("tabRanked");
+const metaStats = document.getElementById("metaStats");
+const threatStrip = document.getElementById("threatStrip");
+const statusText = document.getElementById("statusText");
+const errorBox = document.getElementById("errorBox");
+const resultsEl = document.getElementById("results");
+const toastEl = document.getElementById("toast");
+
+let toastTimer;
+function toast(msg, isErr=false) {
+  toastEl.textContent = msg;
+  toastEl.className = "toast show" + (isErr ? " err" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
+}
+
+function escapeHTML(val) {
+  return String(val ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[ch]);
+}
+
+function spriteURL(slug) {
+  if (!slug) return "";
+  return `https://play.pokemonshowdown.com/sprites/gen5/${encodeURIComponent(slug)}.png`;
+}
+
+function itemIconHTML(name, size=20) {
+  const low = String(name || "").toLowerCase().trim();
+  if (!low) return "";
+  let num = typeof itemSprites[low] === "number" ? itemSprites[low] : -1;
+  if (num < 0) {
+    const norm = low.replace(/[^a-z0-9]/g, "");
+    num = typeof itemSprites[norm] === "number" ? itemSprites[norm] : -1;
+  }
+  if (num < 0) return "";
+  const top = Math.floor(num / 16) * 24;
+  const left = (num % 16) * 24;
+  const scale = size / 24;
+  return `<span title="${escapeHTML(name)}" style="display:inline-block;width:${size}px;height:${size}px;overflow:hidden;flex-shrink:0;vertical-align:middle"><span style="display:block;width:24px;height:24px;background:transparent url(https://play.pokemonshowdown.com/sprites/itemicons-sheet.png) no-repeat -${left}px -${top}px;image-rendering:pixelated;transform:scale(${scale});transform-origin:top left"></span></span>`;
+}
+
+function spriteSlug(name) {
+  const low = String(name || "").toLowerCase().trim();
+  if (spriteMap[low]) return spriteMap[low];
+  const norm = low.replace(/[^a-z0-9]/g, "");
+  return spriteMap[norm] || norm;
+}
+
+let spriteMap = {};
+let itemFlags = {};
+let itemSprites = {};
+const TYPE_LIST = ["Normal","Fire","Water","Electric","Grass","Ice","Fighting","Poison","Ground","Flying","Psychic","Bug","Rock","Ghost","Dragon","Dark","Steel","Fairy"];
+
+function rebuildShowdownPaste(team) {
+  const labels = {hp:"HP",atk:"Atk",def:"Def",spa:"SpA",spd:"SpD",spe:"Spe"};
+  const allowTera = (team.format || formatSelect.value) !== "gen9nationaldex";
+  team.showdown_paste = (team.pokemon || []).map(p => {
+    let r = (p.name || p.species) + (p.item ? " @ " + p.item : "") + "\n";
+    if (p.ability) r += "Ability: " + p.ability + "\n";
+    r += "Level: " + (p.level || 100) + "\n";
+    if (allowTera && (p.teraType || p.tera)) r += "Tera Type: " + (p.teraType || p.tera) + "\n";
+    const evs = Object.keys(labels).filter(s => (p.evs?.[s]||0) > 0).map(s => `${p.evs[s]} ${labels[s]}`);
+    if (evs.length) r += "EVs: " + evs.join(" / ") + "\n";
+    r += (p.nature || "Serious") + " Nature\n";
+    const ivs = Object.keys(labels).filter(s => (p.ivs?.[s]??31) !== 31).map(s => `${p.ivs[s]} ${labels[s]}`);
+    if (ivs.length) r += "IVs: " + ivs.join(" / ") + "\n";
+    (p.moves || []).filter(Boolean).forEach(m => r += "- " + m + "\n");
+    return r.trim();
+  }).join("\n\n");
+}
+
+function updateMonField(source, teamIdx, monIdx, field, value) {
+  const team = getTeam(source, teamIdx);
+  if (!team || !team.pokemon?.[monIdx]) return;
+  const mon = team.pokemon[monIdx];
+  if (field === "item") {
+    mon.item = String(value || "").trim();
+    const iconEl = document.getElementById(`item-icon-${source}-${teamIdx}-${monIdx}`);
+    if (iconEl) iconEl.innerHTML = itemIconHTML(mon.item, 20);
+  } else if (field === "teraType") {
+    mon.teraType = value;
+    mon.tera = value;
+  }
+  mon.level = 100;
+  rebuildShowdownPaste(team);
+  const pasteBox = document.getElementById(`paste-${source}-${teamIdx}`);
+  if (pasteBox) pasteBox.value = team.showdown_paste;
+  toast(`Updated ${mon.name} ${field === "item" ? "item" : "Tera Type"}!`);
+}
+
+function formatEVs(evs) {
+  if (!evs || typeof evs !== "object") return "0 EVs";
+  const parts = Object.keys(STAT_LABELS).filter(s => (evs[s] || 0) > 0).map(s => `${evs[s]} ${STAT_LABELS[s]}`);
+  return parts.length ? parts.join(" / ") : "No EVs";
+}
+
+function showError(msg) {
+  errorBox.hidden = !msg;
+  errorBox.textContent = msg || "";
+}
+
+function setActiveTab(tab) {
+  activeTab = tab;
+  tabGenerated.classList.toggle("active", tab === "generated");
+  tabRanked.classList.toggle("active", tab === "ranked");
+  renderTeams();
+}
+
+function renderPlaystyles() {
+  playstylePills.innerHTML = options.playstyles.map(p => `
+    <button type="button" class="style-pill ${p.id === selectedPlaystyle ? "active" : ""}" data-id="${escapeHTML(p.id)}">
+      ${escapeHTML(p.label)}
+    </button>
+  `).join("");
+  playstylePills.querySelectorAll(".style-pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectedPlaystyle = btn.dataset.id;
+      renderPlaystyles();
+    });
+  });
+  const current = options.playstyles.find(p => p.id === selectedPlaystyle);
+  playstyleDesc.textContent = current ? current.description : "";
+}
+
+function renderNeeds() {
+  needsGrid.innerHTML = options.needs.map(n => {
+    const checked = selectedNeeds.has(n.id);
+    return `
+      <label class="need-item ${checked ? "checked" : ""}">
+        <input type="checkbox" ${checked ? "checked" : ""} data-id="${escapeHTML(n.id)}">
+        <span>
+          <span class="need-title">${escapeHTML(n.label)}</span>
+          <span class="need-sub">${escapeHTML(n.description)}</span>
+        </span>
+      </label>
+    `;
+  }).join("");
+  needsGrid.querySelectorAll("input[type=checkbox]").forEach(cb => {
+    cb.addEventListener("change", () => {
+      if (cb.checked) selectedNeeds.add(cb.dataset.id);
+      else selectedNeeds.delete(cb.dataset.id);
+      cb.closest(".need-item").classList.toggle("checked", cb.checked);
+    });
+  });
+}
+
+function renderSpeciesChips(container, list, isExclude) {
+  if (!list.length) {
+    container.innerHTML = "";
+    return;
+  }
+  container.innerHTML = list.map((name, i) => `
+    <span class="chip ${isExclude ? "exclude" : ""}">
+      <img src="${spriteURL(spriteSlug(name))}" alt="" onerror="this.style.display='none'">
+      ${escapeHTML(name)}
+      <button type="button" title="Remove" onclick="${isExclude ? "removeExclude" : "removeSeed"}(${i})">×</button>
+    </span>
+  `).join("");
+}
+
+function addSeed(name) {
+  if (selectedSeeds.length >= 5) { toast("Maximum 5 required Pokémon.", true); return; }
+  if (selectedExcludes.includes(name)) { selectedExcludes = selectedExcludes.filter(x => x !== name); renderSpeciesChips(excludeChips, selectedExcludes, true); }
+  if (!selectedSeeds.includes(name)) selectedSeeds.push(name);
+  seedInput.value = ""; seedSuggestions.hidden = true;
+  renderSpeciesChips(seedChips, selectedSeeds, false);
+}
+function removeSeed(i) { selectedSeeds.splice(i, 1); renderSpeciesChips(seedChips, selectedSeeds, false); }
+
+function addExclude(name) {
+  if (selectedExcludes.length >= 20) { toast("Maximum 20 excluded Pokémon.", true); return; }
+  if (selectedSeeds.includes(name)) { selectedSeeds = selectedSeeds.filter(x => x !== name); renderSpeciesChips(seedChips, selectedSeeds, false); }
+  if (!selectedExcludes.includes(name)) selectedExcludes.push(name);
+  excludeInput.value = ""; excludeSuggestions.hidden = true;
+  renderSpeciesChips(excludeChips, selectedExcludes, true);
+}
+function removeExclude(i) { selectedExcludes.splice(i, 1); renderSpeciesChips(excludeChips, selectedExcludes, true); }
+
+function wireAutocomplete(inputEl, boxEl, onPick, blockedListFn) {
+  const show = () => {
+    const q = inputEl.value.trim().toLowerCase();
+    if (!q) { boxEl.hidden = true; return; }
+    const blocked = new Set(blockedListFn());
+    const matches = poolSpecies.filter(sp => sp.name.toLowerCase().includes(q) && !blocked.has(sp.name)).slice(0, 12);
+    if (!matches.length) {
+      boxEl.innerHTML = '<div class="suggestion"><span>No matching Pokémon in pool</span></div>';
+    } else {
+      boxEl.innerHTML = matches.map(sp => `
+        <div class="suggestion" data-name="${escapeHTML(sp.name)}">
+          <div class="sug-left">
+            <img src="${spriteURL(sp.sprite || spriteSlug(sp.name))}" alt="" onerror="this.style.display='none'">
+            <span><b>${escapeHTML(sp.name)}</b> <small style="color:#8ea0bd">${escapeHTML((sp.types||[]).join("/"))}</small></span>
+          </div>
+          <span class="sug-usage">${sp.usage.toFixed(1)}%</span>
+        </div>
+      `).join("");
+      boxEl.querySelectorAll(".suggestion").forEach(el => {
+        el.addEventListener("mousedown", e => { e.preventDefault(); if (el.dataset.name) onPick(el.dataset.name); });
+      });
+    }
+    boxEl.hidden = false;
+  };
+  inputEl.addEventListener("input", show);
+  inputEl.addEventListener("blur", () => setTimeout(() => { boxEl.hidden = true; }, 130));
+  inputEl.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      const q = inputEl.value.trim().toLowerCase();
+      const match = poolSpecies.find(sp => sp.name.toLowerCase() === q) || poolSpecies.find(sp => sp.name.toLowerCase().includes(q));
+      if (match) { e.preventDefault(); onPick(match.name); }
+    }
+  });
+}
+
+async function loadOptions() {
+  const [res, spRes, optRes, flRes, isRes] = await Promise.all([
+    fetch("/api/generator/options"),
+    fetch("/api/sprite-map"),
+    fetch("/api/options"),
+    fetch("/api/item-flags"),
+    fetch("/api/item-sprites")
+  ]);
+  options = await res.json();
+  spriteMap = await spRes.json();
+  itemFlags = await flRes.json();
+  itemSprites = await isRes.json();
+  const dbOpts = await optRes.json();
+  window._allDbItems = (dbOpts.items || []).map(it => typeof it === "string" ? it : (it.name || "")).filter(Boolean);
+  refreshGenItemDatalist();
+  renderPlaystyles();
+  renderNeeds();
+}
+
+function refreshGenItemDatalist() {
+  let dl = document.getElementById("genItemList");
+  if (!dl) {
+    dl = document.createElement("datalist");
+    dl.id = "genItemList";
+    document.body.appendChild(dl);
+  }
+  const natdex = formatSelect.value === "gen9nationaldex";
+  dl.innerHTML = (window._allDbItems || []).filter(n => {
+    if (natdex) return true;
+    const fl = itemFlags[n.toLowerCase()];
+    return !(fl && (fl.zMove || fl.megaStone || fl.nonstandard === "Past" || fl.nonstandard === "Unobtainable"));
+  }).map(n => `<option value="${escapeHTML(n)}"></option>`).join("");
+}
+
+async function loadMeta() {
+  const fmt = formatSelect.value;
+  try {
+    const res = await fetch(`/api/generator/meta/${encodeURIComponent(fmt)}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Meta load failed");
+    const updated = data.last_updated ? new Date(data.last_updated).toLocaleDateString() : "Local snapshot";
+    metaStats.innerHTML = `
+      <span><b>${escapeHTML(data.label)}</b></span>
+      <span><b>${Number(data.battles || 0).toLocaleString()}</b> ladder battles</span>
+      <span><b>${data.stats_species_count}</b> usage profiles</span>
+      <span><b>${data.pool_count}</b> curated pool</span>
+      <span><b>${data.sample_teams_count}</b> sample teams</span>
+      <span>Updated: <b>${escapeHTML(updated)}</b></span>
+    `;
+    threatStrip.innerHTML = `<span style="font-size:11px;color:#8fa1be;font-weight:600">Top Threats:</span>` +
+      (data.top_threats || []).slice(0, 10).map(t => `
+        <span class="threat-chip">
+          <img src="${spriteURL(spriteSlug(t.name))}" alt="" onerror="this.style.display='none'">
+          ${escapeHTML(t.name)} <span style="color:#8ea0bd">${t.usage.toFixed(0)}%</span>
+        </span>
+      `).join("");
+  } catch {
+    metaStats.innerHTML = `<span>Could not load format meta summary.</span>`;
+  }
+}
+
+async function loadPool() {
+  const fmt = formatSelect.value;
+  const res = await fetch(`/api/generator/pool/${encodeURIComponent(fmt)}`);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Pool load failed");
+  poolSpecies = data.species || [];
+  const validSet = new Set(poolSpecies.map(s => s.name));
+  selectedSeeds = selectedSeeds.filter(n => validSet.has(n));
+  selectedExcludes = selectedExcludes.filter(n => validSet.has(n));
+  renderSpeciesChips(seedChips, selectedSeeds, false);
+  renderSpeciesChips(excludeChips, selectedExcludes, true);
+}
+
+async function loadRankedTeams() {
+  const fmt = formatSelect.value;
+  const params = new URLSearchParams({
+    limit: "12",
+    playstyle: selectedPlaystyle,
+  });
+  if (selectedNeeds.size) params.set("needs", [...selectedNeeds].join(","));
+  if (selectedSeeds.length) params.set("seeds", selectedSeeds.join(","));
+  if (selectedExcludes.length) params.set("excludes", selectedExcludes.join(","));
+
+  statusText.textContent = "Scoring ranked library for your preferences...";
+  showError("");
+  try {
+    const res = await fetch(`/api/generator/ranked/${encodeURIComponent(fmt)}?${params}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Failed to load ranked teams");
+    rankedTeams = data.teams || [];
+    statusText.textContent = `Showing top ${rankedTeams.length} of ${data.total} Showdown-legal ranked teams (${data.label}).`;
+    if (activeTab === "ranked") renderTeams();
+  } catch (err) {
+    showError(err.message);
+    statusText.textContent = "Failed to load ranked teams.";
+  }
+}
+
+async function generateTeams() {
+  const fmt = formatSelect.value;
+  const count = Number(countSelect.value) || 3;
+  generateBtn.disabled = true;
+  generateBtn.innerHTML = `<span class="spinner"></span>Building Best Teams...`;
+  statusText.textContent = "Evaluating synergies, meta counters, playstyle fit & validating with Pokémon Showdown...";
+  showError("");
+
+  try {
+    const res = await fetch("/api/generator/generate", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({
+        format: fmt,
+        playstyle: selectedPlaystyle,
+        needs: [...selectedNeeds],
+        seeds: selectedSeeds,
+        excludes: selectedExcludes,
+        count,
+        attempts: Math.max(20, count * 6),
+        validate: true
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Generation failed");
+    generatedTeams = data.teams || [];
+    pokepasteUrls = {};
+    const legalCount = generatedTeams.filter(t => t.legality?.valid).length;
+    statusText.textContent = `Built ${generatedTeams.length} ${data.playstyle_label} teams (${legalCount} Showdown-legal) from ${data.generated_candidates} scored builds` +
+      (data.rejected_illegal ? ` · ${data.rejected_illegal} filtered out by validator` : "") + ".";
+    setActiveTab("generated");
+    toast(`Generated ${generatedTeams.length} ${data.playstyle_label} team${generatedTeams.length === 1 ? "" : "s"}!`);
+  } catch (err) {
+    showError(err.message);
+    statusText.textContent = "Generation failed.";
+    toast(err.message, true);
+  } finally {
+    generateBtn.disabled = false;
+    generateBtn.textContent = "⚡ Generate Best Teams";
+  }
+}
+
+function barHTML(label, value) {
+  const v = Math.max(0, Math.min(100, Number(value) || 0));
+  const cls = v >= 80 ? "good" : (v < 55 ? "warn" : "");
+  return `
+    <div class="metric">
+      <div class="metric-top"><span>${label}</span><b>${v}</b></div>
+      <div class="bar ${cls}"><div style="width:${v}%"></div></div>
+    </div>
+  `;
+}
+
+function typeBadgesHTML(types) {
+  return (types || []).map(t =>
+    `<span class="type-badge" style="background:${TYPE_COLORS[t] || "#556"}">${escapeHTML(t)}</span>`
+  ).join("");
+}
+
+function renderTeams() {
+  const list = activeTab === "generated" ? generatedTeams : rankedTeams;
+  if (!list.length) {
+    resultsEl.innerHTML = activeTab === "generated"
+      ? `<div class="empty-state"><h3>No generated teams yet</h3><p>Pick your playstyle & optional needs above, then click <b>⚡ Generate Best Teams</b>.</p></div>`
+      : `<div class="empty-state"><h3>No ranked teams match those exact filters</h3><p>Click <b>⚡ Generate Best Teams</b> to create a custom team from scratch for your needs!</p></div>`;
+    return;
+  }
+
+  resultsEl.innerHTML = list.map((team, idx) => {
+    const key = `${activeTab}-${idx}`;
+    const s = team.scores || {};
+    const ps = team.playstyle || {};
+    const meta = team.meta_matchups || {};
+    const legal = team.legality?.valid;
+    const pasteUrl = pokepasteUrls[key];
+
+    return `
+      <article class="team-card">
+        <div class="team-head">
+          <div>
+            <h3 class="team-title">#${team.rank || idx + 1} · ${escapeHTML(team.name)}</h3>
+            <div class="badges">
+              <span class="badge score">Overall ${s.overall ?? 0}/100</span>
+              <span class="badge style">${escapeHTML(ps.playstyle_label || "Best Overall")} Fit ${s.playstyle_fit ?? 0}%</span>
+              <span class="badge meta">Meta Checks ${meta.checked_count ?? 0}/${meta.total_threats ?? 15}</span>
+              <span class="badge ${legal ? "legal" : "illegal"}">${legal ? "✓ Showdown Legal" : "⚠ Validation Issues"}</span>
+              ${(ps.needs_results || []).map(nr =>
+                `<span class="badge ${nr.met ? "need-ok" : "need-miss"}">${nr.met ? "✓" : "○"} ${escapeHTML(nr.label)}</span>`
+              ).join("")}
+            </div>
+          </div>
+          <div class="export-actions">
+            <button class="primary small-btn" id="pp-btn-${key}" onclick="exportPokepaste('${activeTab}', ${idx})">↗ PokéPaste</button>
+            <button class="small-btn" id="lib-btn-${key}" onclick="saveToLibrary('${activeTab}', ${idx})">📚 Save to Library</button>
+            <button class="small-btn" onclick="copyPaste('${activeTab}', ${idx})">Copy Showdown</button>
+            <button class="small-btn" onclick="downloadPaste('${activeTab}', ${idx})">↓ .txt</button>
+            <button class="small-btn" onclick="openInBuilder('${activeTab}', ${idx})">Edit in Builder</button>
+            <button class="ghost small-btn" onclick="togglePaste('${activeTab}', ${idx})">Paste</button>
+          </div>
+        </div>
+
+        ${pasteUrl ? `
+          <div class="pokepaste-result">
+            <span>PokéPaste Ready:</span>
+            <a href="${escapeHTML(pasteUrl)}" target="_blank" rel="noopener noreferrer">${escapeHTML(pasteUrl)}</a>
+            <button class="ghost small-btn" onclick="copyText('${escapeHTML(pasteUrl)}','PokéPaste link copied!')">Copy Link</button>
+          </div>
+        ` : ""}
+
+        <div class="score-grid">
+          ${barHTML("Overall", s.overall)}
+          ${barHTML("Playstyle", s.playstyle_fit)}
+          ${barHTML("Meta Checks", s.meta_coverage)}
+          ${barHTML("Defensive", s.defensive)}
+          ${barHTML("Offensive", s.offensive)}
+          ${barHTML("Speed", s.speed)}
+          ${barHTML("Roles", s.roles)}
+        </div>
+
+        <div class="pokemon-grid">
+          ${(team.pokemon || []).map((p, pIdx) => {
+            const initials = (p.name || "?").slice(0, 2).toUpperCase();
+            return `
+              <div class="poke-card">
+                <div class="poke-top">
+                  <div class="sprite-box">
+                    <img src="${spriteURL(p.sprite || spriteSlug(p.name))}" alt="${escapeHTML(p.name)}"
+                         onerror="this.outerHTML='<span class=sprite-fallback>${escapeHTML(initials)}</span>'">
+                  </div>
+                  <div class="poke-id">
+                    <div class="poke-name">${escapeHTML(p.name)}</div>
+                    <div class="poke-role">${escapeHTML(p.role || "Competitive Set")}</div>
+                    <div class="type-row">${typeBadgesHTML(p.types)}</div>
+                  </div>
+                </div>
+                <div class="poke-meta">
+                  <div><b>Ability:</b> ${escapeHTML(p.ability || "—")} · <b>Lv ${p.level || 100}</b></div>
+                  <div style="display:grid;grid-template-columns:${team.format === "gen9nationaldex" ? "20px 1fr" : "20px 1fr 94px"};gap:4px;margin-top:3px;align-items:center">
+                    <span id="item-icon-${activeTab}-${idx}-${pIdx}" style="width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center">${itemIconHTML(p.item, 20)}</span>
+                    <input list="genItemList" value="${escapeHTML(p.item || "")}" placeholder="Held item..."
+                      style="padding:3px 6px;font-size:11px;width:100%"
+                      onchange="updateMonField('${activeTab}', ${idx}, ${pIdx}, 'item', this.value)">
+                    ${team.format === "gen9nationaldex" ? "" : `
+                    <select style="padding:3px 4px;font-size:11px;width:100%"
+                      onchange="updateMonField('${activeTab}', ${idx}, ${pIdx}, 'teraType', this.value)">
+                      <option value="">Tera...</option>
+                      ${TYPE_LIST.map(t => `<option value="${t}" ${(p.teraType||p.tera)===t?"selected":""}>Tera ${t}</option>`).join("")}
+                    </select>`}
+                  </div>
+                  <div class="poke-evs">${escapeHTML(p.nature || "Serious")} Nature · ${escapeHTML(formatEVs(p.evs))}</div>
+                </div>
+                <div class="move-grid">
+                  ${(p.moves || []).map(m => `<span class="move-pill" title="${escapeHTML(m)}">${escapeHTML(m)}</span>`).join("")}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+
+        <div class="meta-box">
+          <div class="meta-line">
+            <b style="color:#cfe0fa">Meta Counter Coverage (${meta.checked_count ?? 0}/${meta.total_threats ?? 15} top threats):</b>
+            ${(meta.covered || []).slice(0, 8).map(c =>
+              `<span class="meta-pill ok" title="Checked by ${escapeHTML(c.checked_by.join(', '))}">✓ ${escapeHTML(c.threat)}</span>`
+            ).join("")}
+          </div>
+          ${(meta.vulnerable || []).length ? `
+            <div class="meta-line">
+              <b style="color:#ffd18a">Watch out for:</b>
+              ${(meta.vulnerable || []).slice(0, 6).map(v =>
+                `<span class="meta-pill risk">${escapeHTML(v.threat)} (${v.usage.toFixed(0)}%)</span>`
+              ).join("")}
+            </div>
+          ` : ""}
+        </div>
+
+        <div class="team-footer">
+          <div class="roles-wrap">
+            <span>Roles:</span>
+            ${(team.roles || []).map(r => `<span class="badge">${escapeHTML(r.replace("_", " "))}</span>`).join("") || "<span>—</span>"}
+          </div>
+          <div style="color:${(team.weakness_summary?.uncovered_defensive || []).length ? "var(--warn)" : "var(--muted)"}">
+            ${(team.weakness_summary?.uncovered_defensive || []).length
+              ? `Uncovered type weakness: ${escapeHTML(team.weakness_summary.uncovered_defensive.join(", "))}`
+              : `All attacking types resisted or neutralized`}
+          </div>
+        </div>
+
+        ${(team.legality?.problems || []).length ? `
+          <ul class="problems-list">
+            ${team.legality.problems.slice(0, 6).map(pr => `<li>${escapeHTML(pr)}</li>`).join("")}
+          </ul>
+        ` : ""}
+
+        <textarea id="paste-${key}" class="paste-box" readonly hidden>${escapeHTML(team.showdown_paste || "")}</textarea>
+      </article>
+    `;
+  }).join("");
+}
+
+function getTeam(source, idx) {
+  return source === "generated" ? generatedTeams[idx] : rankedTeams[idx];
+}
+
+function togglePaste(source, idx) {
+  const el = document.getElementById(`paste-${source}-${idx}`);
+  if (el) el.hidden = !el.hidden;
+}
+
+async function copyText(text, successMsg) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(successMsg);
+  } catch {
+    toast("Clipboard blocked — expand Paste to copy manually.", true);
+  }
+}
+
+function copyPaste(source, idx) {
+  const team = getTeam(source, idx);
+  if (!team) return;
+  copyText(team.showdown_paste || "", `Copied Showdown format for "${team.name}"!`);
+}
+
+function downloadPaste(source, idx) {
+  const team = getTeam(source, idx);
+  if (!team) return;
+  const blob = new Blob([team.showdown_paste || ""], {type:"text/plain;charset=utf-8"});
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `${(team.name || "PokemonPilot-Team").replace(/[^a-z0-9-_]+/gi, "_")}.txt`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+  toast("Downloaded Showdown .txt file!");
+}
+
+async function exportPokepaste(source, idx) {
+  const team = getTeam(source, idx);
+  if (!team) return;
+  const key = `${source}-${idx}`;
+  if (pokepasteUrls[key]) {
+    copyText(pokepasteUrls[key], "PokéPaste link copied!");
+    return;
+  }
+  const btn = document.getElementById(`pp-btn-${key}`);
+  if (btn) { btn.disabled = true; btn.textContent = "Exporting..."; }
+  try {
+    const res = await fetch("/api/generator/pokepaste", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({
+        paste: team.showdown_paste,
+        title: `${team.name} (${team.format_label || team.format})`,
+        author: "PokemonPilot",
+        notes: `Playstyle: ${team.playstyle?.playstyle_label || "Best Overall"} | Overall Score: ${team.scores?.overall ?? 0}/100`
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "PokéPaste export failed");
+    pokepasteUrls[key] = data.url;
+    renderTeams();
+    toast("PokéPaste link created!");
+  } catch (err) {
+    toast(err.message, true);
+    if (btn) { btn.disabled = false; btn.textContent = "↗ PokéPaste"; }
+  }
+}
+
+function openInBuilder(source, idx) {
+  const team = getTeam(source, idx);
+  if (!team) return;
+  localStorage.setItem("pokemonpilot-team", JSON.stringify({
+    format: team.format,
+    team: team.pokemon
+  }));
+  window.location.href = "/team";
+}
+
+async function saveToLibrary(source, idx) {
+  const team = getTeam(source, idx);
+  if (!team || !(team.pokemon || []).length) return;
+  const key = `${source}-${idx}`;
+  const btn = document.getElementById(`lib-btn-${key}`);
+  if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
+  try {
+    const notes = `Playstyle: ${team.playstyle?.playstyle_label || "Best Overall"} | Score: ${team.scores?.overall ?? 0}/100`;
+    const res = await fetch("/api/teams", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({
+        name: team.name || "Generated Team",
+        format: team.format || formatSelect.value,
+        notes,
+        team: team.pokemon
+      })
+    });
+    const saved = await res.json();
+    if (!res.ok) throw new Error(saved.error || "Failed to save team.");
+    toast(`Saved "${saved.name}" to Teams Library!`);
+    if (btn) { btn.textContent = "✓ Saved"; }
+  } catch (err) {
+    toast(err.message, true);
+    if (btn) { btn.disabled = false; btn.textContent = "📚 Save to Library"; }
+  }
+}
+
+refreshDataBtn.addEventListener("click", async () => {
+  refreshDataBtn.disabled = true;
+  refreshDataBtn.textContent = "Updating...";
+  try {
+    const res = await fetch("/api/competitive/update", {method:"POST"});
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Update failed");
+    toast("Latest Showdown PvP data downloaded!");
+    await Promise.all([loadMeta(), loadPool()]);
+    await loadRankedTeams();
+  } catch (err) {
+    toast(err.message, true);
+  } finally {
+    refreshDataBtn.disabled = false;
+    refreshDataBtn.textContent = "↻ Refresh PvP Data";
+  }
+});
+
+formatSelect.addEventListener("change", async () => {
+  generatedTeams = [];
+  pokepasteUrls = {};
+  refreshGenItemDatalist();
+  await Promise.all([loadMeta(), loadPool()]);
+  await loadRankedTeams();
+});
+
+generateBtn.addEventListener("click", generateTeams);
+filterRankedBtn.addEventListener("click", () => { setActiveTab("ranked"); loadRankedTeams(); });
+clearNeedsBtn.addEventListener("click", () => { selectedNeeds.clear(); renderNeeds(); });
+resetAllBtn.addEventListener("click", () => {
+  selectedPlaystyle = "any";
+  selectedNeeds.clear();
+  selectedSeeds = [];
+  selectedExcludes = [];
+  renderPlaystyles();
+  renderNeeds();
+  renderSpeciesChips(seedChips, selectedSeeds, false);
+  renderSpeciesChips(excludeChips, selectedExcludes, true);
+  loadRankedTeams();
+});
+tabGenerated.addEventListener("click", () => setActiveTab("generated"));
+tabRanked.addEventListener("click", () => setActiveTab("ranked"));
+
+wireAutocomplete(seedInput, seedSuggestions, addSeed, () => selectedSeeds);
+wireAutocomplete(excludeInput, excludeSuggestions, addExclude, () => selectedExcludes);
+
+(async () => {
+  await loadOptions();
+  await Promise.all([loadMeta(), loadPool()]);
+  await loadRankedTeams();
+})();
+</script>
+</body>
+</html>
