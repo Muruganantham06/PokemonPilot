@@ -49,14 +49,20 @@ const UNAVAILABLE_REQUESTED = [
   { label: "[Champions] OU (Suspect Test)", reason: "Not present in pokemon-showdown 0.11.11 registry." },
   { label: "[Champions] National Dex / Doubles OU / NatDex Doubles OU", reason: "Not present in pokemon-showdown 0.11.11 (available Champions formats are OU, UU, Random Battle, VGC 2026 Reg M-A/M-B, BSS Reg M-A/M-B, 4v4 Doubles UU)." },
   { label: "[Champions] VGC 2026 Reg M-D / Reg M-D (Bo3) / BSS Reg M-D", reason: "pokemon-showdown 0.11.11 includes Reg M-A and Reg M-B (including Bo3) — Reg M-D is not in this package version." },
-  { label: "9 for 9 Random Battle / Random Battle (Shared Power, B12P6)", reason: "Not present in pokemon-showdown 0.11.11 registry." },
+  { label: "9 for 9 Random Battle", reason: "Not present in pokemon-showdown 0.11.11 registry." },
 ];
 
 const COMPETITIVE_STATS_FORMATS = new Set([
   "gen9ou", "gen9nationaldex", "gen9ubers", "gen9uu", "gen9ru", "gen9nu", "gen9pu", "gen9zu",
   "gen9lc", "gen8lc", "gen7lc", "gen6lc", "gen5lc", "gen4lc", "gen3lc",
-  "gen9monotype", "gen9anythinggoes", "gen9cap", "gen9doublesou",
-  "gen9nationaldexubers", "gen9nationaldexuu", "gen9nationaldexmonotype", "gen9nationaldexdoubles",
+  "gen9monotype", "gen9anythinggoes", "gen9cap", "gen9doublesou", "gen9doublesubers", "gen9doublesuu",
+  "gen9bssregi", "gen9vgc2025regi", "gen9ubersuu",
+  "gen9championsou", "gen9championsuu",
+  "gen9championsvgc2026regma", "gen9championsvgc2026regmb",
+  "gen9championsvgc2026regmabo3", "gen9championsvgc2026regmbbo3",
+  "gen9championsbssregma", "gen9championsbssregmb", "gen9champions4v4doublesuu",
+  "gen9nationaldexubers", "gen9nationaldexuu", "gen9nationaldexru",
+  "gen9nationaldexmonotype", "gen9nationaldexdoubles", "gen9nationaldexag",
   "gen9almostanyability", "gen9balancedhackmons", "gen9mixandmega", "gen9stabmons", "gen91v1",
   "gen8ou", "gen7ou", "gen6ou", "gen5ou", "gen4ou", "gen3ou", "gen2ou", "gen1ou",
 ]);
@@ -86,7 +92,7 @@ function resolveRules(fmt) {
   // Accurate per-format mechanic flags resolved directly from RuleTable
   const hasTeraClause = rt.has("terastalclause") || bansLow.includes("terastal");
   const hasDynamaxClause = rt.has("dynamaxclause");
-  const allowTera = gen === 9 && !isNatDex && !hasTeraClause;
+  const allowTera = gen === 9 && !isNatDex && !isChampions && !hasTeraClause;
   const allowMega = (gen === 6 || gen === 7 || isNatDex || isChampions || fmt.id === "gen9mixandmega") && !bansLow.includes("mega stone");
   const allowZ = (gen === 7 || isNatDex) && !bansLow.includes("z-move");
   const allowDynamax = gen === 8 && !hasDynamaxClause;
@@ -217,7 +223,7 @@ function resolveRules(fmt) {
       builder: !isRandom,
       calculator: true,
       arena: fmt.gameType === "singles",
-      generator: COMPETITIVE_STATS_FORMATS.has(fmt.id),
+      generator: isRandom || COMPETITIVE_STATS_FORMATS.has(fmt.id),
       live_coach: true,
       analytics: COMPETITIVE_STATS_FORMATS.has(fmt.id),
     },

@@ -273,6 +273,56 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .toast.show{opacity:1;transform:translateY(0)}
 .toast.err{background:#3e1c24;border-color:#a84556}
 
+/* Searchable 5-Group Mandatory Format Picker */
+.fmt-picker{
+  background:#19202c;border:1px solid #354259;border-radius:9px;padding:9px;
+  display:flex;flex-direction:column;gap:7px;margin-top:4px;
+}
+.fmt-search{width:100%;padding:7px 10px;font-size:12.5px;border-radius:6px;background:#111722;border:1px solid #354259}
+.fmt-groups-bar{display:flex;gap:4px;flex-wrap:wrap}
+.fmt-gtab{
+  font-size:10.5px;padding:4px 8px;border-radius:999px;background:#202938;border:1px solid #344156;
+  color:#bdcce3;cursor:pointer;font-weight:600;white-space:nowrap;
+}
+.fmt-gtab.active{background:#2d4a88;border-color:#729cff;color:#fff}
+.fmt-list{
+  max-height:195px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;
+  padding-right:2px;
+}
+.fmt-item{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding:5px 8px;border-radius:6px;font-size:11.5px;cursor:pointer;
+  background:#1e2634;border:1px solid transparent;color:#dde6f5;text-align:left;width:100%;
+}
+.fmt-item:hover{background:#29364a;border-color:#496187}
+.fmt-item.active{background:#243a66;border-color:#729cff;color:#fff}
+.fmt-item.unavailable{opacity:.78;border-color:#5a323a;background:#241c20}
+.fmt-badge{
+  font-size:9px;font-weight:700;padding:1.5px 6px;border-radius:999px;text-transform:uppercase;letter-spacing:.3px;flex-shrink:0;
+}
+.fmt-badge.supported{background:#183a2c;color:#84ebb9;border:1px solid #2b7a57}
+.fmt-badge.random{background:#2c2548;color:#d6c7ff;border:1px solid #6e57c0}
+.fmt-badge.alias{background:#3a2f16;color:#ffd080;border:1px solid #8c6a23}
+.fmt-badge.unavail{background:#422126;color:#ffadb9;border:1px solid #8f3a47}
+.unavail-notice{
+  background:var(--bad-bg);border:1px solid #8f3a47;border-radius:9px;padding:11px 14px;
+  color:#ffd6dc;font-size:12.5px;display:flex;flex-direction:column;gap:8px;
+}
+.unavail-alts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.random-note{
+  background:#221f38;border:1px solid #6453a8;border-radius:9px;padding:10px 14px;
+  color:#dfd8ff;font-size:12.5px;
+}
+.replace-slot-btn{
+  padding:2px 7px;font-size:10px;border-radius:5px;background:#223047;border:1px solid #445c82;
+  color:#cfe0ff;margin-left:auto;flex-shrink:0;
+}
+.replace-slot-btn:hover{background:#2f4566}
+.mech-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.mech-pill{
+  font-size:10px;padding:2px 7px;border-radius:5px;background:#182436;border:1px solid #354c70;color:#b8d0f5;font-weight:600;
+}
+
 /* Responsive Breakpoints */
 @media(max-width:1100px){
   .score-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -334,65 +384,85 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
   <!-- Custom Team Builder Controls -->
   <section class="builder-panel">
-    <div class="top-row">
-      <div class="field">
-        <label for="formatSelect">Format (PvP Focus)</label>
-        <select id="formatSelect">
-          <option value="gen9ou">Gen 9 OU</option>
-          <option value="gen9nationaldex">National Dex OU</option>
-        </select>
-        <div id="lcCupBar" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">
-          <span style="font-size:10px;color:var(--muted);align-self:center;margin-right:2px">LC Cups:</span>
-          <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px" onclick="pickQuickFormat('gen4lc')">DPP LC</button>
-          <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px" onclick="pickQuickFormat('gen8lc')">SWSH LC</button>
-          <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px" onclick="pickQuickFormat('gen3lc')">ADV LC</button>
-          <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px" onclick="pickQuickFormat('gen7lc')">SM LC</button>
-          <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px" onclick="pickQuickFormat('gen5lc')">BW LC</button>
-          <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px" onclick="pickQuickFormat('gen6lc')">ORAS LC</button>
+    <div class="field">
+      <div class="section-label" style="margin-bottom:4px">
+        <span>Format Selector (31 Mandatory + Extended Formats)</span>
+        <small id="mandatoryCountBadge">Loading registry...</small>
+      </div>
+      <div class="fmt-picker">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input id="formatSearchInput" class="fmt-search" style="flex:1;min-width:190px" placeholder="Search formats (e.g. Random, Champions, Doubles, LC, Monotype, CAP)..." autocomplete="off">
+          <select id="formatSelect" aria-label="Selected format" style="min-width:210px;padding:7px 9px;font-size:12.5px">
+            <option value="gen9ou">Gen 9 OU</option>
+            <option value="gen9nationaldex">National Dex OU</option>
+          </select>
+        </div>
+        <div id="fmtGroupsBar" class="fmt-groups-bar"></div>
+        <div id="fmtList" class="fmt-list"></div>
+      </div>
+      <div id="lcCupBar" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">
+        <span style="font-size:10px;color:var(--muted);align-self:center;margin-right:2px">Quick Picks:</span>
+        <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px" onclick="pickQuickFormat('gen9randombattle')">Random Battle</button>
+        <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px" onclick="pickQuickFormat('gen9ou')">OU</button>
+        <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px" onclick="pickQuickFormat('gen9championsou')">[Champions] OU</button>
+        <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px" onclick="pickQuickFormat('gen9doublesou')">Doubles OU</button>
+        <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px" onclick="pickQuickFormat('gen9lc')">LC</button>
+        <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px" onclick="pickQuickFormat('gen9monotype')">Monotype</button>
+        <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px" onclick="pickQuickFormat('gen9cap')">CAP</button>
+        <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px" onclick="pickQuickFormat('gen4lc')">DPP LC</button>
+        <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px" onclick="pickQuickFormat('gen8lc')">SWSH LC</button>
+      </div>
+    </div>
+
+    <div id="unavailableNotice" class="unavail-notice" hidden></div>
+    <div id="randomEngineBanner" class="random-note" hidden>
+      <b>🎲 Official Pokémon Showdown Random Team Engine</b> — Uses <code>Teams.generate()</code> directly with official Random Battle levels, sets, items, abilities, moves, and format rulesets. Custom seeds, bans, and playstyles are hidden for random rolls.
+    </div>
+
+    <div id="constructedControls" style="display:flex;flex-direction:column;gap:16px">
+      <div class="top-row" style="grid-template-columns:1fr 1fr">
+        <div class="field search-wrap">
+          <label for="seedInput">Must Include Pokémon <span style="color:var(--muted);font-weight:400">(optional, up to 5)</span></label>
+          <input id="seedInput" placeholder="e.g., Great Tusk, Gholdengo, Kingambit..." autocomplete="off">
+          <div id="seedSuggestions" class="suggestions" hidden></div>
+          <div class="chips" id="seedChips"></div>
+        </div>
+
+        <div class="field search-wrap">
+          <label for="excludeInput">Exclude / Ban Pokémon <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+          <input id="excludeInput" placeholder="Ban Pokémon you don't want on the team..." autocomplete="off">
+          <div id="excludeSuggestions" class="suggestions" hidden></div>
+          <div class="chips" id="excludeChips"></div>
         </div>
       </div>
 
-      <div class="field search-wrap">
-        <label for="seedInput">Must Include Pokémon <span style="color:var(--muted);font-weight:400">(optional, up to 5)</span></label>
-        <input id="seedInput" placeholder="e.g., Great Tusk, Gholdengo, Kingambit..." autocomplete="off">
-        <div id="seedSuggestions" class="suggestions" hidden></div>
-        <div class="chips" id="seedChips"></div>
+      <div>
+        <div class="section-label">
+          <span>Playstyle / Archetype</span>
+          <small>Choose a strategy or leave on Best Overall</small>
+        </div>
+        <div class="pill-grid" id="playstylePills"></div>
+        <div class="style-desc" id="playstyleDesc"></div>
       </div>
 
-      <div class="field search-wrap">
-        <label for="excludeInput">Exclude / Ban Pokémon <span style="color:var(--muted);font-weight:400">(optional)</span></label>
-        <input id="excludeInput" placeholder="Ban Pokémon you don't want on the team..." autocomplete="off">
-        <div id="excludeSuggestions" class="suggestions" hidden></div>
-        <div class="chips" id="excludeChips"></div>
+      <div>
+        <div class="section-label">
+          <span>Optional Team Needs</span>
+          <small>
+            Check what you want guaranteed on your team
+            <button type="button" id="clearNeedsBtn" class="ghost" style="margin-left:8px;padding:2px 8px">Clear</button>
+          </small>
+        </div>
+        <div class="needs-grid" id="needsGrid"></div>
       </div>
-    </div>
 
-    <div>
-      <div class="section-label">
-        <span>Playstyle / Archetype</span>
-        <small>Choose a strategy or leave on Best Overall</small>
+      <div>
+        <div class="section-label">
+          <span>Optional Team-Building Instructions</span>
+          <small>Plain English — e.g. "rain team with rapid spin and fast pivot"</small>
+        </div>
+        <input type="text" id="genInstructions" placeholder="Optional: e.g. bulky balance with stealth rock, hazard removal, and a strong late-game setup sweeper" style="width:100%;padding:8px 10px;border-radius:5px;border:1px solid #4c6485;background:#1d2128;color:#e9eef5;font-size:12px">
       </div>
-      <div class="pill-grid" id="playstylePills"></div>
-      <div class="style-desc" id="playstyleDesc"></div>
-    </div>
-
-    <div>
-      <div class="section-label">
-        <span>Optional Team Needs</span>
-        <small>
-          Check what you want guaranteed on your team
-          <button type="button" id="clearNeedsBtn" class="ghost" style="margin-left:8px;padding:2px 8px">Clear</button>
-        </small>
-      </div>
-      <div class="needs-grid" id="needsGrid"></div>
-    </div>
-
-    <div>
-      <div class="section-label">
-        <span>Optional Team-Building Instructions</span>
-        <small>Plain English — e.g. "rain team with rapid spin and fast pivot"</small>
-      </div>
-      <input type="text" id="genInstructions" placeholder="Optional: e.g. bulky balance with stealth rock, hazard removal, and a strong late-game setup sweeper" style="width:100%;padding:8px 10px;border-radius:5px;border:1px solid #4c6485;background:#1d2128;color:#e9eef5;font-size:12px">
     </div>
 
     <div class="action-bar">
@@ -549,7 +619,7 @@ function updateMonField(source, teamIdx, monIdx, field, value) {
     mon.teraType = value;
     mon.tera = value;
   }
-  mon.level = 100;
+  mon.level = mon.level || 100;
   rebuildShowdownPaste(team);
   const pasteBox = document.getElementById(`paste-${source}-${teamIdx}`);
   if (pasteBox) pasteBox.value = team.showdown_paste;
@@ -646,13 +716,8 @@ function removeExclude(i) { selectedExcludes.splice(i, 1); renderSpeciesChips(ex
 
 function pickQuickFormat(fmtId) {
   if (!formatSelect) return;
-  if ([...formatSelect.options].some(o => o.value === fmtId)) {
-    formatSelect.value = fmtId;
-    formatSelect.dispatchEvent(new Event("change"));
-    toast(`Switched to ${formatSelect.options[formatSelect.selectedIndex].text}!`);
-  } else {
-    toast(`Format ${fmtId} not loaded yet.`, true);
-  }
+  selectFormatItem(fmtId);
+  toast(`Switched to ${findCatalogItem(fmtId)?.label || fmtId}!`);
 }
 
 function wireAutocomplete(inputEl, boxEl, onPick, blockedListFn) {
@@ -743,38 +808,192 @@ function wireAutocomplete(inputEl, boxEl, onPick, blockedListFn) {
   });
 }
 
+let mandatoryCatalog = null;
+let selectedGroup = "All";
+let selectedFormatEntry = null;
+const formatSearchInput = document.getElementById("formatSearchInput");
+const fmtGroupsBar = document.getElementById("fmtGroupsBar");
+const fmtListEl = document.getElementById("fmtList");
+const mandatoryCountBadge = document.getElementById("mandatoryCountBadge");
+const unavailableNotice = document.getElementById("unavailableNotice");
+const randomEngineBanner = document.getElementById("randomEngineBanner");
+const constructedControls = document.getElementById("constructedControls");
+
+function statusBadgeMeta(item) {
+  if (item.status === "unavailable") return ["unavail", "Unavailable"];
+  if (item.status === "section_mapped") return ["alias", "Section Alias"];
+  if (item.engine_type === "showdown_random" || item.isRandom) return ["random", "Random Engine"];
+  return ["supported", "Supported"];
+}
+
+function getAllCatalogItems() {
+  if (!mandatoryCatalog || !mandatoryCatalog.groups) return [];
+  const out = [];
+  for (const grp of (mandatoryCatalog.groups_order || Object.keys(mandatoryCatalog.groups))) {
+    for (const item of (mandatoryCatalog.groups[grp] || [])) {
+      out.push({ ...item, group: grp });
+    }
+  }
+  return out;
+}
+
+function findCatalogItem(fid) {
+  return getAllCatalogItems().find(it => it.id === fid) || null;
+}
+
+function applyModeUI(item) {
+  selectedFormatEntry = item || null;
+  const isUnavail = item && item.status === "unavailable";
+  const isRand = item && (item.engine_type === "showdown_random" || item.isRandom);
+
+  if (isUnavail) {
+    const alts = (item.alternatives || []).filter(Boolean);
+    unavailableNotice.innerHTML = `
+      <div><b>⚠ ${escapeHTML(item.label)} — Unavailable in pokemon-showdown@0.11.11</b></div>
+      <div>${escapeHTML(item.reason || "Not present in installed Pokémon Showdown registry.")}</div>
+      ${alts.length ? `<div class="unavail-alts"><span>Verified alternatives:</span>${alts.map(a => `<button type="button" class="small-btn" onclick="pickQuickFormat('${escapeHTML(a)}')">${escapeHTML(a)}</button>`).join("")}</div>` : ""}
+    `;
+    unavailableNotice.hidden = false;
+    randomEngineBanner.hidden = true;
+    constructedControls.hidden = true;
+    generateBtn.disabled = true;
+    generateBtn.textContent = "Unavailable Format";
+    filterRankedBtn.disabled = true;
+    return;
+  }
+
+  unavailableNotice.hidden = true;
+  generateBtn.disabled = false;
+  filterRankedBtn.disabled = false;
+  if (isRand) {
+    randomEngineBanner.hidden = false;
+    constructedControls.hidden = true;
+    generateBtn.textContent = "🎲 Generate Random Team";
+    filterRankedBtn.textContent = "Roll Random Set";
+  } else {
+    randomEngineBanner.hidden = true;
+    constructedControls.hidden = false;
+    generateBtn.textContent = "⚡ Generate Best Teams";
+    filterRankedBtn.textContent = "Match Top Ranked Library";
+  }
+}
+
+function renderFormatPicker() {
+  if (!mandatoryCatalog || !fmtGroupsBar || !fmtListEl) return;
+  const orders = ["All", ...(mandatoryCatalog.groups_order || [])];
+  fmtGroupsBar.innerHTML = orders.map(g =>
+    `<button type="button" class="fmt-gtab ${g === selectedGroup ? "active" : ""}" data-group="${escapeHTML(g)}">${escapeHTML(g)}</button>`
+  ).join("");
+  fmtGroupsBar.querySelectorAll(".fmt-gtab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectedGroup = btn.dataset.group;
+      renderFormatPicker();
+    });
+  });
+
+  const q = (formatSearchInput?.value || "").trim().toLowerCase();
+  const activeId = selectedFormatEntry?.status === "unavailable" ? selectedFormatEntry.id : formatSelect.value;
+  let items = getAllCatalogItems();
+  if (selectedGroup !== "All") items = items.filter(it => it.group === selectedGroup);
+  if (q) {
+    items = items.filter(it =>
+      it.label.toLowerCase().includes(q) ||
+      (it.showdownName || "").toLowerCase().includes(q) ||
+      it.id.toLowerCase().includes(q) ||
+      it.group.toLowerCase().includes(q)
+    );
+  }
+  if (!items.length) {
+    fmtListEl.innerHTML = `<div style="padding:8px;font-size:12px;color:var(--muted)">No matching formats found.</div>`;
+    return;
+  }
+  fmtListEl.innerHTML = items.map(it => {
+    const [bCls, bLbl] = statusBadgeMeta(it);
+    const active = it.id === activeId;
+    const prefix = it.index ? `#${it.index} ` : "";
+    return `
+      <button type="button" class="fmt-item ${active ? "active" : ""} ${it.status === "unavailable" ? "unavailable" : ""}" data-fid="${escapeHTML(it.id)}">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHTML(prefix + it.label)}${it.status === "section_mapped" ? ` <small style="color:#ffd080">→ ${escapeHTML(it.showdownName)}</small>` : ""}</span>
+        <span class="fmt-badge ${bCls}">${escapeHTML(bLbl)}</span>
+      </button>`;
+  }).join("");
+  fmtListEl.querySelectorAll(".fmt-item").forEach(btn => {
+    btn.addEventListener("click", () => selectFormatItem(btn.dataset.fid));
+  });
+}
+
+async function selectFormatItem(fid) {
+  const item = findCatalogItem(fid);
+  if (item && item.status === "unavailable") {
+    applyModeUI(item);
+    renderFormatPicker();
+    statusText.textContent = `${item.label} is unavailable in pokemon-showdown@0.11.11. Pick a verified alternative above.`;
+    showError("");
+    return;
+  }
+  if ([...formatSelect.options].some(o => o.value === fid)) {
+    formatSelect.value = fid;
+  } else {
+    const opt = document.createElement("option");
+    opt.value = fid;
+    opt.textContent = item ? item.label : fid;
+    formatSelect.appendChild(opt);
+    formatSelect.value = fid;
+  }
+  generatedTeams = [];
+  pokepasteUrls = {};
+  applyModeUI(item);
+  renderFormatPicker();
+  refreshGenItemDatalist();
+  await Promise.all([loadMeta(), loadPool()]);
+  if (!(item && (item.isRandom || item.engine_type === "showdown_random"))) {
+    await loadRankedTeams();
+  } else {
+    rankedTeams = [];
+    statusText.textContent = `Ready to roll authentic ${item.showdownName} teams using Pokémon Showdown Teams.generate().`;
+    renderTeams();
+  }
+}
+
 async function loadOptions() {
-  const [res, spRes, optRes, flRes, isRes] = await Promise.all([
+  const [res, spRes, optRes, flRes, isRes, mandRes] = await Promise.all([
     fetch("/api/generator/options"),
     fetch("/api/sprite-map"),
     fetch("/api/options"),
     fetch("/api/item-flags"),
-    fetch("/api/item-sprites")
+    fetch("/api/item-sprites"),
+    fetch("/api/generator/mandatory-formats").catch(() => null),
   ]);
   options = await res.json();
-  // Populate ALL 30 real competitive formats with grouped categories
-  if (Array.isArray(options.formats) && options.formats.length) {
-    const curVal = formatSelect.value || window.PPFormats?.getActiveFormatId?.() || "gen9ou";
-    const groupOrder = [
-      ["featured", "🏆 Featured Competitive"],
-      ["little_cup", "🐣 Little Cup (LC Cups)"],
-      ["nationaldex", "🌐 National Dex"],
-      ["doubles", "👥 Doubles & VGC"],
-      ["om", "✨ Other Metagames"],
-      ["past_gens", "🕰 Past Generations"],
-    ];
+  if (mandRes && mandRes.ok) {
+    mandatoryCatalog = await mandRes.json();
+    if (mandatoryCountBadge) {
+      mandatoryCountBadge.textContent = `${mandatoryCatalog.supported_mandatory}/${mandatoryCatalog.total_mandatory} mandatory active · ${mandatoryCatalog.unavailable_mandatory} honestly flagged unavailable (Showdown ${mandatoryCatalog.package_version})`;
+    }
+  }
+  // Populate ALL verified formats grouped cleanly into the 5 selector groups
+  const curVal = formatSelect.value || window.PPFormats?.getActiveFormatId?.() || "gen9ou";
+  if (mandatoryCatalog && mandatoryCatalog.groups) {
     const used = new Set();
     let html = "";
-    for (const [cid, label] of groupOrder) {
-      const items = options.formats.filter(f => !used.has(f.id) && (f.categories || []).includes(cid));
+    for (const grp of (mandatoryCatalog.groups_order || [])) {
+      const items = (mandatoryCatalog.groups[grp] || []).filter(it => it.status !== "unavailable" && !used.has(it.id));
       if (!items.length) continue;
-      items.forEach(f => used.add(f.id));
-      html += `<optgroup label="${escapeHTML(label)}">${items.map(f => `<option value="${escapeHTML(f.id)}">${escapeHTML(f.label)}</option>`).join("")}</optgroup>`;
+      items.forEach(it => used.add(it.id));
+      html += `<optgroup label="${escapeHTML(grp)}">${items.map(it => `<option value="${escapeHTML(it.id)}">${escapeHTML(it.label)}${it.status === "section_mapped" ? ` (→ ${escapeHTML(it.showdownName)})` : ""}</option>`).join("")}</optgroup>`;
     }
-    const rest = options.formats.filter(f => !used.has(f.id));
-    if (rest.length) html += `<optgroup label="More Formats">${rest.map(f => `<option value="${escapeHTML(f.id)}">${escapeHTML(f.label)}</option>`).join("")}</optgroup>`;
+    const extra = (options.formats || []).filter(f => !used.has(f.id));
+    if (extra.length) {
+      html += `<optgroup label="Other Formats (Extended)">${extra.map(f => `<option value="${escapeHTML(f.id)}">${escapeHTML(f.label)}</option>`).join("")}</optgroup>`;
+    }
     formatSelect.innerHTML = html;
     if ([...formatSelect.options].some(o => o.value === curVal)) formatSelect.value = curVal;
+  } else if (Array.isArray(options.formats) && options.formats.length) {
+    formatSelect.innerHTML = options.formats.map(f => `<option value="${escapeHTML(f.id)}">${escapeHTML(f.label)}</option>`).join("");
+    if ([...formatSelect.options].some(o => o.value === curVal)) formatSelect.value = curVal;
+  }
+  if (formatSearchInput) {
+    formatSearchInput.addEventListener("input", renderFormatPicker);
   }
   spriteMap = await spRes.json();
   itemFlags = await flRes.json();
@@ -784,6 +1003,8 @@ async function loadOptions() {
   refreshGenItemDatalist();
   renderPlaystyles();
   renderNeeds();
+  applyModeUI(findCatalogItem(formatSelect.value));
+  renderFormatPicker();
 }
 
 function refreshGenItemDatalist() {
@@ -808,6 +1029,15 @@ async function loadMeta() {
     const res = await fetch(`/api/generator/meta/${encodeURIComponent(fmt)}`);
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Meta load failed");
+    if (data.isRandom) {
+      metaStats.innerHTML = `
+        <span><b>${escapeHTML(data.label)}</b></span>
+        <span>Engine: <b>${escapeHTML(data.generator_engine || "pokemon-showdown:Teams.generate")}</b></span>
+        <span>Rules: <b>${escapeHTML((data.ruleSummary || []).join(" · ") || "Official Random Battle rules")}</b></span>
+      `;
+      threatStrip.innerHTML = `<span style="font-size:11px;color:#c4b5fd">Random teams are balanced dynamically by Pokémon Showdown's official role &amp; level pool.</span>`;
+      return;
+    }
     const updated = data.last_updated ? new Date(data.last_updated).toLocaleDateString() : "Local snapshot";
     metaStats.innerHTML = `
       <span><b>${escapeHTML(data.label)}</b></span>
@@ -821,7 +1051,7 @@ async function loadMeta() {
       (data.top_threats || []).slice(0, 10).map(t => `
         <span class="threat-chip">
           <img src="${spriteURL(spriteSlug(t.name))}" alt="" onerror="this.style.display='none'">
-          ${escapeHTML(t.name)} <span style="color:#8ea0bd">${t.usage.toFixed(0)}%</span>
+          ${escapeHTML(t.name)} <span style="color:#8ea0bd">${Number(t.usage || 0).toFixed(0)}%</span>
         </span>
       `).join("");
   } catch {
@@ -834,7 +1064,7 @@ async function loadPool() {
   const res = await fetch(`/api/generator/pool/${encodeURIComponent(fmt)}`);
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || "Pool load failed");
-  poolSpecies = data.species || [];
+  poolSpecies = Array.isArray(data) ? data : (data.species || []);
   const validSet = new Set(poolSpecies.map(s => s.name));
   selectedSeeds = selectedSeeds.filter(n => validSet.has(n));
   selectedExcludes = selectedExcludes.filter(n => validSet.has(n));
@@ -844,6 +1074,11 @@ async function loadPool() {
 
 async function loadRankedTeams() {
   const fmt = formatSelect.value;
+  const item = findCatalogItem(fmt);
+  if (item && (item.isRandom || item.engine_type === "showdown_random")) {
+    await generateTeams();
+    return;
+  }
   const params = new URLSearchParams({
     limit: "12",
     playstyle: selectedPlaystyle,
@@ -859,7 +1094,7 @@ async function loadRankedTeams() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Failed to load ranked teams");
     rankedTeams = data.teams || [];
-    statusText.textContent = `Showing top ${rankedTeams.length} of ${data.total} Showdown-legal ranked teams (${data.label}).`;
+    statusText.textContent = `Showing top ${rankedTeams.length} of ${data.total ?? rankedTeams.length} Showdown-legal ranked teams (${data.label || data.format_label || fmt}).`;
     if (activeTab === "ranked") renderTeams();
   } catch (err) {
     showError(err.message);
@@ -868,11 +1103,18 @@ async function loadRankedTeams() {
 }
 
 async function generateTeams() {
+  if (selectedFormatEntry && selectedFormatEntry.status === "unavailable") {
+    showError(`${selectedFormatEntry.label} is unavailable in pokemon-showdown@0.11.11. Choose a verified alternative.`);
+    return;
+  }
   const fmt = formatSelect.value;
+  const isRand = selectedFormatEntry && (selectedFormatEntry.isRandom || selectedFormatEntry.engine_type === "showdown_random");
   const count = Number(countSelect.value) || 3;
   generateBtn.disabled = true;
-  generateBtn.innerHTML = `<span class="spinner"></span>Building Best Teams...`;
-  statusText.textContent = "Evaluating synergies, meta counters, playstyle fit & validating with Pokémon Showdown...";
+  generateBtn.innerHTML = `<span class="spinner"></span>${isRand ? "Rolling Random Sets..." : "Building Best Teams..."}`;
+  statusText.textContent = isRand
+    ? "Calling Pokémon Showdown official Teams.generate()..."
+    : "Evaluating synergies, meta counters, playstyle fit & validating with Pokémon Showdown...";
   showError("");
 
   try {
@@ -892,21 +1134,25 @@ async function generateTeams() {
       })
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Generation failed");
+    if (!res.ok) throw new Error(data.reason ? `${data.error} ${data.reason}` : (data.error || "Generation failed"));
     generatedTeams = data.teams || [];
     pokepasteUrls = {};
     const legalCount = generatedTeams.filter(t => t.legality?.valid).length;
-    statusText.textContent = `Built ${generatedTeams.length} ${data.playstyle_label} teams (${legalCount} Showdown-legal) from ${data.generated_candidates} scored builds` +
-      (data.rejected_illegal ? ` · ${data.rejected_illegal} filtered out by validator` : "") + ".";
+    if (data.is_random) {
+      statusText.textContent = `Rolled ${generatedTeams.length} authentic ${data.format_label || fmt} team(s) via ${data.generator_engine || "Teams.generate()"}.`;
+      toast(`Rolled ${generatedTeams.length} random team${generatedTeams.length === 1 ? "" : "s"}!`);
+    } else {
+      statusText.textContent = `Built ${generatedTeams.length} ${data.playstyle_label || "Best Overall"} teams (${legalCount} Showdown-legal) from ${data.generated_candidates ?? data.candidates_evaluated ?? generatedTeams.length} scored builds` +
+        (data.rejected_illegal ? ` · ${data.rejected_illegal} filtered out by validator` : "") + ".";
+      toast(`Generated ${generatedTeams.length} ${data.playstyle_label || ""} team${generatedTeams.length === 1 ? "" : "s"}!`);
+    }
     setActiveTab("generated");
-    toast(`Generated ${generatedTeams.length} ${data.playstyle_label} team${generatedTeams.length === 1 ? "" : "s"}!`);
   } catch (err) {
     showError(err.message);
     statusText.textContent = "Generation failed.";
     toast(err.message, true);
   } finally {
-    generateBtn.disabled = false;
-    generateBtn.textContent = "⚡ Generate Best Teams";
+    applyModeUI(selectedFormatEntry);
   }
 }
 
@@ -943,6 +1189,20 @@ function renderTeams() {
     const meta = team.meta_matchups || {};
     const legal = team.legality?.valid;
     const pasteUrl = pokepasteUrls[key];
+    const mech = team.mechanics || {};
+    const fInfo = window.PPFormats?.getFormat?.(team.format);
+    const allowTera = typeof mech.allowTera === "boolean" ? mech.allowTera : (fInfo ? Boolean(fInfo.allowTera) : team.format !== "gen9nationaldex");
+    const mechPills = [];
+    if (mech.gameType && mech.gameType !== "singles") mechPills.push(mech.gameType === "freeforall" ? "Free-For-All" : "Doubles");
+    if (mech.defaultLevel) mechPills.push(`Lv ${mech.defaultLevel}`);
+    if (mech.evLimit && mech.evLimit < 508) mechPills.push(`EV Cap ${mech.evLimit}`);
+    if (mech.pickedTeamSize && mech.maxTeamSize && mech.pickedTeamSize < mech.maxTeamSize) mechPills.push(`Pick ${mech.pickedTeamSize}/${mech.maxTeamSize}`);
+    if (mech.allowMega) mechPills.push("Mega ON");
+    mechPills.push(allowTera ? "Tera ON" : "Tera OFF");
+    if (mech.itemClause) mechPills.push("Item Clause");
+    const winCons = Array.isArray(team.win_conditions) && team.win_conditions.length
+      ? team.win_conditions
+      : (team.strategy?.win_conditions || (team.strategy?.win_condition ? [team.strategy.win_condition] : []));
 
     return `
       <article class="team-card">
@@ -951,13 +1211,14 @@ function renderTeams() {
             <h3 class="team-title">#${team.rank || idx + 1} · ${escapeHTML(team.name)}</h3>
             <div class="badges">
               <span class="badge score">Overall ${s.overall ?? 0}/100</span>
-              <span class="badge style">${escapeHTML(ps.playstyle_label || "Best Overall")} Fit ${s.playstyle_fit ?? 0}%</span>
-              <span class="badge meta">Meta Checks ${meta.checked_count ?? 0}/${meta.total_threats ?? 15}</span>
+              <span class="badge style">${team.is_random ? "Showdown Random Engine" : `${escapeHTML(ps.playstyle_label || "Best Overall")} Fit ${s.playstyle_fit ?? 0}%`}</span>
+              ${team.is_random ? "" : `<span class="badge meta">Meta Checks ${meta.checked_count ?? 0}/${meta.total_threats ?? 15}</span>`}
               <span class="badge ${legal ? "legal" : "illegal"}">${legal ? "✓ Showdown Legal" : "⚠ Validation Issues"}</span>
               ${(ps.needs_results || []).map(nr =>
                 `<span class="badge ${nr.met ? "need-ok" : "need-miss"}">${nr.met ? "✓" : "○"} ${escapeHTML(nr.label)}</span>`
               ).join("")}
             </div>
+            ${mechPills.length ? `<div class="mech-badges">${mechPills.map(mp => `<span class="mech-pill">${escapeHTML(mp)}</span>`).join("")}</div>` : ""}
           </div>
           <div class="export-actions">
             <button class="primary small-btn" id="pp-btn-${key}" onclick="exportPokepaste('${activeTab}', ${idx})">↗ PokéPaste</button>
@@ -999,24 +1260,27 @@ function renderTeams() {
                          onerror="this.outerHTML='<span class=sprite-fallback>${escapeHTML(initials)}</span>'">
                   </div>
                   <div class="poke-id">
-                    <div class="poke-name">${escapeHTML(p.name)}</div>
+                    <div style="display:flex;align-items:center;gap:4px">
+                      <div class="poke-name" style="flex:1">${escapeHTML(p.name)}</div>
+                      <button type="button" class="replace-slot-btn" id="rep-btn-${activeTab}-${idx}-${pIdx}" title="Replace this Pokémon slot" onclick="replaceSlot('${activeTab}', ${idx}, ${pIdx})">↻ Replace</button>
+                    </div>
                     <div class="poke-role">${escapeHTML(p.role || "Competitive Set")}</div>
                     <div class="type-row">${typeBadgesHTML(p.types)}</div>
                   </div>
                 </div>
                 <div class="poke-meta">
                   <div><b>Ability:</b> ${escapeHTML(p.ability || "—")} · <b>Lv ${p.level || 100}</b></div>
-                  <div style="display:grid;grid-template-columns:${team.format === "gen9nationaldex" ? "20px 1fr" : "20px 1fr 94px"};gap:4px;margin-top:3px;align-items:center">
+                  <div style="display:grid;grid-template-columns:${allowTera ? "20px 1fr 94px" : "20px 1fr"};gap:4px;margin-top:3px;align-items:center">
                     <span id="item-icon-${activeTab}-${idx}-${pIdx}" style="width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center">${itemIconHTML(p.item, 20)}</span>
                     <input list="genItemList" value="${escapeHTML(p.item || "")}" placeholder="Held item..."
                       style="padding:3px 6px;font-size:11px;width:100%"
                       onchange="updateMonField('${activeTab}', ${idx}, ${pIdx}, 'item', this.value)">
-                    ${team.format === "gen9nationaldex" ? "" : `
+                    ${allowTera ? `
                     <select style="padding:3px 4px;font-size:11px;width:100%"
                       onchange="updateMonField('${activeTab}', ${idx}, ${pIdx}, 'teraType', this.value)">
                       <option value="">Tera...</option>
                       ${TYPE_LIST.map(t => `<option value="${t}" ${(p.teraType||p.tera)===t?"selected":""}>Tera ${t}</option>`).join("")}
-                    </select>`}
+                    </select>` : ""}
                   </div>
                   <div class="poke-evs">${escapeHTML(p.nature || "Serious")} Nature · ${escapeHTML(formatEVs(p.evs))}</div>
                 </div>
@@ -1041,13 +1305,13 @@ function renderTeams() {
           }).join("")}
         </div>
 
-        ${team.strategy ? `
+        ${(team.strategy || winCons.length) ? `
           <div style="margin-top:8px;padding:9px 12px;border-radius:5px;background:rgba(30,41,59,.68);border:1px solid #4c6485;font-size:11.5px;color:#dce8fa;line-height:1.45">
-            <div><b style="color:#93c5fd">Game Plan:</b> ${escapeHTML(team.strategy.game_plan || "")}</div>
-            <div style="margin-top:3px"><b style="color:#86efac">Win Condition:</b> ${escapeHTML(team.strategy.win_condition || "")}</div>
+            <div><b style="color:#93c5fd">Game Plan:</b> ${escapeHTML(typeof team.strategy === "string" ? team.strategy : (team.strategy?.game_plan || ""))}</div>
+            ${winCons.length ? `<div style="margin-top:4px"><b style="color:#86efac">Win Conditions:</b><ul style="margin:2px 0 0;padding-left:18px">${winCons.map(wc => `<li>${escapeHTML(wc)}</li>`).join("")}</ul></div>` : ""}
             ${(team.recommended_leads || []).length ? `<div style="margin-top:4px"><b style="color:#fcd34d">Recommended Leads:</b> ${team.recommended_leads.map(l => `${escapeHTML(l.species)} (${escapeHTML(l.reason)})`).join(" · ")}</div>` : ""}
-            ${(team.weaknesses || []).length ? `<div style="margin-top:3px"><b style="color:#fca5a5">Weaknesses:</b> ${team.weaknesses.map(w => `${escapeHTML(w.type)} (${w.weak_count} weak)`).join(", ")}</div>` : ""}
-            ${(team.threats || []).length ? `<div style="margin-top:3px"><b style="color:#fdba74">Key Threats:</b> ${team.threats.map(t => escapeHTML(t.species)).join(", ")}</div>` : ""}
+            ${(team.weaknesses || []).length ? `<div style="margin-top:3px"><b style="color:#fca5a5">Weaknesses:</b> ${team.weaknesses.map(w => typeof w === "string" ? escapeHTML(w) : `${escapeHTML(w.type)} (${w.weak_count} weak)`).join(", ")}</div>` : ""}
+            ${(team.threats || []).length ? `<div style="margin-top:3px"><b style="color:#fdba74">Key Threats:</b> ${team.threats.map(t => typeof t === "string" ? escapeHTML(t) : escapeHTML(t.species)).join(", ")}</div>` : ""}
           </div>
         ` : ""}
 
@@ -1161,11 +1425,45 @@ async function exportPokepaste(source, idx) {
 }
 
 function openInLab(source, idx) {
-  const team = getTeamByKey(source, idx);
+  const team = getTeam(source, idx);
   if (!team) return;
   const paste = team.showdown_paste || "";
   if (paste) sessionStorage.setItem("pp_lab_paste", paste);
   window.location.href = `/lab?format=${encodeURIComponent(team.format || formatSelect.value || "gen9ou")}`;
+}
+
+async function replaceSlot(source, teamIdx, slotIdx) {
+  const team = getTeam(source, teamIdx);
+  if (!team || !Array.isArray(team.pokemon)) return;
+  const btn = document.getElementById(`rep-btn-${source}-${teamIdx}-${slotIdx}`);
+  if (btn) { btn.disabled = true; btn.textContent = "..."; }
+  try {
+    const res = await fetch("/api/generator/regenerate-slot", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({
+        format: team.format || formatSelect.value,
+        team: team.pokemon,
+        slot_index: slotIdx,
+        excludes: selectedExcludes,
+        playstyle: selectedPlaystyle,
+        validate: true,
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Could not replace slot.");
+    if (data.team) {
+      const updated = { ...team, ...data.team, rank: team.rank, name: team.name };
+      if (source === "generated") generatedTeams[teamIdx] = updated;
+      else rankedTeams[teamIdx] = updated;
+      delete pokepasteUrls[`${source}-${teamIdx}`];
+      renderTeams();
+      toast(`Replaced ${data.replaced_species} with ${data.new_species}!`);
+    }
+  } catch (err) {
+    toast(err.message, true);
+    if (btn) { btn.disabled = false; btn.textContent = "↻ Replace"; }
+  }
 }
 
 function openInBuilder(source, idx) {
@@ -1225,11 +1523,7 @@ refreshDataBtn.addEventListener("click", async () => {
 });
 
 formatSelect.addEventListener("change", async () => {
-  generatedTeams = [];
-  pokepasteUrls = {};
-  refreshGenItemDatalist();
-  await Promise.all([loadMeta(), loadPool()]);
-  await loadRankedTeams();
+  await selectFormatItem(formatSelect.value);
 });
 
 generateBtn.addEventListener("click", generateTeams);

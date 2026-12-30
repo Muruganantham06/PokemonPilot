@@ -13,7 +13,7 @@ class TestAppWideFormatRules(unittest.TestCase):
             "gen9ou": dict(allowTera=True, evLimit=510, defaultLevel=100, sleepMovesClause=True, sleepClause=False),
             "gen9nationaldex": dict(allowTera=False, allowMega=True, allowZ=True, sleepClause=True),
             "gen9lc": dict(maxLevel=5, defaultLevel=5, allowTera=True),
-            "gen9championsou": dict(adjustLevel=50, evLimit=66, itemClause=True, allowTera=True, allowMega=True),
+            "gen9championsou": dict(adjustLevel=50, evLimit=66, itemClause=True, allowTera=False, allowMega=True),
             "gen9championsvgc2026regma": dict(adjustLevel=50, evLimit=66, pickedTeamSize=4, itemClause=True, openTeamSheets=True),
             "gen9almostanyability": dict(allowTera=False, abilityClause=True),
             "gen9balancedhackmons": dict(allowTera=False, evLimit=None),

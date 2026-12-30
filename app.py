@@ -659,6 +659,12 @@ def generator_formats():
     ])
 
 
+@app.route("/api/generator/mandatory-formats", methods=["GET"])
+def generator_mandatory_formats():
+    from engine.mandatory_formats import get_mandatory_catalog
+    return jsonify(get_mandatory_catalog())
+
+
 @app.route("/api/generator/options", methods=["GET"])
 def generator_options():
     from engine.multiformat_generator import list_generator_formats
@@ -671,10 +677,26 @@ def generator_options():
 
 @app.route("/api/generator/meta/<format_id>", methods=["GET"])
 def generator_meta(format_id):
+    from engine.format_registry import get_format as _get_fmt
     from engine.multiformat_generator import get_multiformat_summary, has_stats_for
     try:
         return jsonify(get_format_data_summary(format_id))
     except ValueError as error:
+        fmt_meta = _get_fmt(format_id)
+        if fmt_meta and fmt_meta.get("isRandom"):
+            return jsonify({
+                "format": fmt_meta["id"],
+                "label": fmt_meta["name"],
+                "isRandom": True,
+                "battles": 0,
+                "stats_species_count": 0,
+                "pool_count": 0,
+                "pool_size": 0,
+                "sample_teams_count": 0,
+                "generator_engine": f"pokemon-showdown:Teams.generate({fmt_meta.get('teamMode', 'random')})",
+                "top_threats": [],
+                "ruleSummary": (fmt_meta.get("rules") or {}).get("ruleSummary") or [],
+            })
         if has_stats_for(format_id):
             return jsonify(get_multiformat_summary(format_id))
         return jsonify({"error": str(error)}), 400
@@ -684,10 +706,14 @@ def generator_meta(format_id):
 
 @app.route("/api/generator/pool/<format_id>", methods=["GET"])
 def generator_pool(format_id):
+    from engine.format_registry import get_format as _get_fmt
     from engine.multiformat_generator import get_multiformat_pool, has_stats_for
     try:
         return jsonify(get_pool_species(format_id))
     except ValueError as error:
+        fmt_meta = _get_fmt(format_id)
+        if fmt_meta and fmt_meta.get("isRandom"):
+            return jsonify({"format": fmt_meta["id"], "label": fmt_meta["name"], "is_random": True, "count": 0, "species": []})
         if has_stats_for(format_id):
             return jsonify(get_multiformat_pool(format_id))
         return jsonify({"error": str(error)}), 400
@@ -697,7 +723,9 @@ def generator_pool(format_id):
 
 @app.route("/api/generator/ranked/<format_id>", methods=["GET"])
 def generator_ranked(format_id):
+    from engine.format_registry import get_format as _get_fmt
     from engine.multiformat_generator import generate_multiformat_teams, has_stats_for
+    from engine.random_team_generator import generate_random_teams
     limit = request.args.get("limit", default=15, type=int)
     playstyle = request.args.get("playstyle", default="any", type=str)
     needs_param = request.args.get("needs", default="", type=str)
@@ -718,8 +746,13 @@ def generator_ranked(format_id):
             )
         )
     except ValueError as error:
+        fmt_meta = _get_fmt(format_id)
+        if fmt_meta and fmt_meta.get("isRandom"):
+            res = generate_random_teams(fmt_meta["id"], count=min(3, max(1, limit)))
+            res["total"] = len(res["teams"])
+            return jsonify(res)
         if has_stats_for(format_id):
-            return jsonify(generate_multiformat_teams(
+            res = generate_multiformat_teams(
                 format_id=format_id,
                 seed_species=seeds,
                 exclude_species=excludes,
@@ -728,7 +761,9 @@ def generator_ranked(format_id):
                 count=min(4, max(1, limit)),
                 attempts=12,
                 validate=False,
-            ))
+            )
+            res["total"] = len(res["teams"])
+            return jsonify(res)
         return jsonify({"error": str(error)}), 400
     except Exception as error:
         app.logger.exception("Failed to load ranked teams")
@@ -740,9 +775,13 @@ def generator_ranked(format_id):
 
 @app.route("/api/generator/generate", methods=["POST"])
 def generator_generate():
+    from engine.format_registry import get_format as _get_fmt
+    from engine.mandatory_formats import MANDATORY_31_FORMATS
     from engine.multiformat_generator import generate_multiformat_teams, has_stats_for
+    from engine.random_team_generator import generate_random_teams
+
     payload = request.get_json(silent=True) or {}
-    format_id = payload.get("format", "gen9ou")
+    format_id = str(payload.get("format", "gen9ou") or "gen9ou").strip()
     playstyle = payload.get("playstyle", "any")
     needs = payload.get("needs", [])
     seeds = payload.get("seeds") if payload.get("seeds") is not None else payload.get("include", [])
@@ -759,10 +798,44 @@ def generator_generate():
     if not isinstance(needs, list):
         return jsonify({"error": "'needs' must be a list of team requirement IDs."}), 400
 
+    # Explicitly reject unavailable mandatory formats (never fake them!)
+    unavail_match = None
+    low_fid = format_id.lower()
+    for entry in MANDATORY_31_FORMATS:
+        if entry.get("status") == "unavailable":
+            if low_fid == f"__unavailable_{entry['index']}" or low_fid == entry["requested_name"].lower():
+                unavail_match = entry
+                break
+    if unavail_match:
+        return jsonify({
+            "error": f"Format '{unavail_match['requested_name']}' is unavailable in pokemon-showdown@0.11.11.",
+            "status": "unavailable",
+            "reason": unavail_match.get("reason", "Not present in installed pokemon-showdown registry."),
+            "alternatives": unavail_match.get("alternatives", []),
+        }), 400
+
+    norm_fmt = reg_norm_fmt(format_id)
+    fmt_meta = _get_fmt(norm_fmt)
+
     try:
-        if reg_norm_fmt(format_id) not in SUPPORTED_FORMATS and has_stats_for(format_id):
+        if fmt_meta and fmt_meta.get("isRandom"):
+            return jsonify(generate_random_teams(fmt_meta["id"], count=count))
+        if norm_fmt in SUPPORTED_FORMATS:
+            result = generate_live_teams(
+                format_id=norm_fmt,
+                seed_species=seeds,
+                exclude_species=excludes,
+                playstyle=playstyle,
+                needs=needs,
+                count=count,
+                attempts=attempts,
+                validate=validate,
+                instructions=instructions,
+            )
+            return jsonify(result)
+        if fmt_meta and has_stats_for(norm_fmt):
             return jsonify(generate_multiformat_teams(
-                format_id=format_id,
+                format_id=norm_fmt,
                 seed_species=seeds,
                 exclude_species=excludes,
                 playstyle=playstyle,
@@ -772,18 +845,11 @@ def generator_generate():
                 validate=validate,
                 instructions=instructions,
             ))
-        result = generate_live_teams(
-            format_id=format_id,
-            seed_species=seeds,
-            exclude_species=excludes,
-            playstyle=playstyle,
-            needs=needs,
-            count=count,
-            attempts=attempts,
-            validate=validate,
-            instructions=instructions,
-        )
-        return jsonify(result)
+        return jsonify({
+            "error": f"Format '{format_id}' is not supported by the generator in pokemon-showdown@0.11.11.",
+            "status": "unavailable",
+            "alternatives": ["gen9ou", "gen9randombattle", "gen9championsou", "gen9doublesou"],
+        }), 400
     except ValueError as error:
         return jsonify({"error": str(error)}), 400
     except FileNotFoundError as error:
@@ -794,6 +860,79 @@ def generator_generate():
             "error": "Team generation failed",
             "details": str(error)
         }), 500
+
+
+@app.route("/api/generator/regenerate-slot", methods=["POST"])
+def generator_regenerate_slot():
+    from engine.format_registry import get_format as _get_fmt
+    from engine.multiformat_generator import has_stats_for, regenerate_single_slot
+    from engine.random_team_generator import generate_random_teams
+    from engine.team_reconstructor import reconstructed_to_showdown_paste
+
+    payload = request.get_json(silent=True) or {}
+    format_id = str(payload.get("format", "gen9ou") or "gen9ou").strip()
+    team = payload.get("team")
+    slot_index = payload.get("slot_index", 0)
+    excludes = payload.get("excludes") or []
+    playstyle = str(payload.get("playstyle", "any") or "any")
+    validate = bool(payload.get("validate", True))
+
+    if not isinstance(team, list) or len(team) < 2:
+        return jsonify({"error": "'team' must be the current team list."}), 400
+
+    norm_fmt = reg_norm_fmt(format_id)
+    fmt_meta = _get_fmt(norm_fmt)
+    if not fmt_meta:
+        return jsonify({"error": f"Unknown format '{format_id}'."}), 400
+
+    try:
+        if fmt_meta.get("isRandom"):
+            idx = int(slot_index)
+            if idx < 0 or idx >= len(team):
+                return jsonify({"error": f"slot_index {idx} out of range."}), 400
+            old_sp = str(team[idx].get("species") or team[idx].get("name") or "")
+            existing_keys = {
+                "".join(ch.lower() for ch in str(m.get("species") or m.get("name") or "") if ch.isalnum())
+                for i, m in enumerate(team) if i != idx
+            }
+            fresh = generate_random_teams(fmt_meta["id"], count=1)["teams"][0]
+            replacement = next(
+                (m for m in fresh["pokemon"] if "".join(ch.lower() for ch in m["species"] if ch.isalnum()) not in existing_keys),
+                fresh["pokemon"][0],
+            )
+            new_team = list(team)
+            new_team[idx] = replacement
+            allow_tera = bool((fmt_meta.get("rules") or {}).get("allowTera"))
+            return jsonify({
+                "ok": True,
+                "slot_index": idx,
+                "replaced_species": old_sp,
+                "new_species": replacement["species"],
+                "team": {
+                    "format": fmt_meta["id"],
+                    "format_label": fmt_meta["name"],
+                    "is_random": True,
+                    "generator_engine": fresh.get("generator_engine"),
+                    "pokemon": new_team,
+                    "showdown_paste": reconstructed_to_showdown_paste(new_team, allow_tera=allow_tera),
+                    "legality": {"valid": True, "errors": [], "problems": [], "source": "pokemon-showdown:Teams.generate"},
+                },
+            })
+        if has_stats_for(norm_fmt):
+            return jsonify(regenerate_single_slot(
+                format_id=norm_fmt,
+                current_team=team,
+                slot_index=slot_index,
+                excludes=excludes,
+                playstyle=playstyle,
+                validate=validate,
+            ))
+        return jsonify({"error": f"Slot regeneration is unavailable for '{format_id}'."}), 400
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+    except Exception as error:
+        app.logger.exception("Slot regeneration failed")
+        return jsonify({"error": "Slot regeneration failed", "details": str(error)}), 500
 
 
 @app.route("/api/sprite-map", methods=["GET"])

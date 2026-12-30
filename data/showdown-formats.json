@@ -2,7 +2,7 @@
   "source": "pokemon-showdown",
   "packageVersion": "0.11.11",
   "totalFormats": 334,
-  "generatedAt": "2026-12-30T05:21:50.463Z",
+  "generatedAt": "2026-12-30T07:07:34.619Z",
   "categories": [
     {
       "id": "featured",
@@ -1987,7 +1987,7 @@
       "isChampions": true,
       "isNationalDex": false,
       "isOM": false,
-      "allowTera": true,
+      "allowTera": false,
       "allowMega": true,
       "allowZ": false,
       "allowDynamax": false,
@@ -2020,7 +2020,7 @@
         "obtainable": true,
         "terastalClause": false,
         "dynamaxClause": false,
-        "allowTera": true,
+        "allowTera": false,
         "allowMega": true,
         "allowZ": false,
         "allowDynamax": false,
@@ -2033,7 +2033,6 @@
           "Species Clause",
           "Item Clause",
           "Sleep Moves Ban",
-          "Tera ON",
           "Mega ON"
         ]
       },
@@ -2053,15 +2052,15 @@
       "unbanlist": [],
       "restricted": [],
       "description": "Pokémon Champions ruleset · Singles",
-      "hasCompetitiveStats": false,
+      "hasCompetitiveStats": true,
       "capabilities": {
         "validator": true,
         "builder": true,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
-        "analytics": false
+        "analytics": true
       },
       "categories": [
         "champions"
@@ -2082,7 +2081,7 @@
       "isChampions": true,
       "isNationalDex": false,
       "isOM": false,
-      "allowTera": true,
+      "allowTera": false,
       "allowMega": true,
       "allowZ": false,
       "allowDynamax": false,
@@ -2115,7 +2114,7 @@
         "obtainable": true,
         "terastalClause": false,
         "dynamaxClause": false,
-        "allowTera": true,
+        "allowTera": false,
         "allowMega": true,
         "allowZ": false,
         "allowDynamax": false,
@@ -2128,7 +2127,6 @@
           "Species Clause",
           "Item Clause",
           "Sleep Moves Ban",
-          "Tera ON",
           "Mega ON"
         ]
       },
@@ -2142,15 +2140,15 @@
       "unbanlist": [],
       "restricted": [],
       "description": "Pokémon Champions ruleset · Singles",
-      "hasCompetitiveStats": false,
+      "hasCompetitiveStats": true,
       "capabilities": {
         "validator": true,
         "builder": true,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
-        "analytics": false
+        "analytics": true
       },
       "categories": [
         "champions"
@@ -2171,7 +2169,7 @@
       "isChampions": true,
       "isNationalDex": false,
       "isOM": false,
-      "allowTera": true,
+      "allowTera": false,
       "allowMega": true,
       "allowZ": false,
       "allowDynamax": false,
@@ -2204,7 +2202,7 @@
         "obtainable": true,
         "terastalClause": false,
         "dynamaxClause": false,
-        "allowTera": true,
+        "allowTera": false,
         "allowMega": true,
         "allowZ": false,
         "allowDynamax": false,
@@ -2216,7 +2214,6 @@
           "6v6",
           "Species Clause",
           "Sleep Clause",
-          "Tera ON",
           "Mega ON"
         ]
       },
@@ -2238,7 +2235,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -2261,7 +2258,7 @@
       "isChampions": true,
       "isNationalDex": false,
       "isOM": false,
-      "allowTera": true,
+      "allowTera": false,
       "allowMega": true,
       "allowZ": false,
       "allowDynamax": false,
@@ -2294,7 +2291,7 @@
         "obtainable": true,
         "terastalClause": false,
         "dynamaxClause": false,
-        "allowTera": true,
+        "allowTera": false,
         "allowMega": true,
         "allowZ": false,
         "allowDynamax": false,
@@ -2307,7 +2304,6 @@
           "Species Clause",
           "Item Clause",
           "Open Team Sheets",
-          "Tera ON",
           "Mega ON"
         ]
       },
@@ -2320,15 +2316,15 @@
       "unbanlist": [],
       "restricted": [],
       "description": "Pokémon Champions ruleset · Doubles (4 active slots)",
-      "hasCompetitiveStats": false,
+      "hasCompetitiveStats": true,
       "capabilities": {
         "validator": true,
         "builder": true,
         "calculator": true,
         "arena": false,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
-        "analytics": false
+        "analytics": true
       },
       "categories": [
         "champions"
@@ -2349,7 +2345,7 @@
       "isChampions": true,
       "isNationalDex": false,
       "isOM": false,
-      "allowTera": true,
+      "allowTera": false,
       "allowMega": true,
       "allowZ": false,
       "allowDynamax": false,
@@ -2382,7 +2378,7 @@
         "obtainable": true,
         "terastalClause": false,
         "dynamaxClause": false,
-        "allowTera": true,
+        "allowTera": false,
         "allowMega": true,
         "allowZ": false,
         "allowDynamax": false,
@@ -2394,7 +2390,6 @@
           "Pick 4/6",
           "Species Clause",
           "Item Clause",
-          "Tera ON",
           "Mega ON"
         ]
       },
@@ -2408,15 +2403,15 @@
       "unbanlist": [],
       "restricted": [],
       "description": "Pokémon Champions ruleset · Doubles (4 active slots)",
-      "hasCompetitiveStats": false,
+      "hasCompetitiveStats": true,
       "capabilities": {
         "validator": true,
         "builder": true,
         "calculator": true,
         "arena": false,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
-        "analytics": false
+        "analytics": true
       },
       "categories": [
         "champions"
@@ -2437,7 +2432,7 @@
       "isChampions": true,
       "isNationalDex": false,
       "isOM": false,
-      "allowTera": true,
+      "allowTera": false,
       "allowMega": true,
       "allowZ": false,
       "allowDynamax": false,
@@ -2470,7 +2465,7 @@
         "obtainable": true,
         "terastalClause": false,
         "dynamaxClause": false,
-        "allowTera": true,
+        "allowTera": false,
         "allowMega": true,
         "allowZ": false,
         "allowDynamax": false,
@@ -2483,7 +2478,6 @@
           "Species Clause",
           "Item Clause",
           "Open Team Sheets",
-          "Tera ON",
           "Mega ON"
         ]
       },
@@ -2496,15 +2490,15 @@
       "unbanlist": [],
       "restricted": [],
       "description": "Pokémon Champions ruleset · Doubles (4 active slots)",
-      "hasCompetitiveStats": false,
+      "hasCompetitiveStats": true,
       "capabilities": {
         "validator": true,
         "builder": true,
         "calculator": true,
         "arena": false,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
-        "analytics": false
+        "analytics": true
       },
       "categories": [
         "champions"
@@ -2525,7 +2519,7 @@
       "isChampions": true,
       "isNationalDex": false,
       "isOM": false,
-      "allowTera": true,
+      "allowTera": false,
       "allowMega": true,
       "allowZ": false,
       "allowDynamax": false,
@@ -2558,7 +2552,7 @@
         "obtainable": true,
         "terastalClause": false,
         "dynamaxClause": false,
-        "allowTera": true,
+        "allowTera": false,
         "allowMega": true,
         "allowZ": false,
         "allowDynamax": false,
@@ -2570,7 +2564,6 @@
           "Pick 4/6",
           "Species Clause",
           "Item Clause",
-          "Tera ON",
           "Mega ON"
         ]
       },
@@ -2584,15 +2577,15 @@
       "unbanlist": [],
       "restricted": [],
       "description": "Pokémon Champions ruleset · Doubles (4 active slots)",
-      "hasCompetitiveStats": false,
+      "hasCompetitiveStats": true,
       "capabilities": {
         "validator": true,
         "builder": true,
         "calculator": true,
         "arena": false,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
-        "analytics": false
+        "analytics": true
       },
       "categories": [
         "champions"
@@ -2613,7 +2606,7 @@
       "isChampions": true,
       "isNationalDex": false,
       "isOM": false,
-      "allowTera": true,
+      "allowTera": false,
       "allowMega": true,
       "allowZ": false,
       "allowDynamax": false,
@@ -2646,7 +2639,7 @@
         "obtainable": true,
         "terastalClause": false,
         "dynamaxClause": false,
-        "allowTera": true,
+        "allowTera": false,
         "allowMega": true,
         "allowZ": false,
         "allowDynamax": false,
@@ -2658,7 +2651,6 @@
           "Pick 3/6",
           "Species Clause",
           "Item Clause",
-          "Tera ON",
           "Mega ON"
         ]
       },
@@ -2670,15 +2662,15 @@
       "unbanlist": [],
       "restricted": [],
       "description": "Pokémon Champions ruleset · Singles",
-      "hasCompetitiveStats": false,
+      "hasCompetitiveStats": true,
       "capabilities": {
         "validator": true,
         "builder": true,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
-        "analytics": false
+        "analytics": true
       },
       "categories": [
         "champions"
@@ -2699,7 +2691,7 @@
       "isChampions": true,
       "isNationalDex": false,
       "isOM": false,
-      "allowTera": true,
+      "allowTera": false,
       "allowMega": true,
       "allowZ": false,
       "allowDynamax": false,
@@ -2732,7 +2724,7 @@
         "obtainable": true,
         "terastalClause": false,
         "dynamaxClause": false,
-        "allowTera": true,
+        "allowTera": false,
         "allowMega": true,
         "allowZ": false,
         "allowDynamax": false,
@@ -2744,7 +2736,6 @@
           "Pick 3/6",
           "Species Clause",
           "Item Clause",
-          "Tera ON",
           "Mega ON"
         ]
       },
@@ -2756,15 +2747,15 @@
       "unbanlist": [],
       "restricted": [],
       "description": "Pokémon Champions ruleset · Singles",
-      "hasCompetitiveStats": false,
+      "hasCompetitiveStats": true,
       "capabilities": {
         "validator": true,
         "builder": true,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
-        "analytics": false
+        "analytics": true
       },
       "categories": [
         "champions"
@@ -2785,7 +2776,7 @@
       "isChampions": true,
       "isNationalDex": false,
       "isOM": false,
-      "allowTera": true,
+      "allowTera": false,
       "allowMega": true,
       "allowZ": false,
       "allowDynamax": false,
@@ -2818,7 +2809,7 @@
         "obtainable": true,
         "terastalClause": false,
         "dynamaxClause": false,
-        "allowTera": true,
+        "allowTera": false,
         "allowMega": true,
         "allowZ": false,
         "allowDynamax": false,
@@ -2831,7 +2822,6 @@
           "Species Clause",
           "Item Clause",
           "Open Team Sheets",
-          "Tera ON",
           "Mega ON"
         ]
       },
@@ -2876,15 +2866,15 @@
       "unbanlist": [],
       "restricted": [],
       "description": "Pokémon Champions ruleset · Doubles (4 active slots)",
-      "hasCompetitiveStats": false,
+      "hasCompetitiveStats": true,
       "capabilities": {
         "validator": true,
         "builder": true,
         "calculator": true,
         "arena": false,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
-        "analytics": false
+        "analytics": true
       },
       "categories": [
         "champions"
@@ -2972,7 +2962,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -3058,7 +3048,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -3225,15 +3215,15 @@
       "unbanlist": [],
       "restricted": [],
       "description": "Standard Smogon competitive format · Doubles (4 active slots)",
-      "hasCompetitiveStats": false,
+      "hasCompetitiveStats": true,
       "capabilities": {
         "validator": true,
         "builder": true,
         "calculator": true,
         "arena": false,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
-        "analytics": false
+        "analytics": true
       },
       "categories": [
         "doubles"
@@ -3311,15 +3301,15 @@
       "unbanlist": [],
       "restricted": [],
       "description": "Standard Smogon competitive format · Doubles (4 active slots)",
-      "hasCompetitiveStats": false,
+      "hasCompetitiveStats": true,
       "capabilities": {
         "validator": true,
         "builder": true,
         "calculator": true,
         "arena": false,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
-        "analytics": false
+        "analytics": true
       },
       "categories": [
         "doubles"
@@ -3527,7 +3517,7 @@
         "builder": false,
         "calculator": true,
         "arena": false,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -5343,7 +5333,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -5447,7 +5437,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -5652,7 +5642,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -5736,7 +5726,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -5819,7 +5809,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -5908,7 +5898,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -5993,7 +5983,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -7554,7 +7544,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -7642,7 +7632,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -7729,7 +7719,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -7815,7 +7805,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -7900,7 +7890,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -7983,7 +7973,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -8067,7 +8057,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -8152,7 +8142,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -8241,7 +8231,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -8330,7 +8320,7 @@
         "builder": false,
         "calculator": true,
         "arena": false,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -8420,7 +8410,7 @@
         "builder": false,
         "calculator": true,
         "arena": false,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -8504,15 +8494,15 @@
         "Restricted Legendary"
       ],
       "description": "Standard Smogon competitive format · Singles",
-      "hasCompetitiveStats": false,
+      "hasCompetitiveStats": true,
       "capabilities": {
         "validator": true,
         "builder": true,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
-        "analytics": false
+        "analytics": true
       },
       "categories": [
         "singles"
@@ -9060,15 +9050,15 @@
         "Restricted Legendary"
       ],
       "description": "Official VGC Doubles format · Doubles (4 active slots)",
-      "hasCompetitiveStats": false,
+      "hasCompetitiveStats": true,
       "capabilities": {
         "validator": true,
         "builder": true,
         "calculator": true,
         "arena": false,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
-        "analytics": false
+        "analytics": true
       },
       "categories": [
         "doubles"
@@ -9176,7 +9166,7 @@
       "isChampions": true,
       "isNationalDex": false,
       "isOM": false,
-      "allowTera": true,
+      "allowTera": false,
       "allowMega": true,
       "allowZ": false,
       "allowDynamax": false,
@@ -9209,7 +9199,7 @@
         "obtainable": false,
         "terastalClause": false,
         "dynamaxClause": false,
-        "allowTera": true,
+        "allowTera": false,
         "allowMega": true,
         "allowZ": false,
         "allowDynamax": false,
@@ -9219,7 +9209,6 @@
           "Lv 50",
           "No EV Cap",
           "24v24",
-          "Tera ON",
           "Mega ON"
         ]
       },
@@ -9264,7 +9253,7 @@
       "isChampions": true,
       "isNationalDex": false,
       "isOM": false,
-      "allowTera": true,
+      "allowTera": false,
       "allowMega": true,
       "allowZ": false,
       "allowDynamax": false,
@@ -9297,7 +9286,7 @@
         "obtainable": false,
         "terastalClause": false,
         "dynamaxClause": false,
-        "allowTera": true,
+        "allowTera": false,
         "allowMega": true,
         "allowZ": false,
         "allowDynamax": false,
@@ -9307,7 +9296,6 @@
           "Lv 50",
           "No EV Cap",
           "24v24",
-          "Tera ON",
           "Mega ON"
         ]
       },
@@ -10073,7 +10061,7 @@
       "isChampions": true,
       "isNationalDex": false,
       "isOM": false,
-      "allowTera": true,
+      "allowTera": false,
       "allowMega": true,
       "allowZ": false,
       "allowDynamax": false,
@@ -10106,7 +10094,7 @@
         "obtainable": true,
         "terastalClause": false,
         "dynamaxClause": false,
-        "allowTera": true,
+        "allowTera": false,
         "allowMega": true,
         "allowZ": false,
         "allowDynamax": false,
@@ -10118,7 +10106,6 @@
           "6v6",
           "Species Clause",
           "Sleep Clause",
-          "Tera ON",
           "Mega ON"
         ]
       },
@@ -10158,7 +10145,7 @@
       "isChampions": true,
       "isNationalDex": false,
       "isOM": false,
-      "allowTera": true,
+      "allowTera": false,
       "allowMega": true,
       "allowZ": false,
       "allowDynamax": false,
@@ -10191,7 +10178,7 @@
         "obtainable": true,
         "terastalClause": false,
         "dynamaxClause": false,
-        "allowTera": true,
+        "allowTera": false,
         "allowMega": true,
         "allowZ": false,
         "allowDynamax": false,
@@ -10203,7 +10190,6 @@
           "Pick 4/6",
           "Species Clause",
           "Item Clause",
-          "Tera ON",
           "Mega ON"
         ]
       },
@@ -10245,7 +10231,7 @@
       "isChampions": true,
       "isNationalDex": false,
       "isOM": false,
-      "allowTera": true,
+      "allowTera": false,
       "allowMega": true,
       "allowZ": false,
       "allowDynamax": false,
@@ -10278,7 +10264,7 @@
         "obtainable": true,
         "terastalClause": false,
         "dynamaxClause": false,
-        "allowTera": true,
+        "allowTera": false,
         "allowMega": true,
         "allowZ": false,
         "allowDynamax": false,
@@ -10290,7 +10276,6 @@
           "6v6",
           "Species Clause",
           "Sleep Clause",
-          "Tera ON",
           "Mega ON"
         ]
       },
@@ -11098,7 +11083,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -11571,15 +11556,15 @@
       "unbanlist": [],
       "restricted": [],
       "description": "Standard Smogon competitive format · Singles",
-      "hasCompetitiveStats": false,
+      "hasCompetitiveStats": true,
       "capabilities": {
         "validator": true,
         "builder": true,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
-        "analytics": false
+        "analytics": true
       },
       "categories": [
         "singles"
@@ -11782,7 +11767,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -11871,7 +11856,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -16551,7 +16536,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -17085,15 +17070,15 @@
       "unbanlist": [],
       "restricted": [],
       "description": "All-generation Pokémon & Mega/Z mechanics · Singles",
-      "hasCompetitiveStats": false,
+      "hasCompetitiveStats": true,
       "capabilities": {
         "validator": true,
         "builder": true,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
-        "analytics": false
+        "analytics": true
       },
       "categories": [
         "nationaldex"
@@ -17636,15 +17621,15 @@
       "unbanlist": [],
       "restricted": [],
       "description": "All-generation Pokémon & Mega/Z mechanics · Singles",
-      "hasCompetitiveStats": false,
+      "hasCompetitiveStats": true,
       "capabilities": {
         "validator": true,
         "builder": true,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
-        "analytics": false
+        "analytics": true
       },
       "categories": [
         "nationaldex"
@@ -18966,7 +18951,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -19046,7 +19031,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -19131,7 +19116,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -19219,7 +19204,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -19306,7 +19291,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -19390,7 +19375,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -19474,7 +19459,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -19556,7 +19541,7 @@
         "builder": false,
         "calculator": true,
         "arena": false,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -19643,7 +19628,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -19729,7 +19714,7 @@
         "builder": false,
         "calculator": true,
         "arena": false,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -19814,7 +19799,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -19903,7 +19888,7 @@
         "builder": false,
         "calculator": true,
         "arena": false,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -19994,7 +19979,7 @@
         "builder": false,
         "calculator": true,
         "arena": false,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -20079,7 +20064,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -20164,7 +20149,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -20250,7 +20235,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -20341,7 +20326,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -20427,7 +20412,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -20517,7 +20502,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -20603,7 +20588,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -20690,7 +20675,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -20778,7 +20763,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -20867,7 +20852,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -20957,7 +20942,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -21049,7 +21034,7 @@
         "builder": false,
         "calculator": true,
         "arena": true,
-        "generator": false,
+        "generator": true,
         "live_coach": true,
         "analytics": false
       },
@@ -33017,7 +33002,7 @@
       "reason": "pokemon-showdown 0.11.11 includes Reg M-A and Reg M-B (including Bo3) — Reg M-D is not in this package version."
     },
     {
-      "label": "9 for 9 Random Battle / Random Battle (Shared Power, B12P6)",
+      "label": "9 for 9 Random Battle",
       "reason": "Not present in pokemon-showdown 0.11.11 registry."
     }
   ]

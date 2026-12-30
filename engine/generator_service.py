@@ -1268,6 +1268,7 @@ def generate_live_teams(
     teams = accepted if accepted else fallback[:count]
     try:
         from engine.multiformat_generator import (
+            _build_mechanics_dict,
             _build_mon_explanation,
             _build_slot_alternatives,
             _build_team_strategy,
@@ -1277,10 +1278,12 @@ def generate_live_teams(
             _recommend_leads,
             _usage_val,
         )
-        from engine.format_registry import get_format as _reg_get_format
+        from engine.format_registry import get_format as _reg_get_format, get_format_rules as _reg_get_rules
         stats_pokes = (bundle.get("stats") or {}).get("pokemon") or {}
         chart = _get_chart()
         fmt_info = _reg_get_format(fmt) or {"id": fmt, "name": SUPPORTED_FORMATS[fmt], "shortName": SUPPORTED_FORMATS[fmt], "gen": 9}
+        fmt_rules = (_reg_get_rules(fmt) or {}).get("rules") or {}
+        mech = _build_mechanics_dict(fmt_info, fmt_rules)
         pool_ranked = sorted(
             [(sp, rec, _usage_val(rec)) for sp, rec in stats_pokes.items() if isinstance(rec, dict)],
             key=lambda x: -x[2],
@@ -1305,6 +1308,10 @@ def generate_live_teams(
             t["threats"] = thr_list
             if not t.get("strategy"):
                 t["strategy"] = _build_team_strategy(mons, PLAYSTYLE_MAP[playstyle]["label"], fmt_info, [x[0] for x in pool_ranked[:10]])
+            t["win_conditions"] = t["strategy"].get("win_conditions") or [t["strategy"].get("win_condition", "")]
+            t["mechanics"] = mech
+            t["is_random"] = False
+            t["generator_engine"] = "ou_live"
             t["provenance"] = {
                 "source": "data.pkmn.cc (Smogon Ladder Usage Statistics)",
                 "format": fmt,
