@@ -281,7 +281,10 @@
       }
       return true;
     });
-    if (activeCategory === "recent") {
+    if (activeCategory === "favorites") {
+      const favOrder = getFavorites();
+      items.sort((a, b) => favOrder.indexOf(a.id) - favOrder.indexOf(b.id));
+    } else if (activeCategory === "recent") {
       items.sort((a, b) => recents.indexOf(a.id) - recents.indexOf(b.id));
     }
 
@@ -346,11 +349,19 @@
     document.getElementById("ppfSearch")?.focus();
   }
 
+  function pinFavoriteFirst(id) {
+    const favs = [id, ...getFavorites().filter(x => x !== id)];
+    writeJSON(FAV_KEY, favs);
+  }
+
   window.PPFormats = {
     ensureRegistry,
     open,
     getActiveFormatId,
     setActiveFormat,
+    getFavorites,
+    toggleFavorite,
+    pinFavoriteFirst,
     populateFormatSelect,
     renderGlobalRulesBar,
     getFormat: id => registry?.formats?.find(f => f.id === id) || null,
@@ -366,13 +377,17 @@
       const btn = document.createElement("button");
       btn.id = "ppFormatBtn";
       btn.type = "button";
-      btn.title = "Global Format Selector (71 verified Showdown formats)";
+      btn.title = "Global Format Selector (All verified Showdown formats)";
       btn.textContent = "🌐 Formats";
       btn.addEventListener("click", open);
       nav.appendChild(btn);
     }
     try {
       await ensureRegistry();
+      const btn = document.getElementById("ppFormatBtn");
+      if (btn && registry?.totalFormats) {
+        btn.title = `Global Format Selector (${registry.totalFormats} verified Showdown formats)`;
+      }
       const active = registry.formats.find(f => f.id === getActiveFormatId()) || registry.formats[0];
       updateTopBarBtn(active);
       renderGlobalRulesBar(active);

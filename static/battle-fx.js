@@ -8,28 +8,36 @@
   };
 
   const BACKGROUNDS = [
-    // Painted Arenas (Original AI Art inspired by Pokémon & Myuu regions)
+    // Painted Arenas (Optimized WebP — ~90% smaller for instant mobile & PC loads!)
     { id: "stadium", label: "Pokémon Stadium", group: "Competitive", desc: "Futuristic competitive blue arena (default)" },
-    { id: "champion", label: "Champion League", group: "Painted Arenas", desc: "Royal marble & gold hall with spotlights", img: "/static/art/bg/champion.jpg" },
-    { id: "volcano", label: "Volcano Crater", group: "Painted Arenas", desc: "Molten magma & basalt cliffs (Hoenn/Stark Mt.)", img: "/static/art/bg/volcano.jpg" },
-    { id: "cave", label: "Crystal Cavern", group: "Painted Arenas", desc: "Glowing underground crystal cave", img: "/static/art/bg/cave.jpg" },
-    { id: "beach", label: "Tropical Beach", group: "Painted Arenas", desc: "Sunny Alola-style coast & golden sand", img: "/static/art/bg/beach.jpg" },
-    { id: "sky", label: "Sky Pillar", group: "Painted Arenas", desc: "Floating marble arena above sunset clouds", img: "/static/art/bg/sky.jpg" },
-    { id: "ruins", label: "Ancient Ruins", group: "Painted Arenas", desc: "Overgrown mossy pillars & mystic runes", img: "/static/art/bg/ruins.jpg" },
-    // Regional & Classic Themes (Myuu / Showdown inspired)
+    { id: "champion", label: "Champion League", group: "Painted Arenas", desc: "Royal marble & gold hall with spotlights", img: "/static/art/bg/champion.webp" },
+    { id: "volcano", label: "Volcano Crater", group: "Painted Arenas", desc: "Molten magma & basalt cliffs (Hoenn/Stark Mt.)", img: "/static/art/bg/volcano.webp" },
+    { id: "cave", label: "Crystal Cavern", group: "Painted Arenas", desc: "Glowing underground crystal cave", img: "/static/art/bg/cave.webp" },
+    { id: "beach", label: "Tropical Beach", group: "Painted Arenas", desc: "Sunny Alola-style coast & golden sand", img: "/static/art/bg/beach.webp" },
+    { id: "sky", label: "Sky Pillar", group: "Painted Arenas", desc: "Floating marble arena above sunset clouds", img: "/static/art/bg/sky.webp" },
+    { id: "ruins", label: "Ancient Ruins", group: "Painted Arenas", desc: "Overgrown mossy pillars & mystic runes", img: "/static/art/bg/ruins.webp" },
+    // Regional & Classic Showdown Themes
+    { id: "classic", label: "Classic Showdown", group: "Competitive", desc: "Clean sky-blue & grass-oval style" },
+    { id: "dark", label: "Dark Competitive", group: "Competitive", desc: "Sleek obsidian tournament floor" },
+    { id: "tournament", label: "Worlds Gold Stage", group: "Competitive", desc: "Championship spotlight arena in royal gold" },
     { id: "grass", label: "Grass Field", group: "Environments", desc: "Sunlit emerald meadow & turf" },
+    { id: "meadow", label: "Wildflower Meadow", group: "Environments", desc: "Bright spring field with floral hues" },
     { id: "forest", label: "Forest Clearing", group: "Environments", desc: "Deep woodland canopy & mossy floor" },
     { id: "rocky", label: "Rocky Canyon", group: "Environments", desc: "Canyon stone terrace & slate cliffs" },
     { id: "desert", label: "Golden Desert", group: "Environments", desc: "Warm sand dunes & sunlit horizon" },
     { id: "snow", label: "Snow Summit", group: "Environments", desc: "Alpine frost peaks & icy ring" },
+    { id: "glacier", label: "Glacier Shrine", group: "Environments", desc: "Crystalline aurora ice arena" },
     { id: "water", label: "Open Ocean", group: "Environments", desc: "Deep sea surface & sparkling waves" },
+    { id: "coral", label: "Coral Reef", group: "Environments", desc: "Bright turquoise reef shallow arena" },
     { id: "night", label: "Moonlit Night", group: "Environments", desc: "Starry midnight courtyard" },
-    { id: "sakura", label: "Johto Sakura", group: "Regional (Myuu)", desc: "Traditional blossom shrine courtyard" },
-    { id: "dojo", label: "Kanto Dojo Gym", group: "Regional (Myuu)", desc: "Wooden martial arts gym arena" },
-    { id: "city", label: "Unova Neon City", group: "Regional (Myuu)", desc: "Modern skyline & glowing lights" },
-    { id: "space", label: "Ultra Space", group: "Regional (Myuu)", desc: "Cosmic nebula & warp rings" },
-    { id: "dark", label: "Dark Competitive", group: "Competitive", desc: "Sleek obsidian tournament floor" },
-    { id: "classic", label: "Classic Showdown", group: "Competitive", desc: "Clean sky-blue & grass-oval style" },
+    { id: "haunted", label: "Haunted Manor", group: "Environments", desc: "Eerie violet fog & lantern courtyard" },
+    { id: "thunder", label: "Thunder Plains", group: "Environments", desc: "Stormy golden-lit electric field" },
+    { id: "volcanic_gym", label: "Lava Gym", group: "Regional", desc: "Heated obsidian battle court" },
+    { id: "sakura", label: "Johto Sakura", group: "Regional", desc: "Traditional blossom shrine courtyard" },
+    { id: "dojo", label: "Kanto Dojo Gym", group: "Regional", desc: "Wooden martial arts gym arena" },
+    { id: "city", label: "Unova Neon City", group: "Regional", desc: "Modern skyline & glowing lights" },
+    { id: "sky_city", label: "Kalos Lumiose Rooftop", group: "Regional", desc: "Dusk skyline & tower glow" },
+    { id: "space", label: "Ultra Space", group: "Regional", desc: "Cosmic nebula & warp rings" },
   ];
 
   const STAT_LABELS = { atk: "Atk", def: "Def", spa: "SpA", spd: "SpD", spe: "Spe", accuracy: "Acc", evasion: "Eva" };
@@ -40,7 +48,7 @@
     fxEnabled: true,
     speed: 1.0, // 0.6 fast, 1.0 normal, 1.5 slow
     reducedMotion: false,
-    soundEnabled: false,
+    soundEnabled: true,
     background: "stadium",
     spriteStyle: "animated", // "animated" | "gen5"
   };
@@ -84,24 +92,85 @@
   function isEnabled() { return Boolean(settings.fxEnabled); }
   function setEnabled(val) { return updateSettings({ fxEnabled: Boolean(val) }).fxEnabled; }
 
-  function playTone(freq = 440, dur = 0.09, type = "sine", vol = 0.05) {
-    if (!settings.soundEnabled || !settings.fxEnabled) return;
+  function ensureAudio() {
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
+      if (!AC) return null;
       if (!audioCtx) audioCtx = new AC();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    } catch {
+      return null;
+    }
+  }
+
+  function playTone(freq = 440, dur = 0.09, type = "sine", vol = 0.05, delay = 0, freqEnd = null) {
+    if (!settings.soundEnabled || !settings.fxEnabled) return;
+    try {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const t0 = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
       osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.frequency.setValueAtTime(freq, t0);
+      if (freqEnd !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t0 + dur);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + dur);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.02);
     } catch {}
   }
+
+  const SFX = {
+    faint() {
+      playTone(420, 0.22, "sawtooth", 0.06, 0, 140);
+      playTone(280, 0.34, "triangle", 0.07, 0.16, 75);
+      playTone(130, 0.28, "sine", 0.06, 0.38, 52);
+    },
+    switchIn() {
+      playTone(300, 0.08, "triangle", 0.045, 0, 560);
+      playTone(580, 0.11, "sine", 0.04, 0.07, 820);
+    },
+    hit() { playTone(210, 0.11, "square", 0.045, 0, 95); },
+    superEffective() {
+      playTone(520, 0.09, "sawtooth", 0.055, 0, 740);
+      playTone(760, 0.14, "sawtooth", 0.055, 0.08, 1020);
+    },
+    crit() {
+      playTone(660, 0.07, "square", 0.06, 0, 980);
+      playTone(990, 0.16, "sawtooth", 0.06, 0.06, 520);
+    },
+    heal() {
+      playTone(523, 0.12, "sine", 0.05, 0);
+      playTone(659, 0.12, "sine", 0.05, 0.09);
+      playTone(784, 0.18, "sine", 0.05, 0.18);
+    },
+    boost() {
+      playTone(392, 0.1, "triangle", 0.045, 0, 523);
+      playTone(523, 0.14, "triangle", 0.05, 0.09, 784);
+    },
+    unboost() {
+      playTone(460, 0.1, "triangle", 0.045, 0, 340);
+      playTone(320, 0.14, "triangle", 0.045, 0.09, 210);
+    },
+    status() { playTone(310, 0.14, "sine", 0.045, 0, 440); },
+    mega() {
+      playTone(440, 0.16, "sawtooth", 0.05, 0, 880);
+      playTone(660, 0.22, "triangle", 0.06, 0.12, 1320);
+    },
+    zmove() {
+      playTone(330, 0.18, "sawtooth", 0.06, 0, 990);
+      playTone(554, 0.25, "square", 0.045, 0.14, 1108);
+    },
+    tera() {
+      playTone(660, 0.18, "sine", 0.055, 0, 1320);
+      playTone(990, 0.26, "triangle", 0.055, 0.1, 1480);
+    },
+  };
 
   function clearPendingFX(stageEl) {
     queueToken += 1;
@@ -516,6 +585,34 @@
     grassyterrain: "terrain_cast",
     psychicterrain: "terrain_cast",
     mistyterrain: "terrain_cast",
+    // Expanded signature & competitive coverage (Psychic, Steel, Dark, Fairy, Fighting, Poison, Bug, Flying, Normal, etc.)
+    psychic: "orb_energy", psyshock: "beam_energy", psychoboost: "eruption_ground", futureSight: "nova_ring", futuresight: "nova_ring",
+    expandingforce: "nova_ring", storedpower: "sparkle_storm", photongeyser: "beam_energy", psystrike: "beam_energy", trickroom: "terrain_cast",
+    trick: "status_debuff", teleport: "pivot_elec", calmMind: "boost_aura", luminaCrash: "beam_energy", luminacrash: "beam_energy",
+    ironhead: "rush_phys", heavyslam: "quake", flashcannon: "beam_energy", tachyoncutter: "multi_slash", steelbeam: "beam_energy",
+    bulletPunch: "rush_phys", gigatonhammer: "quake", kingambit: "slash_dark", kowtowcleave: "slash_dark",
+    suckerPunch: "shadow_dash", crunch: "claw_slash", foulplay: "shadow_dash", ceaselssedge: "slash_dark", ceaselessedge: "slash_dark",
+    bitterMalice: "orb_ghost", bittermalice: "orb_ghost", ruination: "eruption_ground", throatslash: "slash_dark", throttop: "slash_dark", throatchop: "slash_dark",
+    playrough: "multi_slash", spiritbreak: "slash_phys", drainingkiss: "drain_beam", fleurcannon: "beam_energy", mistyexplosion: "nova_ring",
+    highjumpkick: "rush_phys", superPower: "rush_phys", superpower: "rush_phys", focusblast: "orb_heavy", aurasphere: "orb_energy",
+    bodypress: "quake", sacredsword: "slash_phys", secretSword: "beam_energy", secretsword: "beam_energy", collisioncourse: "rush_fire",
+    poisonjab: "slash_phys", gunkshot: "orb_heavy", sludgewave: "wave_water", toxicSpikes: "hazard_toss", mortalspin: "nova_ring",
+    barbbarrage: "orb_heavy", direclaw: "claw_slash", acidarmor: "boost_aura",
+    xscissor: "claw_slash", bugbuzz: "nova_ring", firstimpression: "shadow_dash", lunge: "rush_phys", megahorn: "rush_phys", stickyWeb: "hazard_toss",
+    acrobatics: "rush_phys", dualwingbeat: "multi_slash", airslash: "slash_phys", bleakwindstorm: "wave_wind", tailwind: "weather_cast",
+    roost: "heal_pulse", aeroblast: "beam_energy", dragonascent: "sky_strike",
+    bodyslam: "quake", doubleedge: "rush_phys", facade: "rush_phys", hypervoice: "nova_ring", boomburst: "nova_ring",
+    explosion: "nova_ring", selfdestruct: "nova_ring", bloodmoon: "orb_heavy", teraStarstorm: "sparkle_storm", terastarstorm: "sparkle_storm",
+    fakeout: "rush_phys", populationbomb: "multi_slash", rapidSpin: "nova_ring", tidyup: "boost_aura",
+    astralbarrage: "meteor_shower", ragefist: "rush_phys", bitterblade: "drain_phys", armorcannon: "blast_fire",
+    flowertrick: "sparkle_storm", aquastep: "cascade_water", torchsong: "eruption_fire", glaiverush: "rush_phys",
+    electrodrift: "rush_elec", thunderclap: "sky_strike", ragingbolt: "sky_strike", ivycudgel: "slash_phys",
+    mightyCleave: "slash_phys", mightycleave: "slash_phys", tachyonCutter: "multi_slash",
+    wavecrash: "cascade_water", jetsPunch: "rush_phys", jetpunch: "rush_phys", tripleraxel: "multi_slash", tripleaxel: "multi_slash",
+    freezedry: "beam_ice", iciclecrash: "rock_pillars", mountaingale: "wave_ice", snowscape: "weather_cast", auroraveil: "shield_aura",
+    chillyreception: "pivot_water", saltcure: "rock_pillars", powergem: "sparkle_storm", diamondstorm: "sparkle_storm",
+    reflect: "shield_aura", lightscreen: "shield_aura", substitute: "shield_aura", haze: "wave_wind", whirlwind: "wave_wind",
+    roar: "nova_ring", encore: "status_debuff", destinybond: "wisp_flame", painsplit: "status_debuff",
   };
 
   function resolveMoveAnimProfile(moveInput) {
@@ -534,10 +631,35 @@
       if (moveInput.terrain) return { id, style: "terrain_cast", category, type, move: name };
       if (moveInput.isSetup) return { id, style: "boost_aura", category, type, move: name };
       if (moveInput.selfSwitch) return { id, style: category === "Physical" ? "pivot_phys" : "pivot_elec", category, type, move: name };
+      if (moveInput.isSpread && category !== "Status") {
+        if (type === "Water") return { id, style: "wave_water", category, type, move: name };
+        if (type === "Ground") return { id, style: "quake", category, type, move: name };
+        if (type === "Ice") return { id, style: "wave_ice", category, type, move: name };
+        if (type === "Fire") return { id, style: "blast_fire", category, type, move: name };
+        if (type === "Rock" || type === "Dragon") return { id, style: "meteor_shower", category, type, move: name };
+        return { id, style: "nova_ring", category, type, move: name };
+      }
+      if (moveInput.multihit && category === "Physical") return { id, style: "multi_slash", category, type, move: name };
+      if (moveInput.priority > 0 && category === "Physical") return { id, style: "rush_phys", category, type, move: name };
     }
-    if (category === "Status") return { id, style: "status_generic", category, type, move: name };
-    if (category === "Special") return { id, style: "orb_energy", category, type, move: name };
-    return { id, style: "slash_phys", category, type, move: name };
+    if (category === "Status") {
+      return { id, style: "status_generic", category, type, move: name };
+    }
+    if (category === "Special") {
+      const spMap = {
+        Fire: "beam_fire", Water: "beam_water", Electric: "bolt_beam", Ice: "beam_ice",
+        Ghost: "orb_ghost", Dragon: "meteor_shower", Ground: "eruption_ground", Rock: "rock_pillars",
+        Fairy: "sparkle_storm", Psychic: "beam_energy", Flying: "wave_wind", Grass: "wave_grass",
+        Dark: "nova_ring", Steel: "beam_energy", Poison: "orb_heavy", Bug: "nova_ring",
+      };
+      return { id, style: spMap[type] || "orb_energy", category, type, move: name };
+    }
+    const phMap = {
+      Fire: "rush_fire", Electric: "rush_elec", Water: "cascade_water", Ground: "quake",
+      Rock: "rock_pillars", Dark: "slash_dark", Ghost: "shadow_dash", Dragon: "claw_slash",
+      Fighting: "multi_slash", Bug: "claw_slash", Ice: "slash_phys", Fairy: "sparkle_storm",
+    };
+    return { id, style: phMap[type] || "slash_phys", category, type, move: name };
   }
 
   function playMoveEffect(stageEl, attackerSide, moveType = "Normal", category = "Physical", moveName = "", moveMeta = null) {
@@ -864,21 +986,25 @@
         playMoveEffect(stageEl, ev.side, ev.type, ev.category, ev.move, ev);
         if (!(await wait(ev.category === "Status" ? 760 : 980, token))) return;
       } else if (ev.kind === "damage") {
+        SFX.hit();
         triggerSpriteAnim(targetEl, "anim-hit", animMs(620));
         if (ev.deltaPct > 0) spawnCallout(fxLayer, pt.x, pt.y - 26, `-${ev.deltaPct}%`, "#f87171", true);
         if (onStep) onStep(ev);
         if (!(await wait(520, token))) return;
       } else if (ev.kind === "heal") {
+        SFX.heal();
         triggerSpriteAnim(targetEl, "anim-heal", animMs(780));
         spawnCallout(fxLayer, pt.x, pt.y - 26, ev.deltaPct > 0 ? `+${ev.deltaPct}%` : "+HP", "#4ade80", true);
         if (onStep) onStep(ev);
         if (!(await wait(560, token))) return;
       } else if (ev.kind === "supereffective") {
+        SFX.superEffective();
         screenShake(stageEl);
         spawnSparks(fxLayer, pt.x, pt.y, "#fde047", 12);
         spawnCallout(fxLayer, pt.x, pt.y - 44, "SUPER EFFECTIVE!", "#fde047");
         if (!(await wait(580, token))) return;
       } else if (ev.kind === "crit") {
+        SFX.crit();
         screenShake(stageEl, true);
         spawnSparks(fxLayer, pt.x, pt.y, "#f87171", 12);
         spawnCallout(fxLayer, pt.x, pt.y - 60, "CRITICAL HIT!", "#fca5a5");
@@ -890,16 +1016,19 @@
         spawnCallout(fxLayer, pt.x, pt.y - 28, "Resisted", "#93c5fd");
         if (!(await wait(440, token))) return;
       } else if (ev.kind === "boost") {
+        SFX.boost();
         spawnCallout(fxLayer, pt.x, pt.y - 30, `+${ev.amt} ${STAT_LABELS[ev.stat] || ev.stat}`, "#4ade80");
         if (!(await wait(460, token))) return;
       } else if (ev.kind === "unboost") {
+        SFX.unboost();
         spawnCallout(fxLayer, pt.x, pt.y - 30, `-${ev.amt} ${STAT_LABELS[ev.stat] || ev.stat}`, "#f87171");
         if (!(await wait(460, token))) return;
       } else if (ev.kind === "status") {
+        SFX.status();
         spawnCallout(fxLayer, pt.x, pt.y - 30, String(ev.status || "").toUpperCase(), "#d8b4fe");
         if (!(await wait(480, token))) return;
       } else if (ev.kind === "booster") {
-        playTone(720, 0.22, "sawtooth", 0.04);
+        SFX.boost();
         triggerSpriteAnim(targetEl, "anim-boost-aura", animMs(920));
         spawnSparks(fxLayer, pt.x, pt.y, "#38bdf8", 14);
         spawnEventBanner(
@@ -918,22 +1047,25 @@
         spawnEventBanner(fxLayer, ev.side, ev.item, `${ev.species}${ev.kind === "enditem" ? " consumed!" : ""}`, ev.isBooster ? "booster" : "item");
         if (!(await wait(640, token))) return;
       } else if (ev.kind === "mega") {
+        SFX.mega();
         triggerSpriteAnim(targetEl, "anim-tera", animMs(980));
         spawnSparks(fxLayer, pt.x, pt.y, "#f472b6", 16);
         spawnEventBanner(fxLayer, ev.side, "MEGA EVOLUTION!", ev.item ? `${ev.species} · ${ev.item}` : ev.species, "tera");
         if (!(await wait(980, token))) return;
       } else if (ev.kind === "zmove") {
+        SFX.zmove();
         triggerSpriteAnim(targetEl, "anim-tera", animMs(920));
         spawnSparks(fxLayer, pt.x, pt.y, "#facc15", 16);
         spawnEventBanner(fxLayer, ev.side, "Z-POWER UNLEASHED!", ev.species, "booster");
         if (!(await wait(920, token))) return;
       } else if (ev.kind === "tera") {
-        playTone(880, 0.24, "triangle", 0.05);
+        SFX.tera();
         triggerSpriteAnim(targetEl, "anim-tera", animMs(1020));
         spawnSparks(fxLayer, pt.x, pt.y, "#67e8f9", 16);
         spawnCallout(fxLayer, pt.x, pt.y - 40, `TERA ${String(ev.type || "").toUpperCase()}!`, "#67e8f9");
         if (!(await wait(960, token))) return;
       } else if (ev.kind === "switch" || ev.kind === "replace") {
+        SFX.switchIn();
         const ball = document.createElement("div");
         ball.className = "bfx-pokeball-flash";
         ball.style.left = `${pt.x}px`; ball.style.top = `${pt.y}px`;
@@ -943,6 +1075,7 @@
         triggerSpriteAnim(targetEl, "anim-switch", animMs(680));
         if (!(await wait(660, token))) return;
       } else if (ev.kind === "faint") {
+        SFX.faint();
         triggerSpriteAnim(targetEl, "anim-faint", animMs(880));
         if (!(await wait(860, token))) return;
         targetEl.classList.add("fainted-out");

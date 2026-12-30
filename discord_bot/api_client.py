@@ -126,9 +126,19 @@ class PilotAPIClient:
         return self.request("POST", "/api/generator/generate", {
             "format": format_id,
             "playstyle": playstyle,
+            "seeds": include or [],
+            "excludes": exclude or [],
             "include": include or [],
             "exclude": exclude or [],
             "count": count,
+        })
+
+    def create_pokepaste(self, paste, title="PokémonPilot Team", author="PokémonPilot", notes=""):
+        return self.request("POST", "/api/generator/pokepaste", {
+            "paste": paste,
+            "title": title,
+            "author": author or "PokémonPilot",
+            "notes": notes,
         })
 
     def validate_team(self, format_id, team):

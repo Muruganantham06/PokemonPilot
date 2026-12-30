@@ -38,6 +38,17 @@ def _require_verified(discord_user_id):
     return None
 
 
+@discord_bp.route("/health", methods=["GET"])
+def discord_health():
+    import os
+    return jsonify({
+        "ok": True,
+        "api_key_configured": bool(os.environ.get("POKEMONPILOT_API_KEY", "").strip()),
+        "passkey_configured": bool(os.environ.get("POKEMONPILOT_ACCESS_PASSKEY", "").strip()),
+        "oauth_configured": bool(os.environ.get("DISCORD_CLIENT_ID", "").strip() and os.environ.get("DISCORD_CLIENT_SECRET", "").strip()),
+    })
+
+
 @discord_bp.route("/verify", methods=["POST"])
 def discord_verify():
     denied = _auth_guard(check_rl=True)

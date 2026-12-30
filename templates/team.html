@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PokémonPilot — Showdown Teambuilder</title>
-<link rel="icon" type="image/png" href="/static/art/captain-pikachu-art.png">
+<link rel="icon" type="image/png" href="/static/art/captain-pikachu-3d.png">
 <link rel="stylesheet" href="/static/theme.css">
 <script src="/static/theme.js"></script>
 <script src="/static/fuzzy-suggest.js"></script>
@@ -459,7 +459,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <body>
 <header>
   <div class="brand">
-    <div class="brand-logo"><img src="/static/art/captain-pikachu-art.png" alt="PokémonPilot 3D Sirfetch'd"></div>
+    <div class="brand-logo"><img src="/static/art/captain-pikachu-3d.png" alt="Captain Pikachu — PokémonPilot"></div>
     <div>
       <h1>PokémonPilot</h1>
       <span>Showdown Teambuilder</span>
@@ -2274,14 +2274,22 @@ function renderSuggestions(data) {
   const p = team[selected];
   if (!p || !data) return;
 
-  // Held Item Suggestions
+  // Held Item Suggestions (always show competitive staples with item icons if ladder stats lack this species)
   const itemBox = document.getElementById("itemSuggestions");
-  itemBox.innerHTML = (data.items || []).length
-    ? `<span style="font-size:10.5px;color:var(--ps-muted);align-self:center">Items:</span>` +
-      data.items.slice(0, 6).map(it =>
-        `<button type="button" class="sug-chip ${p.item === it.name ? "active" : ""}" style="display:inline-flex;align-items:center;gap:4px" onclick="pickItem(${JSON.stringify(it.name).replace(/"/g,'&quot;')})">${itemIconHTML(it.name, 18)}${escapeHTML(it.name)} <b>${it.pct}%</b></button>`
-      ).join("")
-    : "";
+  const FALLBACK_ITEMS = [
+    { name: "Leftovers", pct: 0 },
+    { name: "Heavy-Duty Boots", pct: 0 },
+    { name: "Rocky Helmet", pct: 0 },
+    { name: "Choice Scarf", pct: 0 },
+    { name: "Life Orb", pct: 0 },
+    { name: "Focus Sash", pct: 0 },
+  ];
+  const itemList = (data.items || []).length ? data.items.slice(0, 6) : FALLBACK_ITEMS;
+  itemBox.innerHTML =
+    `<span style="font-size:10.5px;color:var(--ps-muted);align-self:center">${(data.items || []).length ? "Items:" : "Suggested:"}</span>` +
+    itemList.map(it =>
+      `<button type="button" class="sug-chip ${p.item === it.name ? "active" : ""}" style="display:inline-flex;align-items:center;gap:4px" onclick="pickItem(${JSON.stringify(it.name).replace(/"/g,'&quot;')})">${itemIconHTML(it.name, 18)}${escapeHTML(it.name)}${it.pct ? ` <b>${it.pct}%</b>` : ""}</button>`
+    ).join("");
 
   // Ability Suggestions
   const abBox = document.getElementById("abilitySuggestions");

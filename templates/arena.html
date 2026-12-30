@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PokémonPilot — PvP Training Arena</title>
-<link rel="icon" type="image/png" href="/static/art/captain-pikachu-art.png">
+<link rel="icon" type="image/png" href="/static/art/captain-pikachu-3d.png">
 <link rel="stylesheet" href="/static/theme.css">
 <link rel="stylesheet" href="/static/battle-fx.css">
 <script src="/static/theme.js"></script>
@@ -91,7 +91,7 @@ th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
 <body>
 <header>
   <div class="brand">
-    <div class="logo"><img src="/static/art/captain-pikachu-art.png" alt="PokémonPilot"></div>
+    <div class="logo"><img src="/static/art/captain-pikachu-3d.png" alt="PokémonPilot"></div>
     <div><h1>PokémonPilot</h1><small>PvP Training Arena & Post-Battle AI Coach</small></div>
   </div>
   <nav>
@@ -162,9 +162,9 @@ th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
             <span id="actionHeading">Choose Your Move</span>
             <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
               <span style="font-size:10px;color:var(--ps-muted);font-weight:normal;text-transform:none">Keys: 1–4 Moves · Q–Y Switch</span>
-              <label id="teraWrap" style="display:none;font-size:11.5px;cursor:pointer"><input type="checkbox" id="useTera"> Terastallize</label>
-              <label id="megaWrap" style="display:none;font-size:11.5px;cursor:pointer"><input type="checkbox" id="useMega"> Mega Evolve</label>
-              <label id="zWrap" style="display:none;font-size:11.5px;cursor:pointer"><input type="checkbox" id="useZ"> Z-Move</label>
+              <label id="teraWrap" style="display:none;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;border:1.5px solid #22d3ee;background:rgba(8,145,178,.28);color:#cffafe;font-size:11.5px;font-weight:bold;cursor:pointer"><input type="checkbox" id="useTera" style="accent-color:#22d3ee"> Terastallize</label>
+              <label id="megaWrap" style="display:none;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;border:1.5px solid #f472b6;background:rgba(219,39,119,.28);color:#fce7f3;font-size:11.5px;font-weight:bold;cursor:pointer"><input type="checkbox" id="useMega" style="accent-color:#f472b6"> 🧬 Mega Evolve</label>
+              <label id="zWrap" style="display:none;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;border:1.5px solid #facc15;background:rgba(202,138,4,.3);color:#fef9c3;font-size:11.5px;font-weight:bold;cursor:pointer"><input type="checkbox" id="useZ" style="accent-color:#facc15"> ⚡ Z-Move</label>
               <button class="danger" id="forfeitBtn" onclick="sendAct('forfeit')" style="padding:4px 9px;font-size:11px">Forfeit</button>
               <button class="primary" id="newBattleTopBtn" onclick="location.reload()" style="display:none;padding:4px 10px;font-size:11px">New Battle</button>
             </span>
@@ -185,13 +185,13 @@ th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
   <section id="coachPanel" style="display:none"></section>
 </main>
 
-<!-- Visual Battle Background Gallery Modal (20 Themes: Painted + Myuu Regional + Showdown) -->
+<!-- Visual Battle Background Gallery Modal (28 Themes: Painted + Regional + Showdown) -->
 <div id="bgGalleryModal" class="bg-gallery-backdrop" hidden onclick="if(event.target===this)closeBgGallery()">
   <div class="bg-gallery-card">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
       <div>
-        <h3 style="margin:0;color:#fff;font-size:16px">Battle Backgrounds Gallery <span style="font-size:12px;color:#93c5fd;font-weight:normal">(20 Arenas)</span></h3>
-        <div style="font-size:11.5px;color:#9eacc2;margin-top:2px">Click any arena to apply live during battle — inspired by Pokémon Showdown & Myuu Bot regional themes. Saved automatically.</div>
+        <h3 style="margin:0;color:#fff;font-size:16px">Battle Backgrounds Gallery <span style="font-size:12px;color:#93c5fd;font-weight:normal">(28 Arenas)</span></h3>
+        <div style="font-size:11.5px;color:#9eacc2;margin-top:2px">Click any arena to apply live during battle — inspired by Pokémon Showdown & regional themes. Saved automatically.</div>
       </div>
       <div style="display:flex;gap:6px">
         <button type="button" onclick="applyBattleSetting({background:'stadium'});renderBgGallery()">Restore Default</button>
@@ -675,7 +675,10 @@ function renderState(d, playFX=true) {
     <div class="bfx-weather">${fx ? fx.buildWeatherParticles(wKey) : ""}</div>
     <div class="bfx-stage-topbar">
       <div class="bfx-hud-bar">${fx ? fx.buildFieldChipsHTML(chipState) : ""}</div>
-      <button type="button" class="bfx-fx-toggle-btn" onclick="toggleFXDrawer()">⚙ BG & FX${fx && fx.isEnabled() ? "" : " (Off)"}</button>
+      <span style="display:flex;gap:5px;align-items:center">
+        <button type="button" class="bfx-fx-toggle-btn" onclick="applyBattleSetting({soundEnabled:!(fx&&fx.getSettings().soundEnabled)})">${sCfg.soundEnabled?"🔊":"🔇"}</button>
+        <button type="button" class="bfx-fx-toggle-btn" onclick="toggleFXDrawer()">⚙ BG & FX${fx && fx.isEnabled() ? "" : " (Off)"}</button>
+      </span>
     </div>
     <div id="fxDrawer" class="bfx-fx-drawer" ${fxDrawerOpen ? "" : "hidden"}>
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:bold;color:#93c5fd;margin-bottom:6px">
@@ -685,7 +688,7 @@ function renderState(d, playFX=true) {
       <div style="display:grid;gap:6px;font-size:11px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #334155">
         <label style="display:flex;flex-direction:column;gap:2px;color:#cbd5e1">
           <span style="display:flex;justify-content:space-between;align-items:center">
-            <span>Background Theme (20)</span>
+            <span>Background Theme (28)</span>
             <button type="button" onclick="openBgGallery()" style="padding:1px 6px;font-size:9.5px">🖼 Gallery</button>
           </span>
           <select onchange="applyBattleSetting({background:this.value})" style="padding:4px 6px;font-size:11px">

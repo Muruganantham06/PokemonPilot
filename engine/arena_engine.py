@@ -89,16 +89,34 @@ def _resolve_team(format_id, source, custom_team=None, paste="", sample_index=0)
                 chosen = valid[idx]
                 return [_sanitize_pokemon_for_showdown(p) for p in chosen["data"]], chosen.get("name", "Sample Team")
 
-    # Random legal team fallback / default
-    gen = generate_live_teams(fmt, count=1, attempts=12, validate=True)
+    # Fast path for instant Arena startup: pick from pre-ranked or sample teams first!
+    ranked_path = GENERATED_DIR / f"{fmt}_ranked_candidates.json"
+    if ranked_path.exists():
+        try:
+            with ranked_path.open("r", encoding="utf-8") as f:
+                ranks = [t for t in json.load(f).get("rankings", []) if isinstance(t.get("pokemon"), list) and len(t["pokemon"]) == 6]
+            if ranks:
+                chosen = random.choice(ranks[:25])
+                return [_sanitize_pokemon_for_showdown(p) for p in chosen["pokemon"]], chosen.get("name", "Meta Team")
+        except Exception:
+            pass
+
+    sample_path = TEAMS_DIR / f"{fmt}.json"
+    if sample_path.exists():
+        try:
+            with sample_path.open("r", encoding="utf-8") as f:
+                raw = json.load(f)
+            valid = [t for t in raw if isinstance(t.get("data"), list) and len(t["data"]) == 6]
+            if valid:
+                chosen = random.choice(valid[:30])
+                return [_sanitize_pokemon_for_showdown(p) for p in chosen["data"]], chosen.get("name", "Sample Team")
+        except Exception:
+            pass
+
+    gen = generate_live_teams(fmt, count=1, attempts=4, validate=False)
     if gen["teams"]:
         return [_sanitize_pokemon_for_showdown(p) for p in gen["teams"][0]["pokemon"]], gen["teams"][0]["name"]
-
-    ranked_path = GENERATED_DIR / f"{fmt}_ranked_candidates.json"
-    with ranked_path.open("r", encoding="utf-8") as f:
-        ranks = json.load(f).get("rankings", [])
-    chosen = random.choice(ranks)
-    return [_sanitize_pokemon_for_showdown(p) for p in chosen["pokemon"]], chosen["name"]
+    raise ValueError(f"No legal teams available for '{fmt}'.")
 
 
 class _ArenaWorker:

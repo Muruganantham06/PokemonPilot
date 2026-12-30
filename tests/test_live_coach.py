@@ -166,10 +166,8 @@ class TestPrivateShowdownLiveCoach(unittest.TestCase):
 
     def test_read_only_static_security_audit(self):
         root = Path(flask_app.app.root_path)
+        self.assertFalse((root / "live_coach_extension").exists(), "Chrome extension overlay must be removed")
         files = [
-            root / "live_coach_extension" / "content.js",
-            root / "live_coach_extension" / "background.js",
-            root / "live_coach_extension" / "popup.js",
             root / "pokemonpilot-showdown-reader.user.js",
         ]
         forbidden = [".click(", ".dispatchEvent(", ".submit(", "sendChoice("]
@@ -178,20 +176,17 @@ class TestPrivateShowdownLiveCoach(unittest.TestCase):
             for bad in forbidden:
                 self.assertNotIn(bad, content, f"Read-only violation '{bad}' found in {fp.name}")
 
-    def test_routes_and_extension_zip(self):
+    def test_routes_and_extension_removed(self):
         page = self.client.get("/live-coach")
         self.assertEqual(page.status_code, 200)
         html = page.get_data(as_text=True)
         self.assertIn("Showdown Live Coach", html)
         self.assertIn("Allow spectators", html)
         self.assertIn("START MONITORING", html)
+        self.assertNotIn("/live-coach/extension", html)
 
         zres = self.client.get("/live-coach/extension")
-        self.assertEqual(zres.status_code, 200)
-        with zipfile.ZipFile(io.BytesIO(zres.data), "r") as zf:
-            names = set(zf.namelist())
-            for req in ("manifest.json", "background.js", "content.js", "popup.html", "popup.js"):
-                self.assertIn(req, names)
+        self.assertEqual(zres.status_code, 404)
 
 
 if __name__ == "__main__":

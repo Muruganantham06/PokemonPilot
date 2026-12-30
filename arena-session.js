@@ -1124,6 +1124,15 @@ class ArenaSession {
       if (clean.includes("terastallize") && (this.state.p1UsedTera || !this.state.p1Request?.active?.[0]?.canTerastallize)) {
         return { ok: false, error: "Terastallization is not available right now." };
       }
+      if (clean.includes("mega") && !this.state.p1Request?.active?.[0]?.canMegaEvo) {
+        return { ok: false, error: "Mega Evolution is not available right now." };
+      }
+      if (clean.includes("zmove") && !this.state.p1Request?.active?.[0]?.canZMove) {
+        return { ok: false, error: "Z-Move is not available right now." };
+      }
+      if (clean.includes("dynamax") && !this.state.p1Request?.active?.[0]?.canDynamax) {
+        return { ok: false, error: "Dynamax is not available right now." };
+      }
     } else if (clean.startsWith("switch ")) {
       const slot = Number(clean.split(/\s+/)[1]);
       const target = this.state.p1Side.find(pk => pk.slot === slot);
@@ -1167,7 +1176,7 @@ class ArenaSession {
     }
 
     if (this.pendingEval && this.state.p1Request) {
-      const baseChoice = clean.replace(" terastallize", "").trim();
+      const baseChoice = clean.replace(/\s+(terastallize|mega|zmove|dynamax)\b/g, "").trim();
       const chosenObj = this.pendingEval.ranked.find(r => r.choice === baseChoice) || {
         choice: baseChoice, label: baseChoice, score: 40, reason: "", isImmune: false,
       };

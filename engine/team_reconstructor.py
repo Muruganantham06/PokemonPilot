@@ -163,19 +163,64 @@ def reconstruct_opponent_team(parsed):
         max_bits = 7 if allow_tera else 6
         conf_pct = round((revealed_bits / max_bits) * 100)
 
-        # Build complete separate best-estimate set (NEVER overwriting UNKNOWN/CONFIRMED honesty fields!)
-        est_item = rec.get("revealed_item") or (possible_items[0]["name"] if possible_items else "")
-        est_item_lbl = "Confirmed from replay" if rec.get("revealed_item") else ("Predicted" if est_item else "Unknown")
-        est_abil = rec.get("revealed_ability") or (possible_abilities[0]["name"] if possible_abilities else "")
-        est_abil_lbl = "Confirmed from replay" if rec.get("revealed_ability") else ("Predicted" if est_abil else "Unknown")
-        est_tera = (rec.get("revealed_tera") or (possible_teras[0]["name"] if possible_teras else "")) if allow_tera else None
-        est_tera_lbl = ("Confirmed from replay" if rec.get("revealed_tera") else ("Predicted" if est_tera else "Unknown")) if allow_tera else "N/A"
+        # Build complete separate best-estimate set (ZERO empty fields, NEVER overwriting honest UNKNOWN/CONFIRMED provenance!)
+        raw_ab_list = d_info.get("abilities") or []
+        if isinstance(raw_ab_list, dict):
+            raw_ab_list = list(raw_ab_list.values())
+        default_abil = raw_ab_list[0] if raw_ab_list else "Pressure"
+        est_item = rec.get("revealed_item") or (possible_items[0]["name"] if possible_items else ("Heavy-Duty Boots" if base_spe >= 95 else "Leftovers"))
+        est_item_lbl = "Confirmed from replay" if rec.get("revealed_item") else "Predicted"
+        est_abil = rec.get("revealed_ability") or (possible_abilities[0]["name"] if possible_abilities else default_abil)
+        est_abil_lbl = "Confirmed from replay" if rec.get("revealed_ability") else "Predicted"
+        est_tera = (rec.get("revealed_tera") or (possible_teras[0]["name"] if possible_teras else ((d_info.get("types") or ["Normal"])[0]))) if allow_tera else None
+        est_tera_lbl = ("Confirmed from replay" if rec.get("revealed_tera") else "Predicted") if allow_tera else "N/A"
         est_moves = [{"name": m, "label": "Confirmed from replay"} for m in revealed_moves_list]
         for pm in possible_moves:
             if len(est_moves) >= 4:
                 break
-            est_moves.append({"name": pm["name"], "label": "Strongly inferred" if pm["weight"] >= 50 else "Predicted", "usage_pct": pm["weight"]})
+            if all(em["name"].lower() != pm["name"].lower() for em in est_moves):
+                est_moves.append({"name": pm["name"], "label": "Strongly inferred" if pm["weight"] >= 50 else "Predicted", "usage_pct": pm["weight"]})
+        fallback_mvs = ["Protect", "Substitute", "Toxic", "Tera Blast"] if allow_tera else ["Protect", "Substitute", "Toxic", "Return"]
+        for fm in fallback_mvs:
+            if len(est_moves) >= 4:
+                break
+            if all(em["name"].lower() != fm.lower() for em in est_moves):
+                est_moves.append({"name": fm, "label": "Predicted filler"})
+
+        # Parse top spread or infer a sensible role-matched EV/nature spread
+        est_nat = "Serious"
+        est_evs = {"hp": 4, "atk": 252, "def": 0, "spa": 0, "spd": 0, "spe": 252}
         est_spread = possible_spreads[0]["name"] if possible_spreads else None
+        if est_spread and ":" in est_spread:
+            try:
+                _n, _ev_s = est_spread.split(":", 1)
+                _vals = [int(v) for v in _ev_s.split("/")]
+                if len(_vals) == 6:
+                    est_nat = _n.strip()
+                    est_evs = dict(zip(["hp", "atk", "def", "spa", "spd", "spe"], _vals))
+            except Exception:
+                pass
+        else:
+            b_atk = int(base_stats.get("atk", 80) or 80)
+            b_spa = int(base_stats.get("spa", 80) or 80)
+            b_def = int(base_stats.get("def", 80) or 80)
+            b_spd = int(base_stats.get("spd", 80) or 80)
+            if base_spe >= 85 and b_spa >= b_atk:
+                est_nat, est_evs = "Timid", {"hp": 0, "atk": 0, "def": 4, "spa": 252, "spd": 0, "spe": 252}
+            elif base_spe >= 85:
+                est_nat, est_evs = "Jolly", {"hp": 0, "atk": 252, "def": 4, "spa": 0, "spd": 0, "spe": 252}
+            elif b_def >= b_spd:
+                est_nat, est_evs = "Bold", {"hp": 252, "atk": 0, "def": 252, "spa": 0, "spd": 4, "spe": 0}
+            else:
+                est_nat, est_evs = "Calm", {"hp": 252, "atk": 0, "def": 4, "spa": 0, "spd": 252, "spe": 0}
+            est_spread = f"{est_nat}:{'/'.join(str(est_evs[k]) for k in ('hp','atk','def','spa','spd','spe'))}"
+        ev_limit = rule_flags.get("evLimit")
+        if isinstance(ev_limit, int) and 0 < ev_limit < 508:
+            tot = sum(est_evs.values())
+            if tot > ev_limit:
+                est_evs = {k: int((v / tot) * ev_limit) for k, v in est_evs.items()}
+        est_ivs = {"hp": 31, "atk": 0 if est_evs.get("atk", 0) == 0 and est_evs.get("spa", 0) >= 128 else 31, "def": 31, "spa": 31, "spd": 31, "spe": 31}
+
         best_estimate = {
             "species": sp,
             "item": est_item,
@@ -186,7 +231,10 @@ def reconstruct_opponent_team(parsed):
             "tera_status": est_tera_lbl,
             "moves": est_moves,
             "spread": est_spread,
-            "spread_status": "Predicted" if est_spread else "Unknown",
+            "nature": est_nat,
+            "evs": est_evs,
+            "ivs": est_ivs,
+            "spread_status": "Predicted from Smogon" if possible_spreads else "Predicted from Base Stats",
         }
 
         reconstructed.append({
@@ -238,6 +286,25 @@ def reconstruct_opponent_team(parsed):
 
     total_expected = int(rule_flags.get("maxTeamSize") or 6)
     unseen_slots = max(0, total_expected - len(reconstructed))
+    predicted_complete_team = [
+        {
+            "species": m["species"],
+            "name": m["species"],
+            "sprite": m["sprite"],
+            "level": m["level"],
+            "gender": m["gender"] or "",
+            "item": m["best_estimate"]["item"],
+            "ability": m["best_estimate"]["ability"],
+            "teraType": m["best_estimate"]["tera"] if allow_tera else None,
+            "nature": m["best_estimate"]["nature"],
+            "evs": m["best_estimate"]["evs"],
+            "ivs": m["best_estimate"]["ivs"],
+            "moves": [mv["name"] for mv in m["best_estimate"]["moves"][:4]],
+            "predicted": True,
+        }
+        for m in reconstructed
+    ]
+    predicted_complete_paste = reconstructed_to_showdown_paste(predicted_complete_team, allow_tera=allow_tera)
     return {
         "format": fmt_id,
         "allow_tera": allow_tera,
@@ -245,7 +312,9 @@ def reconstruct_opponent_team(parsed):
         "unseen_slots": unseen_slots,
         "is_partial": unseen_slots > 0 or any(m["reveal_completeness_pct"] < 100 for m in reconstructed),
         "pokemon": reconstructed,
-        "honesty_note": "CONFIRMED fields were directly observed in the replay log. INFERRED roles and ESTIMATED speed ranges come from real battle events/math. Unrevealed EVs, IVs, natures, items, and abilities remain UNKNOWN — meta suggestions are labeled separately and are NOT claimed to be the opponent's exact sets.",
+        "predicted_complete_team": predicted_complete_team,
+        "predicted_complete_paste": predicted_complete_paste,
+        "honesty_note": "CONFIRMED fields were directly observed in the replay log. INFERRED roles and ESTIMATED speed ranges come from real battle events/math. Unrevealed EVs, IVs, natures, items, and abilities remain UNKNOWN in provenance fields; predicted_complete_team/paste provides a full zero-blank predicted team separately.",
     }
 
 

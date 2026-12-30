@@ -251,6 +251,35 @@ for (const cat of CATEGORIES) {
   });
 }
 
+// Include ALL remaining real formats from pokemon-showdown (no fake IDs!)
+const otherIds = [];
+for (const f of Dex.formats.all()) {
+  if (!f || !f.exists || f.effectType !== "Format") continue;
+  if (formatsById[f.id]) continue;
+  const resolved = { ...resolveRules(f), categories: [] };
+  const pushCat = catId => {
+    if (!resolved.categories.includes(catId)) resolved.categories.push(catId);
+    const co = categoriesOut.find(c => c.id === catId);
+    if (co && !co.formatIds.includes(f.id)) co.formatIds.push(f.id);
+  };
+  if (resolved.isChampions) pushCat("champions");
+  else if (resolved.isNationalDex) pushCat("nationaldex");
+  if (resolved.isRandom) pushCat("randomized");
+  if (resolved.gameType === "doubles") pushCat("doubles");
+  if (resolved.gen < 9) pushCat("past_gens");
+  if (resolved.id.includes("lc")) pushCat("little_cup");
+  if (resolved.gameType === "singles" && resolved.gen === 9 && !resolved.isChampions && !resolved.isNationalDex && !resolved.isRandom) {
+    pushCat("singles");
+  }
+  if (!resolved.categories.length) {
+    resolved.categories.push("om");
+    const om = categoriesOut.find(c => c.id === "om");
+    if (om && !om.formatIds.includes(f.id)) om.formatIds.push(f.id);
+  }
+  formatsById[f.id] = resolved;
+  otherIds.push(f.id);
+}
+
 const payload = {
   source: "pokemon-showdown",
   packageVersion: PS_PKG.version,
@@ -263,4 +292,4 @@ const payload = {
 
 fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
 fs.writeFileSync(OUT_PATH, JSON.stringify(payload, null, 2), "utf8");
-console.log(`Exported ${payload.totalFormats} verified formats across ${categoriesOut.length} categories -> ${OUT_PATH}`);
+console.log(`Exported ${payload.totalFormats} verified formats (+${otherIds.length} extended Showdown formats) across ${categoriesOut.length} categories -> ${OUT_PATH}`);

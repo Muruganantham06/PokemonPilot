@@ -7,6 +7,10 @@ services:
     envVars:
       - key: POKEMONPILOT_DEBUG
         value: "0"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: POKEMONPILOT_APP_PASSKEY
+        sync: false
       - key: POKEMONPILOT_API_KEY
         sync: false
       - key: POKEMONPILOT_ACCESS_PASSKEY

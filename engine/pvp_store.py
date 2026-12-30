@@ -111,6 +111,20 @@ def _connect():
             created_at TEXT NOT NULL
         )
     """)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS pvp_user_teams (
+            team_id TEXT PRIMARY KEY,
+            account_id TEXT NOT NULL,
+            name TEXT NOT NULL,
+            format TEXT NOT NULL DEFAULT 'gen9ou',
+            team_json TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            FOREIGN KEY (account_id) REFERENCES pvp_accounts(id)
+        )
+    """)
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_pvp_user_teams_acc ON pvp_user_teams(account_id)")
     conn.commit()
     return conn
 
@@ -513,5 +527,97 @@ def get_match_replay(match_id):
             out = dict(row)
             out["battle_log"] = json.loads(out.pop("battle_log_json", "[]") or "[]")
             return out
+        finally:
+            conn.close()
+
+
+# ======================== PER-USER UNLIMITED DB TEAM STORAGE ========================
+
+def list_user_teams(account_id):
+    with _LOCK:
+        conn = _connect()
+        try:
+            rows = conn.execute(
+                "SELECT team_id, account_id, name, format, team_json, notes, created_at, updated_at FROM pvp_user_teams WHERE account_id = ? ORDER BY updated_at DESC",
+                (account_id,),
+            ).fetchall()
+            out = []
+            for r in rows:
+                out.append({
+                    "id": r["team_id"],
+                    "name": r["name"],
+                    "format": r["format"],
+                    "team": json.loads(r["team_json"] or "[]"),
+                    "notes": r["notes"],
+                    "created_at": r["created_at"],
+                    "updated_at": r["updated_at"],
+                })
+            return out
+        finally:
+            conn.close()
+
+
+def save_user_team(account_id, name, format_id, team, notes="", team_id=None):
+    if not isinstance(team, list) or not team:
+        raise ValueError("Team must contain at least 1 Pokémon.")
+    clean_name = str(name or "Untitled Team").strip()[:80] or "Untitled Team"
+    clean_fmt = str(format_id or "gen9ou").strip().lower()
+    now = _now_iso()
+    tid = str(team_id or "").strip() or uuid.uuid4().hex[:12]
+    with _LOCK:
+        conn = _connect()
+        try:
+            existing = conn.execute(
+                "SELECT team_id, created_at FROM pvp_user_teams WHERE team_id = ? AND account_id = ?",
+                (tid, account_id),
+            ).fetchone()
+            if existing:
+                conn.execute(
+                    "UPDATE pvp_user_teams SET name=?, format=?, team_json=?, notes=?, updated_at=? WHERE team_id=? AND account_id=?",
+                    (clean_name, clean_fmt, json.dumps(team), str(notes or "")[:500], now, tid, account_id),
+                )
+                created = existing["created_at"]
+            else:
+                conn.execute(
+                    "INSERT INTO pvp_user_teams (team_id, account_id, name, format, team_json, notes, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    (tid, account_id, clean_name, clean_fmt, json.dumps(team), str(notes or "")[:500], now, now),
+                )
+                created = now
+            conn.commit()
+            return {
+                "id": tid,
+                "name": clean_name,
+                "format": clean_fmt,
+                "team": team,
+                "notes": str(notes or "")[:500],
+                "created_at": created,
+                "updated_at": now,
+            }
+        finally:
+            conn.close()
+
+
+def delete_user_team(account_id, team_id):
+    with _LOCK:
+        conn = _connect()
+        try:
+            cur = conn.execute(
+                "DELETE FROM pvp_user_teams WHERE team_id = ? AND account_id = ?",
+                (str(team_id), account_id),
+            )
+            conn.commit()
+            return cur.rowcount > 0
+        finally:
+            conn.close()
+
+
+def clear_user_data(account_id):
+    """Delete all stored teams for a user account cleanly when user clicks Clear Data."""
+    with _LOCK:
+        conn = _connect()
+        try:
+            cur = conn.execute("DELETE FROM pvp_user_teams WHERE account_id = ?", (account_id,))
+            conn.commit()
+            return {"deleted_teams": cur.rowcount}
         finally:
             conn.close()

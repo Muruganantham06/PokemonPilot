@@ -117,12 +117,168 @@ app.register_blueprint(ba_bp)
 app.register_blueprint(pvp_bp)
 app.register_blueprint(intel_bp)
 
+import gzip
+import hashlib
+import hmac
+import secrets
+import time
+from collections import defaultdict, deque
+from flask import redirect
+
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
+_ACCESS_COOKIE = "pp_app_access"
+_ACCESS_RL = defaultdict(deque)
+_ACCESS_MAX_FAILS = 10
+_ACCESS_LOCKOUT_SEC = 300
+
+
+def _configured_app_passkey_norm():
+    return str(os.environ.get("POKEMONPILOT_APP_PASSKEY", "") or "").strip().upper()
+
+
+def _access_cookie_value(passkey_norm):
+    key = (app.secret_key or "").encode("utf-8") if isinstance(app.secret_key, str) else app.secret_key
+    sig = hmac.new(key, f"pp-access-v1:{passkey_norm}".encode("utf-8"), hashlib.sha256).hexdigest()
+    return sig
+
+
+def _has_valid_api_key_header():
+    expected = os.environ.get("POKEMONPILOT_API_KEY", "").strip()
+    provided = str(request.headers.get("X-API-Key", "") or "").strip()
+    return bool(expected and provided and hmac.compare_digest(provided, expected))
+
+
+def _is_access_unlocked():
+    pk = _configured_app_passkey_norm()
+    if not pk:
+        return True
+    cookie = str(request.cookies.get(_ACCESS_COOKIE, "") or "")
+    expected = _access_cookie_value(pk)
+    return bool(cookie and hmac.compare_digest(cookie, expected))
+
+
+@app.before_request
+def enforce_one_time_app_passkey():
+    if not _configured_app_passkey_norm():
+        return None
+    path = request.path or "/"
+    exempt_prefixes = ("/static/", "/api/discord/", "/auth/discord/", "/api/access/")
+    exempt_exact = {"/passkey", "/health", "/sw.js", "/favicon.ico", "/offline"}
+    if path in exempt_exact or path.startswith(exempt_prefixes):
+        return None
+    if _has_valid_api_key_header():
+        return None
+    if _is_access_unlocked():
+        return None
+    if path.startswith("/api/"):
+        return jsonify({"error": "Passkey required. Please unlock PokémonPilot first.", "passkey_required": True}), 401
+    nxt = request.full_path.rstrip("?") if request.full_path else path
+    if not nxt.startswith("/") or nxt.startswith("//"):
+        nxt = "/"
+    return redirect(f"/passkey?next={nxt}")
+
+
+@app.route("/passkey", methods=["GET"])
+def passkey_gate_page():
+    if _is_access_unlocked():
+        return redirect("/")
+    return render_template("passkey.html")
+
+
+@app.route("/api/access/status", methods=["GET"])
+def api_access_status():
+    return jsonify({
+        "passkey_enabled": bool(_configured_app_passkey_norm()),
+        "unlocked": _is_access_unlocked(),
+    })
+
+
+@app.route("/api/access/verify", methods=["POST"])
+def api_access_verify():
+    pk = _configured_app_passkey_norm()
+    if not pk:
+        return jsonify({"ok": True, "unlocked": True, "passkey_enabled": False})
+
+    ip = request.headers.get("X-Forwarded-For", request.remote_addr or "local").split(",")[0].strip()
+    now = time.monotonic()
+    dq = _ACCESS_RL[ip]
+    while dq and now - dq[0] > _ACCESS_LOCKOUT_SEC:
+        dq.popleft()
+    if len(dq) >= _ACCESS_MAX_FAILS:
+        retry = max(1, int(_ACCESS_LOCKOUT_SEC - (now - dq[0])))
+        return jsonify({"ok": False, "error": f"Too many attempts. Try again in {retry}s."}), 429
+
+    payload = request.get_json(silent=True) or {}
+    submitted = str(payload.get("passkey", "") or "").strip().upper()
+    a = hashlib.sha256(submitted.encode("utf-8")).digest()
+    b = hashlib.sha256(pk.encode("utf-8")).digest()
+    if not submitted or not hmac.compare_digest(a, b):
+        dq.append(now)
+        left = max(0, _ACCESS_MAX_FAILS - len(dq))
+        return jsonify({"ok": False, "error": f"Incorrect passkey. ({left} attempt{'s' if left != 1 else ''} left)"}), 403
+
+    dq.clear()
+    resp = jsonify({"ok": True, "unlocked": True})
+    is_secure = request.is_secure or request.headers.get("X-Forwarded-Proto", "").lower() == "https"
+    resp.set_cookie(
+        _ACCESS_COOKIE,
+        _access_cookie_value(pk),
+        max_age=365 * 24 * 3600,
+        httponly=True,
+        samesite="Lax",
+        secure=is_secure,
+    )
+    return resp
+
+
+@app.route("/api/access/lock", methods=["POST"])
+def api_access_lock():
+    resp = jsonify({"ok": True, "unlocked": False})
+    resp.delete_cookie(_ACCESS_COOKIE)
+    return resp
+
 
 @app.after_request
 def add_security_headers(response):
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+
+    path = request.path or ""
+    if path.startswith("/static/"):
+        if any(path.endswith(ext) for ext in (".webp", ".png", ".jpg", ".jpeg", ".svg", ".woff2", ".ico")):
+            response.headers["Cache-Control"] = "public, max-age=604800"
+        else:
+            response.headers["Cache-Control"] = "public, max-age=3600"
+
+    # Fast stdlib gzip compression for text/JSON responses >= 1 KB (skip SSE streams & binary)
+    try:
+        ct = response.content_type or ""
+        accept_enc = request.headers.get("Accept-Encoding", "")
+        if (
+            "gzip" in accept_enc
+            and response.status_code >= 200
+            and response.status_code < 300
+            and not response.direct_passthrough
+            and "Content-Encoding" not in response.headers
+            and "text/event-stream" not in ct
+            and any(t in ct for t in ("text/", "application/json", "application/javascript"))
+        ):
+            data = response.get_data()
+            if len(data) >= 1024:
+                gz = gzip.compress(data, compresslevel=5)
+                if len(gz) < len(data):
+                    response.set_data(gz)
+                    response.headers["Content-Encoding"] = "gzip"
+                    response.headers["Content-Length"] = str(len(gz))
+                    vary = response.headers.get("Vary", "")
+                    if "Accept-Encoding" not in vary:
+                        response.headers["Vary"] = f"{vary}, Accept-Encoding".strip(", ")
+    except Exception:
+        pass
     return response
 
 
@@ -583,8 +739,8 @@ def generator_generate():
     format_id = payload.get("format", "gen9ou")
     playstyle = payload.get("playstyle", "any")
     needs = payload.get("needs", [])
-    seeds = payload.get("seeds", [])
-    excludes = payload.get("excludes", [])
+    seeds = payload.get("seeds") if payload.get("seeds") is not None else payload.get("include", [])
+    excludes = payload.get("excludes") if payload.get("excludes") is not None else payload.get("exclude", [])
     count = payload.get("count", 3)
     attempts = payload.get("attempts", 24)
     validate = payload.get("validate", True)
@@ -684,8 +840,8 @@ def builder_suggestions(format_id, species_name):
 def generator_pokepaste():
     payload = request.get_json(silent=True) or {}
     paste = payload.get("paste", "")
-    title = payload.get("title", "PokemonPilot Team")
-    author = payload.get("author", "PokemonPilot")
+    title = payload.get("title", "PokémonPilot Team")
+    author = payload.get("author", "PokémonPilot")
     notes = payload.get("notes", "")
     try:
         result = export_to_pokepaste(paste, title=title, author=author, notes=notes)
@@ -1567,29 +1723,6 @@ def api_live_coach_report(tab_id):
     if not res:
         return jsonify({"error": "Monitoring session not found."}), 404
     return jsonify(res)
-
-
-@app.route("/live-coach/extension", methods=["GET"])
-def live_coach_extension_zip():
-    import io
-    import zipfile
-    from pathlib import Path
-    from flask import Response
-
-    ext_dir = Path(app.root_path) / "live_coach_extension"
-    if not ext_dir.is_dir():
-        return jsonify({"error": "Extension directory not found."}), 404
-    buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
-        for file_path in sorted(ext_dir.iterdir()):
-            if file_path.is_file():
-                zf.write(file_path, arcname=file_path.name)
-    buf.seek(0)
-    return Response(
-        buf.getvalue(),
-        mimetype="application/zip",
-        headers={"Content-Disposition": 'attachment; filename="pokemonpilot-live-coach-extension.zip"'},
-    )
 
 
 @app.route("/battle/userscript", methods=["GET"])

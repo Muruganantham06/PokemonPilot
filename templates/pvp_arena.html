@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PokémonPilot — Online PvP Arena</title>
-<link rel="icon" type="image/png" href="/static/art/captain-pikachu-art.png">
+<link rel="icon" type="image/png" href="/static/art/captain-pikachu-3d.png">
 <link rel="stylesheet" href="/static/theme.css">
 <link rel="stylesheet" href="/static/battle-fx.css">
 <script src="/static/theme.js"></script>
@@ -49,7 +49,7 @@ th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
 <body>
 <header>
   <a class="brand" href="/">
-    <div class="logo"><img src="/static/art/captain-pikachu-art.png" alt="PokémonPilot"></div>
+    <div class="logo"><img src="/static/art/captain-pikachu-3d.png" alt="PokémonPilot"></div>
     <div><h1>PokémonPilot</h1><small>Online PvP Arena (Real Human Players)</small></div>
   </a>
   <nav>
@@ -119,10 +119,20 @@ th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
         </div>
         <div style="display:grid;gap:8px">
           <label>Your Local Team (from IndexedDB) <select id="pvpTeamSel" style="width:100%"><option value="">Loading local teams…</option></select></label>
-          <div style="display:flex;gap:8px;align-items:center">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
             <button class="primary" id="findBtn" style="flex:1;padding:11px;font-size:14px" onclick="joinQueue()">⚔ Find Real Opponent (30s)</button>
+            <span id="onlineBadge" style="font-size:11px;color:#86efac;font-weight:bold;padding:6px 10px;border-radius:99px;background:rgba(16,185,129,.15);border:1px solid rgba(52,211,153,.4)">● Online: 0</span>
           </div>
         </div>
+      </div>
+
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid #3c4657;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <b style="font-size:12px;color:#93c5fd">Play a Friend (Private Room):</b>
+        <button type="button" onclick="createFriendRoom()">+ Create Room Code</button>
+        <input id="roomCodeInput" placeholder="Enter 6-char code" style="width:150px;text-transform:uppercase;letter-spacing:1.5px;font-weight:bold">
+        <button type="button" class="primary" onclick="joinFriendRoom()">Join Room</button>
+        <span id="roomCodeDisplay" style="font-size:12.5px;color:#fde047;font-weight:bold"></span>
+        <button type="button" class="danger" style="margin-left:auto;font-size:11px" onclick="clearMyDbTeams()">🗑 Clear My Cloud Teams</button>
       </div>
 
       <div id="queueBox" class="queue-box" hidden>
@@ -161,9 +171,9 @@ th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
           <div class="title" style="margin-bottom:6px">
             <span id="actHeading">Choose Your Move</span>
             <span style="display:flex;gap:8px;align-items:center">
-              <label id="teraWrap" hidden><input type="checkbox" id="useTera"> Terastallize</label>
-              <label id="megaWrap" hidden><input type="checkbox" id="useMega"> Mega Evolve</label>
-              <label id="zWrap" hidden><input type="checkbox" id="useZ"> Z-Move</label>
+              <label id="teraWrap" hidden style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;border:1.5px solid #22d3ee;background:rgba(8,145,178,.28);color:#cffafe;font-size:11.5px;font-weight:bold;cursor:pointer"><input type="checkbox" id="useTera" style="accent-color:#22d3ee"> Terastallize</label>
+              <label id="megaWrap" hidden style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;border:1.5px solid #f472b6;background:rgba(219,39,119,.28);color:#fce7f3;font-size:11.5px;font-weight:bold;cursor:pointer"><input type="checkbox" id="useMega" style="accent-color:#f472b6"> 🧬 Mega Evolve</label>
+              <label id="zWrap" hidden style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;border:1.5px solid #facc15;background:rgba(202,138,4,.3);color:#fef9c3;font-size:11.5px;font-weight:bold;cursor:pointer"><input type="checkbox" id="useZ" style="accent-color:#facc15"> ⚡ Z-Move</label>
               <button class="danger" onclick="forfeitMatch()" style="padding:4px 9px;font-size:11px">Forfeit</button>
             </span>
           </div>
@@ -434,10 +444,58 @@ function renderMatch(v){
 
 function sendMove(idx){
   let act = `move ${idx}`;
-  if (document.getElementById("useTera").checked) act += " terastallize";
-  else if (document.getElementById("useMega").checked) act += " mega";
-  else if (document.getElementById("useZ").checked) act += " zmove";
+  const tCb = document.getElementById("useTera");
+  const mCb = document.getElementById("useMega");
+  const zCb = document.getElementById("useZ");
+  if (tCb?.checked) act += " terastallize";
+  else if (mCb?.checked) act += " mega";
+  else if (zCb?.checked) act += " zmove";
+  if (tCb) tCb.checked = false;
+  if (mCb) mCb.checked = false;
+  if (zCb) zCb.checked = false;
   sendPvPAction(act);
+}
+async function selectedPvPTeam() {
+  const fmt = document.getElementById("pvpFormat").value;
+  if (fmt.includes("random")) return [];
+  const tid = document.getElementById("pvpTeamSel").value;
+  if (!tid || !window.PPLocalTeams) return [];
+  const t = await window.PPLocalTeams.getTeam(tid);
+  return t ? (t.team || []) : [];
+}
+async function createFriendRoom() {
+  showErr("");
+  try {
+    const fmt = document.getElementById("pvpFormat").value;
+    const team = await selectedPvPTeam();
+    const d = await api("/api/pvp/rooms/create", { method: "POST", body: JSON.stringify({ format: fmt, team }) });
+    document.getElementById("roomCodeDisplay").textContent = `Share Code: ${d.code} (waiting for friend…)`;
+    showOk(`Private room created! Share code ${d.code} with your friend.`);
+  } catch (e) { showErr(e.message); }
+}
+async function joinFriendRoom() {
+  showErr("");
+  try {
+    const code = document.getElementById("roomCodeInput").value.trim().toUpperCase();
+    if (!code) throw new Error("Enter your friend's room code.");
+    const team = await selectedPvPTeam();
+    const d = await api("/api/pvp/rooms/join", { method: "POST", body: JSON.stringify({ code, team }) });
+    if (d.match) openMatch(d.match);
+  } catch (e) { showErr(e.message); }
+}
+async function refreshOnlineCount() {
+  try {
+    const d = await api("/api/pvp/online");
+    const el = document.getElementById("onlineBadge");
+    if (el) el.textContent = `● Online: ${d.online_count || 0}`;
+  } catch {}
+}
+async function clearMyDbTeams() {
+  if (!confirm("Delete ALL teams saved in your online account database?")) return;
+  try {
+    const d = await api("/api/pvp/account/data", { method: "DELETE" });
+    showOk(`Cleared ${d.deleted_teams || 0} stored team(s) from your account.`);
+  } catch (e) { showErr(e.message); }
 }
 async function sendPvPAction(action){
   if (!currentMatch) return;
@@ -476,6 +534,7 @@ async function boot(){
     loadLocalTeamOptions();
     loadLeaderboard();
     loadHistory();
+    refreshOnlineCount();
     if (me.active_match_id){
       const mv = await api(`/api/pvp/match/${me.active_match_id}`);
       if (mv.match_id) openMatch(mv);

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PokémonPilot — Settings</title>
-<link rel="icon" type="image/png" href="/static/art/captain-pikachu-art.png">
+<link rel="icon" type="image/png" href="/static/art/captain-pikachu-3d.png">
 <link rel="stylesheet" href="/static/theme.css">
 <script src="/static/theme.js"></script>
 <style>
@@ -37,7 +37,7 @@ th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
 <body>
 <header>
   <div class="brand">
-    <div class="logo"><img src="/static/art/captain-pikachu-art.png" alt="PokémonPilot"></div>
+    <div class="logo"><img src="/static/art/captain-pikachu-3d.png" alt="PokémonPilot"></div>
     <div><h1>PokémonPilot</h1><small>Platform Settings & Adapter Status</small></div>
   </div>
   <nav>
@@ -62,7 +62,7 @@ th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
         <select id="defFormat"><option value="gen9ou">Gen 9 OU</option><option value="gen9nationaldex">National Dex OU</option></select>
       </div>
       <div class="field"><label>Default PokéPaste Author</label>
-        <input id="defAuthor" value="PokemonPilot">
+        <input id="defAuthor" value="PokémonPilot">
       </div>
       <div class="field"><label>Adaptive Battle Elo — Default Max</label>
         <input id="thDef" type="number" value="1300" min="1000" max="2000">
@@ -86,6 +86,15 @@ th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
   </section>
 
   <section class="box">
+    <div class="title">Install App & Access Security</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button type="button" class="primary" style="margin-top:0" onclick="window.PPInstallApp && window.PPInstallApp()">📲 Add PokémonPilot to Home Screen</button>
+      <button type="button" onclick="lockAccessGate()">🔒 Lock Device Passkey</button>
+      <button type="button" onclick="clearBrowserPrefs()" style="color:#ff9aa3;border-color:#7d4248">🗑 Clear Local Browser Data</button>
+    </div>
+  </section>
+
+  <section class="box">
     <div class="title">Platform Recognition & Execution Adapters</div>
     <table>
       <thead><tr><th>Adapter</th><th>Recognition</th><th>Can Auto-Act?</th><th>Status</th><th>Notes</th></tr></thead>
@@ -95,6 +104,21 @@ th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
 </main>
 
 <script>
+async function lockAccessGate() {
+  await fetch("/api/access/lock", { method: "POST" }).catch(() => {});
+  window.location.href = "/passkey";
+}
+function clearBrowserPrefs() {
+  if (!confirm("Clear local browser preferences, favorite formats, and cached theme?")) return;
+  localStorage.removeItem("pokemonpilot-prefs");
+  localStorage.removeItem("pokemonpilot-fav-formats");
+  localStorage.removeItem("pokemonpilot-recent-formats");
+  localStorage.removeItem("pokemonpilot-active-format");
+  localStorage.removeItem("pokemonpilot-theme");
+  localStorage.removeItem("pokemonpilot-battle-settings");
+  alert("Local preferences cleared!");
+  location.reload();
+}
 function saveSettings() {
   if (window.PPTheme) window.PPTheme.set(document.getElementById("themeSelect").value);
   let prev = {};
@@ -108,7 +132,7 @@ function saveSettings() {
   }));
   localStorage.setItem("pokemonpilot-prefs", JSON.stringify({
     format: document.getElementById("defFormat").value,
-    author: document.getElementById("defAuthor").value.trim() || "PokemonPilot",
+    author: document.getElementById("defAuthor").value.trim() || "PokémonPilot",
     battle_limit: Number(document.getElementById("defLimit").value) || 1,
   }));
   if (window.PPFormats) window.PPFormats.setActiveFormat(document.getElementById("defFormat").value, true);

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PokémonPilot — Enter Access Passkey</title>
+<link rel="icon" type="image/png" href="/static/art/captain-pikachu-3d.png">
+<link rel="stylesheet" href="/static/theme.css">
+<script src="/static/theme.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100vh;font-family:Verdana,Arial,sans-serif;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse 80% 70% at 50% 25%, rgba(56,189,248,.18), transparent 65%), linear-gradient(145deg,#070d1f 0%,#122047 55%,#1b1338 100%);color:#f1f5f9}
+html[data-theme="light"] body{background:radial-gradient(ellipse 80% 70% at 50% 25%, rgba(59,130,246,.18), transparent 65%), linear-gradient(145deg,#e2ecf7 0%,#f1f6fc 55%,#dbeafe 100%);color:#0f172a}
+.gate-card{width:100%;max-width:420px;background:rgba(15,23,42,.88);border:1.5px solid rgba(125,211,252,.35);border-radius:16px;padding:28px 24px 24px;box-shadow:0 24px 60px rgba(0,0,0,.55);text-align:center;backdrop-filter:blur(10px)}
+html[data-theme="light"] .gate-card{background:rgba(255,255,255,.94);border-color:#93c5fd;box-shadow:0 18px 46px rgba(15,23,42,.15)}
+.gate-logo{width:96px;height:96px;margin:0 auto 12px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.4))}
+.gate-logo img{width:100%;height:100%;object-fit:contain}
+h1{margin:0 0 6px;font-size:22px;letter-spacing:-.3px}
+.sub{font-size:12.5px;color:#cbd5e1;line-height:1.5;margin:0 0 20px}
+html[data-theme="light"] .sub{color:#475569}
+form{display:grid;gap:12px}
+input[type="password"],input[type="text"]{width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid #475569;background:#0f172a;color:#fff;font-size:16px;text-align:center;letter-spacing:2px;font-weight:700}
+html[data-theme="light"] input[type="password"],html[data-theme="light"] input[type="text"]{background:#f8fafc;color:#0f172a;border-color:#94a3b8}
+input:focus{outline:none;border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.25)}
+.submit-btn{width:100%;padding:12px;border-radius:10px;border:none;background:linear-gradient(180deg,#38bdf8 0%,#0284c7 100%);color:#fff;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(2,132,199,.38)}
+.submit-btn:hover{filter:brightness(1.06)}
+.submit-btn:disabled{opacity:.6;cursor:not-allowed}
+.msg{font-size:12.5px;border-radius:8px;padding:9px 11px;display:none}
+.msg.err{display:block;background:rgba(239,68,68,.16);border:1px solid #f87171;color:#fecaca}
+html[data-theme="light"] .msg.err{background:#fee2e2;color:#991b1b;border-color:#ef4444}
+.msg.ok{display:block;background:rgba(16,185,129,.16);border:1px solid #34d399;color:#bbf7d0}
+html[data-theme="light"] .msg.ok{background:#dcfce7;color:#166534;border-color:#22c55e}
+.foot{margin-top:16px;font-size:11px;color:#94a3b8;line-height:1.45}
+html[data-theme="light"] .foot{color:#64748b}
+.show-row{display:flex;justify-content:center;align-items:center;gap:6px;font-size:11.5px;color:#94a3b8;cursor:pointer}
+html[data-theme="light"] .show-row{color:#475569}
+</style>
+</head>
+<body>
+<main class="gate-card">
+  <div class="gate-logo"><img src="/static/art/captain-pikachu-3d.png" alt="Captain Pikachu — PokémonPilot"></div>
+  <h1>PokémonPilot</h1>
+  <p class="sub">One-time access setup. Enter the private passkey once to unlock PokémonPilot permanently on this device.</p>
+  <div id="msgBox" class="msg" role="alert"></div>
+  <form id="passkeyForm" autocomplete="off">
+    <input id="passkeyInput" type="password" placeholder="ENTER PASSKEY" required autofocus aria-label="Access Passkey">
+    <label class="show-row"><input id="showKey" type="checkbox"> Show passkey</label>
+    <button id="submitBtn" class="submit-btn" type="submit">Unlock PokémonPilot</button>
+  </form>
+  <div class="foot">Saved securely via device cookie so you won't be asked again on this browser unless you clear site data or lock access in Settings.</div>
+</main>
+<script>
+const form = document.getElementById("passkeyForm");
+const input = document.getElementById("passkeyInput");
+const btn = document.getElementById("submitBtn");
+const msg = document.getElementById("msgBox");
+document.getElementById("showKey").addEventListener("change", e => {
+  input.type = e.target.checked ? "text" : "password";
+});
+const params = new URLSearchParams(window.location.search);
+const nextUrl = (() => {
+  const n = params.get("next") || "/";
+  return (n.startsWith("/") && !n.startsWith("//")) ? n : "/";
+})();
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  msg.className = "msg";
+  msg.textContent = "";
+  btn.disabled = true;
+  btn.textContent = "Verifying…";
+  try {
+    const res = await fetch("/api/access/verify", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({passkey: input.value.trim()}),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      msg.className = "msg err";
+      msg.textContent = data.error || "Incorrect passkey. Please try again.";
+      input.select();
+      return;
+    }
+    msg.className = "msg ok";
+    msg.textContent = "Unlocked! Loading PokémonPilot…";
+    window.location.replace(nextUrl);
+  } catch (err) {
+    msg.className = "msg err";
+    msg.textContent = "Network error. Please try again.";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Unlock PokémonPilot";
+  }
+});
+</script>
+</body>
+</html>

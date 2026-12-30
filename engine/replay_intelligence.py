@@ -1171,6 +1171,8 @@ def analyze_replay_intelligence(log_text, player_side="p1", player_name="", repl
         "roster": parsed["roster"],
         "opponent_reconstruction": opp_recon,
         "opponent_showdown_paste": opp_paste,
+        "predicted_complete_paste": opp_recon.get("predicted_complete_paste", opp_paste),
+        "predicted_complete_team": opp_recon.get("predicted_complete_team", []),
         "speed_observations": parsed["speed_observations"],
         "format_info": parsed["format_info"],
     }

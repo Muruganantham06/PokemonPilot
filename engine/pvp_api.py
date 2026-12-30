@@ -265,3 +265,137 @@ def pvp_replay(match_id):
     if not rep:
         return jsonify({"error": "Replay not found."}), 404
     return jsonify(rep)
+
+
+# ======================== PRIVATE FRIEND ROOMS & ONLINE PRESENCE ========================
+
+import secrets as _secrets
+import threading as _threading
+import time as _time
+
+_ROOMS = {}
+_ROOMS_LOCK = _threading.Lock()
+
+
+@pvp_bp.route("/online", methods=["GET"])
+def pvp_online():
+    with engine._LOCK:
+        online_ids = list(engine._SUBSCRIBERS.keys())
+    return jsonify({"online_count": len(online_ids), "queue_size": mm.queue_count()})
+
+
+@pvp_bp.route("/rooms/create", methods=["POST"])
+def pvp_room_create():
+    acc, err = _require_auth()
+    if err:
+        return err
+    p = request.get_json(silent=True) or {}
+    fmt = str(p.get("format") or "gen9ou").strip().lower()
+    mode = "casual"
+    team = p.get("team") or []
+    is_random = "random" in fmt
+    if not is_random:
+        if not isinstance(team, list) or not team:
+            return jsonify({"error": "Select a valid team before creating a room."}), 400
+        try:
+            val = validate_team(team, fmt)
+            if not val.get("valid"):
+                return jsonify({"error": f"Team is not legal for {fmt}.", "problems": val.get("errors") or val.get("problems") or []}), 400
+        except Exception as exc:
+            return jsonify({"error": f"Team validation failed: {exc}"}), 400
+    code = _secrets.token_hex(3).upper()
+    with _ROOMS_LOCK:
+        now = _time.time()
+        for k in list(_ROOMS.keys()):
+            if now - _ROOMS[k]["created_at"] > 600:
+                _ROOMS.pop(k, None)
+        _ROOMS[code] = {
+            "code": code,
+            "format": fmt,
+            "mode": mode,
+            "host": {"account": acc, "format": fmt, "mode": mode, "team": team, "rating": acc.get("rating", 1000)},
+            "created_at": now,
+        }
+    return jsonify({"code": code, "format": fmt, "status": "waiting"})
+
+
+@pvp_bp.route("/rooms/join", methods=["POST"])
+def pvp_room_join():
+    acc, err = _require_auth()
+    if err:
+        return err
+    p = request.get_json(silent=True) or {}
+    code = str(p.get("code") or "").strip().upper()
+    team = p.get("team") or []
+    with _ROOMS_LOCK:
+        room = _ROOMS.get(code)
+        if not room:
+            return jsonify({"error": "Room code not found or expired."}), 404
+        if room["host"]["account"]["id"] == acc["id"]:
+            return jsonify({"error": "You cannot join your own room. Share the code with a friend!"}), 400
+        fmt = room["format"]
+        is_random = "random" in fmt
+        if not is_random:
+            if not isinstance(team, list) or not team:
+                return jsonify({"error": f"Select a legal {fmt} team before joining this room."}), 400
+            try:
+                val = validate_team(team, fmt)
+                if not val.get("valid"):
+                    return jsonify({"error": f"Team is not legal for {fmt}.", "problems": val.get("errors") or val.get("problems") or []}), 400
+            except Exception as exc:
+                return jsonify({"error": f"Team validation failed: {exc}"}), 400
+        _ROOMS.pop(code, None)
+
+    p1_t = {**room["host"], "account_id": room["host"]["account"]["id"], "username": room["host"]["account"]["username"]}
+    p2_t = {"account": acc, "account_id": acc["id"], "username": acc["username"], "format": fmt, "mode": room["mode"], "team": team, "rating": acc.get("rating", 1000)}
+    worker = engine.create_match_from_pair(p1_t, p2_t)
+    return jsonify({"status": "matched", "match_id": worker.match_id, "match": worker.view_for(acc["id"])})
+
+
+# ======================== PER-USER DB TEAMS & CLEAR DATA ========================
+
+@pvp_bp.route("/teams", methods=["GET"])
+def pvp_teams_list():
+    acc, err = _require_auth()
+    if err:
+        return err
+    return jsonify({"teams": store.list_user_teams(acc["id"])})
+
+
+@pvp_bp.route("/teams", methods=["POST"])
+def pvp_teams_save():
+    acc, err = _require_auth()
+    if err:
+        return err
+    p = request.get_json(silent=True) or {}
+    try:
+        saved = store.save_user_team(
+            acc["id"],
+            name=p.get("name", "Untitled Team"),
+            format_id=p.get("format", "gen9ou"),
+            team=p.get("team", []),
+            notes=p.get("notes", ""),
+            team_id=p.get("id"),
+        )
+        return jsonify({"team": saved}), 201
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+
+
+@pvp_bp.route("/teams/<team_id>", methods=["DELETE"])
+def pvp_teams_delete(team_id):
+    acc, err = _require_auth()
+    if err:
+        return err
+    ok = store.delete_user_team(acc["id"], team_id)
+    if not ok:
+        return jsonify({"error": "Team not found."}), 404
+    return jsonify({"deleted": True, "id": team_id})
+
+
+@pvp_bp.route("/account/data", methods=["DELETE"])
+def pvp_clear_user_data():
+    acc, err = _require_auth()
+    if err:
+        return err
+    return jsonify({"cleared": True, **store.clear_user_data(acc["id"])})

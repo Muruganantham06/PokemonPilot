@@ -1,4 +1,4 @@
-const CACHE_NAME = "pokemonpilot-v1";
+const CACHE_NAME = "pokemonpilot-v2";
 const PRECACHE_URLS = [
   "/",
   "/offline",
@@ -9,7 +9,8 @@ const PRECACHE_URLS = [
   "/static/fuzzy-suggest.js",
   "/static/local-teams.js",
   "/static/manifest.json",
-  "/static/art/captain-pikachu-art.png",
+  "/static/art/captain-pikachu-3d.png",
+  "/static/art/icon-192.png",
 ];
 
 self.addEventListener("install", event => {

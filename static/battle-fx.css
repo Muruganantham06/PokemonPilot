@@ -796,12 +796,60 @@
 .bfx-stage.bg-ruins .bfx-center-ring {
   display: none !important;
 }
-.bfx-stage.bg-champion { border-color: #eab308; background-image: linear-gradient(180deg, rgba(10,14,28,.16), rgba(10,14,28,.08)), url('/static/art/bg/champion.jpg'); }
-.bfx-stage.bg-volcano  { border-color: #f97316; background-image: linear-gradient(180deg, rgba(15,6,6,.18), rgba(15,6,6,.08)), url('/static/art/bg/volcano.jpg'); }
-.bfx-stage.bg-cave     { border-color: #818cf8; background-image: linear-gradient(180deg, rgba(8,12,26,.16), rgba(8,12,26,.08)), url('/static/art/bg/cave.jpg'); }
-.bfx-stage.bg-beach    { border-color: #38bdf8; background-image: linear-gradient(180deg, rgba(8,18,28,.12), rgba(8,18,28,.06)), url('/static/art/bg/beach.jpg'); }
-.bfx-stage.bg-sky      { border-color: #f59e0b; background-image: linear-gradient(180deg, rgba(12,16,32,.14), rgba(12,16,32,.06)), url('/static/art/bg/sky.jpg'); }
-.bfx-stage.bg-ruins    { border-color: #2dd4bf; background-image: linear-gradient(180deg, rgba(8,18,18,.16), rgba(8,18,18,.08)), url('/static/art/bg/ruins.jpg'); }
+.bfx-stage.bg-champion { border-color: #eab308; background-image: linear-gradient(180deg, rgba(10,14,28,.16), rgba(10,14,28,.08)), url('/static/art/bg/champion.webp'); }
+.bfx-stage.bg-volcano  { border-color: #f97316; background-image: linear-gradient(180deg, rgba(15,6,6,.18), rgba(15,6,6,.08)), url('/static/art/bg/volcano.webp'); }
+.bfx-stage.bg-cave     { border-color: #818cf8; background-image: linear-gradient(180deg, rgba(8,12,26,.16), rgba(8,12,26,.08)), url('/static/art/bg/cave.webp'); }
+.bfx-stage.bg-beach    { border-color: #38bdf8; background-image: linear-gradient(180deg, rgba(8,18,28,.12), rgba(8,18,28,.06)), url('/static/art/bg/beach.webp'); }
+.bfx-stage.bg-sky      { border-color: #f59e0b; background-image: linear-gradient(180deg, rgba(12,16,32,.14), rgba(12,16,32,.06)), url('/static/art/bg/sky.webp'); }
+.bfx-stage.bg-ruins    { border-color: #2dd4bf; background-image: linear-gradient(180deg, rgba(8,18,18,.16), rgba(8,18,18,.08)), url('/static/art/bg/ruins.webp'); }
+
+/* 8 Extra Showdown-Style Backgrounds (Zero external download overhead!) */
+.bfx-stage.bg-tournament .bfx-stands,.bfx-stage.bg-tournament .bfx-wall-ball,.bfx-stage.bg-tournament .bfx-cyan-band,
+.bfx-stage.bg-meadow .bfx-stands,.bfx-stage.bg-meadow .bfx-wall-ball,.bfx-stage.bg-meadow .bfx-cyan-band,
+.bfx-stage.bg-glacier .bfx-stands,.bfx-stage.bg-glacier .bfx-wall-ball,.bfx-stage.bg-glacier .bfx-cyan-band,
+.bfx-stage.bg-coral .bfx-stands,.bfx-stage.bg-coral .bfx-wall-ball,.bfx-stage.bg-coral .bfx-cyan-band,
+.bfx-stage.bg-haunted .bfx-stands,.bfx-stage.bg-haunted .bfx-wall-ball,.bfx-stage.bg-haunted .bfx-cyan-band,
+.bfx-stage.bg-thunder .bfx-stands,.bfx-stage.bg-thunder .bfx-wall-ball,.bfx-stage.bg-thunder .bfx-cyan-band,
+.bfx-stage.bg-volcanic_gym .bfx-stands,.bfx-stage.bg-volcanic_gym .bfx-wall-ball,.bfx-stage.bg-volcanic_gym .bfx-cyan-band,
+.bfx-stage.bg-sky_city .bfx-stands,.bfx-stage.bg-sky_city .bfx-wall-ball,.bfx-stage.bg-sky_city .bfx-cyan-band { display: none; }
+
+.bfx-stage.bg-tournament { border-color: #facc15; }
+.bfx-stage.bg-tournament .bfx-stadium-back { background: radial-gradient(circle at 50% 0%, rgba(250,204,21,.45), transparent 55%), linear-gradient(180deg, #17122c 0%, #312558 65%, #4a3a70 100%); }
+.bfx-stage.bg-tournament .bfx-ground { background: linear-gradient(180deg, #332752 0%, #1c1530 60%, #110c20 100%); }
+.bfx-stage.bg-tournament .bfx-center-ring { border-color: rgba(250,204,21,.75); box-shadow: 0 0 22px rgba(250,204,21,.4); }
+
+.bfx-stage.bg-meadow .bfx-stadium-back { background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 58%, #bef264 100%); }
+.bfx-stage.bg-meadow .bfx-ground { background: linear-gradient(180deg, #86efac 0%, #4ade80 55%, #16a34a 100%); }
+.bfx-stage.bg-meadow .bfx-center-ring { border-color: rgba(254,240,138,.8); }
+
+.bfx-stage.bg-glacier { border-color: #67e8f9; }
+.bfx-stage.bg-glacier .bfx-stadium-back { background: linear-gradient(135deg, #083344 0%, #0e7490 48%, #67e8f9 100%); }
+.bfx-stage.bg-glacier .bfx-ground { background: linear-gradient(180deg, #cffafe 0%, #67e8f9 55%, #0284c7 100%); }
+.bfx-stage.bg-glacier .bfx-center-ring { border-color: rgba(255,255,255,.85); box-shadow: 0 0 20px rgba(165,243,252,.7); }
+
+.bfx-stage.bg-coral .bfx-stadium-back { background: linear-gradient(180deg, #0284c7 0%, #06b6d4 60%, #2dd4bf 100%); }
+.bfx-stage.bg-coral .bfx-ground { background: linear-gradient(180deg, #14b8a6 0%, #0f766e 55%, #115e59 100%); }
+.bfx-stage.bg-coral .bfx-center-ring { border-color: rgba(253,186,116,.78); }
+
+.bfx-stage.bg-haunted { border-color: #a855f7; }
+.bfx-stage.bg-haunted .bfx-stadium-back { background: radial-gradient(circle at 75% 20%, rgba(192,132,252,.35), transparent 45%), linear-gradient(180deg, #0d0618 0%, #241038 65%, #3b1c5a 100%); }
+.bfx-stage.bg-haunted .bfx-ground { background: linear-gradient(180deg, #271b36 0%, #191024 60%, #0f0817 100%); }
+.bfx-stage.bg-haunted .bfx-center-ring { border-color: rgba(192,132,252,.65); box-shadow: 0 0 18px rgba(168,85,247,.5); }
+
+.bfx-stage.bg-thunder { border-color: #facc15; }
+.bfx-stage.bg-thunder .bfx-stadium-back { background: linear-gradient(180deg, #0f172a 0%, #334155 58%, #ca8a04 100%); }
+.bfx-stage.bg-thunder .bfx-ground { background: linear-gradient(180deg, #475569 0%, #334155 55%, #1e293b 100%); }
+.bfx-stage.bg-thunder .bfx-center-ring { border-color: rgba(250,204,21,.85); box-shadow: 0 0 18px rgba(250,204,21,.55); }
+
+.bfx-stage.bg-volcanic_gym { border-color: #ef4444; }
+.bfx-stage.bg-volcanic_gym .bfx-stadium-back { background: linear-gradient(180deg, #290b0b 0%, #7f1d1d 60%, #ea580c 100%); }
+.bfx-stage.bg-volcanic_gym .bfx-ground { background: linear-gradient(180deg, #2c1a1a 0%, #1f1111 60%, #120909 100%); }
+.bfx-stage.bg-volcanic_gym .bfx-center-ring { border-color: rgba(251,146,60,.8); box-shadow: 0 0 18px rgba(239,68,68,.5); }
+
+.bfx-stage.bg-sky_city { border-color: #f472b6; }
+.bfx-stage.bg-sky_city .bfx-stadium-back { background: linear-gradient(180deg, #1e1b4b 0%, #7e22ce 45%, #fb923c 100%); }
+.bfx-stage.bg-sky_city .bfx-ground { background: linear-gradient(180deg, #334155 0%, #1e293b 60%, #0f172a 100%); }
+.bfx-stage.bg-sky_city .bfx-center-ring { border-color: rgba(244,114,182,.75); }
 
 /* Subtle tint overlay when a Terrain activates over a painted backdrop */
 .bfx-stage.terrain-electric .bfx-ground { background: rgba(234, 179, 8, 0.22) !important; }

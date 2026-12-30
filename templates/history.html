@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PokémonPilot — Replay Analyzer</title>
-<link rel="icon" type="image/png" href="/static/art/captain-pikachu-art.png">
+<link rel="icon" type="image/png" href="/static/art/captain-pikachu-3d.png">
 <link rel="stylesheet" href="/static/theme.css">
 <script src="/static/theme.js"></script>
 <script src="/static/library.js"></script>
@@ -72,7 +72,7 @@ pre.paste{background:#12161d;border:1px solid #3d485c;border-radius:5px;padding:
 <body>
 <header>
   <div class="brand">
-    <div class="logo"><img src="/static/art/captain-pikachu-art.png" alt="PokémonPilot"></div>
+    <div class="logo"><img src="/static/art/captain-pikachu-3d.png" alt="PokémonPilot"></div>
     <div><h1>PokémonPilot</h1><small>Replay Analyzer & Battle Intelligence</small></div>
   </div>
   <nav>
@@ -587,11 +587,17 @@ async function runCounterTeams(){
 function renderExportTab(){
   const origPaste=(intel.overview.player_team_species||[]).join("\n");
   const oppPaste=intel.opponent_showdown_paste||"";
+  const predPaste=intel.predicted_complete_paste||oppPaste;
   const impPaste=improvedData?.showdown_paste||"Run 'Improve My Team' (Tab 6) first.";
   const ctPaste=counterData?.approaches?.[1]?.showdown_paste||"Run 'Generate 3 Counter Teams' (Tab 8) first.";
   document.getElementById("tab_export").innerHTML=`
     <div class="grid2">
-      <div class="card"><b>Reconstructed Opponent Team</b><pre class="paste">${esc(oppPaste)}</pre>
+      <div class="card"><b>Full Predicted Opponent Team (Zero Empty Fields)</b><pre class="paste">${esc(predPaste)}</pre>
+        <button onclick="copyText(intel.predicted_complete_paste||intel.opponent_showdown_paste)" style="background:#1e3a5f;border-color:#60a5fa;color:#fff">Copy Full Predicted</button>
+        <button onclick="downloadTxt('predicted-opponent-team.txt', intel.predicted_complete_paste||intel.opponent_showdown_paste)">Download .txt</button>
+        <button onclick="createPokepaste(intel.predicted_complete_paste||intel.opponent_showdown_paste,'Predicted Opponent Team')">PokéPaste</button>
+      </div>
+      <div class="card"><b>Confirmed-Only Opponent Team</b><pre class="paste">${esc(oppPaste)}</pre>
         <button onclick="copyText(intel.opponent_showdown_paste)">Copy</button>
         <button onclick="downloadTxt('opponent-team.txt', intel.opponent_showdown_paste)">Download .txt</button>
         <button onclick="createPokepaste(intel.opponent_showdown_paste,'Opponent Reconstruction')">PokéPaste</button>
@@ -617,7 +623,7 @@ function renderExportTab(){
 async function createPokepaste(paste, title){
   if(!paste){showErr("Team paste is empty.");return;}
   try{
-    const res=await fetch("/api/generator/pokepaste",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paste,title,author:"PokemonPilot"})});
+    const res=await fetch("/api/generator/pokepaste",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paste,title,author:"PokémonPilot"})});
     const d=await res.json();
     if(!res.ok) throw new Error(d.error||"PokéPaste unavailable — please copy the importable manually.");
     showOk(`PokéPaste created: ${d.url}`);

@@ -199,9 +199,21 @@ def build_bot(api_client: PilotAPIClient | None = None) -> PilotBot:
                 await interaction.followup.send("No legal team could be generated with those constraints.")
                 return
             embed = discord.Embed(title=f"⚡ {team.get('name', 'Generated Team')}", description=f"Format: **{format}** · Playstyle: **{playstyle}**", color=0x2563EB)
-            names = ", ".join(m.get("name") or m.get("species", "") for m in (team.get("pokemon") or []))
+            mons = team.get("pokemon") or []
+            names = ", ".join(m.get("name") or m.get("species", "") for m in mons)
             embed.add_field(name="Pokémon", value=names or "—", inline=False)
             embed.add_field(name="Score", value=str(team.get("scores", {}).get("combined", {}).get("score", "N/A")), inline=True)
+            role_lines = [f"• **{m.get('name') or m.get('species')}**: {m.get('role') or 'Core'}" for m in mons[:6]]
+            if role_lines:
+                embed.add_field(name="Roles", value=_trim("\n".join(role_lines), 900), inline=False)
+            paste_text = team.get("showdown_paste") or ""
+            if paste_text:
+                try:
+                    pp = bot.api.create_pokepaste(paste_text, title=team.get("name", "PokémonPilot Team"), author="PokémonPilot")
+                    if pp.get("url"):
+                        embed.add_field(name="PokéPaste (Author: PokémonPilot)", value=pp["url"], inline=False)
+                except PilotAPIError:
+                    pass
             view = TeamActionsView(bot.api, format, team, str(interaction.user.id), interaction.user.name, str(interaction.guild_id or ""))
             await interaction.followup.send(embed=embed, view=view)
         except PilotAPIError as e:
