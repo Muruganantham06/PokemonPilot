@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PokémonPilot — Showdown Live Coach (Private Read-Only)</title>
 <link rel="icon" type="image/png" href="/static/art/captain-pikachu-3d.png">
+<link rel="stylesheet" href="/static/pilot-design.css">
 <link rel="stylesheet" href="/static/theme.css">
 <script src="/static/theme.js"></script>
 <script src="/static/library.js"></script>
@@ -62,18 +63,26 @@ th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
 </style>
 </head>
 <body>
-<header>
-  <div class="brand">
-    <div class="logo"><img src="/static/art/captain-pikachu-3d.png" alt="PokémonPilot"></div>
-    <div><h1>PokémonPilot</h1><small>Showdown Live Coach · Private Read-Only</small></div>
+<nav class="pp-navbar">
+  <a class="pp-brand" href="/">
+    <div class="pp-brand-logo"><img src="/static/art/captain-pikachu-3d.png" alt="PokémonPilot"></div>
+    <div class="pp-brand-text"><b>PokémonPilot</b><span>Showdown Live Coach · Private Read-Only</span></div>
+  </a>
+  <div class="pp-nav">
+    <a href="/"><span class="pp-icon">🏠</span>Home</a>
+    <a href="/generator"><span class="pp-icon">⚡</span>Generator</a>
+    <a href="/team"><span class="pp-icon">✎</span>Team</a>
+    <a href="/calculator"><span class="pp-icon">🧮</span>Calc</a>
+    <a href="/arena"><span class="pp-icon">⚔</span>Arena</a>
+    <a href="/battle-assistant"><span class="pp-icon">🤖</span>Battle Assistant</a>
+    <a href="/replay-analyzer"><span class="pp-icon">▶</span>Replay Analyzer</a>
+    <a href="/analytics"><span class="pp-icon">📊</span>Stats</a>
+    <a href="/settings"><span class="pp-icon">⚙</span>Settings</a>
   </div>
-  <nav>
-    <a href="/">Home</a><a href="/generator">Generator</a><a href="/team">Team</a>
-    <a href="/calculator">Calc</a><a href="/arena">Arena</a>
-    <a href="/battle-assistant">Battle Assistant</a>
-    <a href="/replay-analyzer">Replay Analyzer</a><a href="/analytics">Stats</a><a href="/settings">⚙</a>
-  </nav>
-</header>
+  <div class="pp-nav-spacer"></div>
+  <button type="button" class="pp-theme-btn" id="ppThemeBtn" onclick="window.PPTheme && window.PPTheme.toggle()">Theme</button>
+  <button type="button" id="ppInstallAppBtn" class="pp-install-btn" onclick="window.PPInstallApp && window.PPInstallApp()" hidden>📲 Install App</button>
+</nav>
 
 <main class="wrap">
   <div id="errBox" class="err"></div>

@@ -5,323 +5,130 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PokémonPilot — Competitive Showdown Lobby</title>
 <link rel="icon" type="image/png" href="/static/art/captain-pikachu-3d.png">
+<link rel="stylesheet" href="/static/pilot-design.css">
 <link rel="stylesheet" href="/static/theme.css">
 <script src="/static/theme.js"></script>
 <script src="/static/library.js"></script>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;padding:0;min-height:100vh;font-family:Verdana,Arial,sans-serif;color:#f1f5f9;background:#0b132b;overflow-x:hidden}
-
-/* Classic Showdown Light Top Bar */
-header.ps-topbar{
-  position:sticky;top:0;z-index:60;
-  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-  padding:6px 16px;
-  background:linear-gradient(180deg,#e7f1fa 0%,#cfe0f0 100%);
-  border-bottom:2px solid #8ca9c9;
-  box-shadow:0 2px 10px rgba(0,0,0,.35);
-}
-.brand{display:flex;align-items:center;gap:9px;text-decoration:none}
-.logo{width:50px;height:50px;flex-shrink:0;display:grid;place-items:center;overflow:visible}
-.logo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(15,30,70,.45))}
-.brand-title{display:flex;flex-direction:column;line-height:1.1}
-.brand-title b{font-size:19px;font-weight:900;color:#1b4f8c;letter-spacing:-.4px;text-shadow:0 1px 0 #fff}
-.brand-title small{font-size:10px;font-weight:bold;color:#3d5d82;letter-spacing:.4px;text-transform:uppercase}
-.ps-tabs{display:flex;gap:4px;flex-wrap:wrap;align-items:flex-end}
-.ps-tabs a{
-  color:#1e3a5f;text-decoration:none;font-size:12px;font-weight:bold;
-  padding:7px 12px;border-radius:6px 6px 0 0;border:1px solid #9ab4d1;
-  background:linear-gradient(180deg,#f5f9fd,#d9e6f3);
-  transition:filter .12s, background .12s;
-}
-.ps-tabs a:hover{filter:brightness(1.04);background:#eef5fc}
-.ps-tabs a.active{
-  background:#ffffff;color:#0f172a;border-color:#7d9fc4;
-  border-bottom-color:#fff;margin-bottom:-2px;padding-bottom:9px;
-}
-
-/* Full-Bleed Epic Arceus & Mewtwo Showdown Lobby Backdrop */
-.lobby-stage{
-  position:relative;min-height:calc(100vh - 64px);width:100%;
-  display:flex;align-items:stretch;overflow:hidden;
-  background:
-    radial-gradient(ellipse 60% 70% at 72% 40%, rgba(168,85,247,.38), transparent 68%),
-    radial-gradient(ellipse 52% 60% at 86% 24%, rgba(250,204,21,.28), transparent 62%),
-    radial-gradient(ellipse 70% 80% at 25% 50%, rgba(15,23,42,.92), rgba(10,16,38,.78)),
-    linear-gradient(135deg,#070d1f 0%,#122047 45%,#1d1140 100%);
-}
-
-/* Diagonal Golden / Electric Speed Rays inspired by Showdown lobby */
-.speed-rays{
-  position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden;
-  background:
-    linear-gradient(128deg, transparent 22%, rgba(250,204,21,.16) 23.2%, transparent 24.5%),
-    linear-gradient(128deg, transparent 48%, rgba(56,189,248,.18) 49%, transparent 51%),
-    linear-gradient(128deg, transparent 62%, rgba(253,224,71,.28) 63.1%, rgba(255,255,255,.45) 63.4%, transparent 64.5%),
-    repeating-radial-gradient(circle at 68% 44%, rgba(255,255,255,.04) 0 2px, transparent 2px 34px);
-}
-.starfield{
-  position:absolute;inset:0;pointer-events:none;z-index:1;
-  background-image:
-    radial-gradient(circle at 12% 24%, rgba(255,255,255,.65) 1px, transparent 2px),
-    radial-gradient(circle at 48% 14%, rgba(253,224,71,.8) 1.5px, transparent 3px),
-    radial-gradient(circle at 64% 68%, rgba(125,211,252,.75) 1.5px, transparent 3px),
-    radial-gradient(circle at 82% 82%, rgba(216,180,254,.85) 1.5px, transparent 3px),
-    radial-gradient(circle at 92% 16%, rgba(255,255,255,.8) 1.5px, transparent 3px),
-    radial-gradient(circle at 32% 88%, rgba(255,255,255,.45) 1px, transparent 2px);
-}
-
-/* Creative Epic Pokémon Artwork Layer (Right Side) */
-.hero-art-layer{
-  position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden;
-}
-.art-poke{
-  position:absolute;object-fit:contain;
-  transition:opacity .5s ease, transform .5s ease;
-  user-select:none;
-}
-.art-primary{
-  right:2%;top:4%;width:min(49vw,540px);height:min(82vh,560px);
-  filter:drop-shadow(0 0 42px rgba(250,204,21,.55)) drop-shadow(0 18px 28px rgba(0,0,0,.65));
-  animation:heroFloat 5.2s ease-in-out infinite;
-}
-.art-secondary{
-  right:24%;bottom:-4%;width:min(38vw,420px);height:min(68vh,450px);
-  filter:drop-shadow(0 0 38px rgba(168,85,247,.7)) drop-shadow(0 18px 30px rgba(0,0,0,.72));
-  animation:heroFloat 4.6s ease-in-out infinite;
-  animation-delay:-2.1s;
-}
-.art-accent{
-  left:28%;top:-6%;width:min(28vw,310px);opacity:.26;
-  filter:drop-shadow(0 0 30px rgba(56,189,248,.65));
-  animation:heroFloat 6.4s ease-in-out infinite;
-  animation-delay:-1.2s;
-}
-@keyframes heroFloat{
-  0%,100%{transform:translateY(0)}
-  50%{transform:translateY(-10px)}
-}
-
-/* Left Showdown-Style Readability Vignette */
-.left-scrim{
-  position:absolute;inset:0;pointer-events:none;z-index:3;
-  background:linear-gradient(90deg, rgba(7,13,31,.88) 0%, rgba(10,18,40,.72) 32%, rgba(10,18,40,.14) 60%, transparent 100%);
-}
-
-/* Classic Showdown Left Control Column */
-.lobby-content{
-  position:relative;z-index:10;width:100%;max-width:1360px;margin:0 auto;
-  padding:22px 24px 30px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;
-}
-.ps-column{width:340px;max-width:100%;display:flex;flex-direction:column;gap:14px;align-self:flex-start}
-.ps-panel{
-  background:rgba(15,23,42,.56);border:1px solid rgba(148,163,184,.28);
-  border-radius:10px;padding:12px 13px;backdrop-filter:blur(8px);
-  box-shadow:0 8px 26px rgba(0,0,0,.4);
-}
-.ps-label{display:block;font-size:12px;font-weight:bold;color:#f8fafc;text-shadow:0 1px 3px #000;margin-bottom:5px}
-.ps-select{
-  width:100%;padding:8px 10px;font-size:13.5px;font-weight:bold;
-  background:linear-gradient(180deg,#f8fafc,#e2e8f0);color:#0f172a;
-  border:1.5px solid #64748b;border-radius:5px;box-shadow:0 2px 5px rgba(0,0,0,.28);
-}
-
-/* Team Preview Slot Bar (6 Sprites or ? Slots) */
-.team-preview-box{
-  display:flex;flex-direction:column;align-items:center;gap:4px;
-  background:rgba(241,245,249,.26);border:1px solid rgba(255,255,255,.32);
-  border-radius:6px;padding:7px 8px;margin-top:4px;text-decoration:none;color:#fff;
-  transition:background .15s;
-}
-.team-preview-box:hover{background:rgba(241,245,249,.38)}
-.team-preview-title{font-size:11.5px;font-weight:bold;color:#fff;text-shadow:0 1px 3px #000}
-.team-slots-row{display:flex;gap:5px;justify-content:center;align-items:center;flex-wrap:nowrap}
-.t-slot{
-  width:42px;height:36px;display:grid;place-items:center;border-radius:5px;
-  background:rgba(15,23,42,.38);border:1px solid rgba(255,255,255,.22);
-  font-size:18px;font-weight:900;color:#e2e8f0;text-shadow:0 1px 3px #000;
-}
-.t-slot img{width:40px;height:34px;object-fit:contain;image-rendering:pixelated}
-
-.ps-check{
-  display:flex;align-items:center;gap:7px;font-size:12px;color:#f1f5f9;
-  text-shadow:0 1px 3px #000;margin-top:8px;cursor:pointer;
-}
-.ps-check input{accent-color:#f59e0b;width:15px;height:15px}
-
-/* Iconic Glossy Golden Showdown "Battle!" Button */
-.btn-battle{
-  width:100%;display:block;text-align:center;text-decoration:none;
-  margin-top:10px;padding:12px 16px;border-radius:7px;cursor:pointer;
-  background:linear-gradient(180deg,#fbd38d 0%,#f59e0b 52%,#d97706 100%);
-  border:2px solid #b45309;color:#fff;
-  box-shadow:0 4px 14px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.7);
-  transition:transform .12s, filter .12s;
-}
-.btn-battle:hover{transform:translateY(-2px);filter:brightness(1.06)}
-.btn-battle strong{display:block;font-size:21px;font-weight:900;letter-spacing:.3px;text-shadow:0 2px 3px rgba(120,53,15,.85)}
-.btn-battle span{display:block;font-size:11px;font-weight:bold;color:#fff7ed;text-shadow:0 1px 2px rgba(120,53,15,.85)}
-
-/* Glossy Showdown-Style Colored Navigation Buttons */
-.ps-menu-group{display:flex;flex-direction:column;gap:8px}
-.ps-btn{
-  display:block;width:100%;text-align:center;text-decoration:none;
-  padding:9px 14px;border-radius:6px;font-size:14px;font-weight:800;color:#fff;
-  text-shadow:0 1px 3px rgba(0,0,0,.55);
-  border:1.5px solid rgba(0,0,0,.45);
-  box-shadow:0 3px 8px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.42);
-  transition:transform .12s, filter .12s;
-}
-.ps-btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
-.ps-btn.coral{background:linear-gradient(180deg,#f87171,#dc2626 55%,#b91c1c)}
-.ps-btn.teal{background:linear-gradient(180deg,#67e8f9,#06b6d4 55%,#0e7490)}
-.ps-btn.bronze{background:linear-gradient(180deg,#d6a87c,#a6754f 55%,#7c5234)}
-.ps-btn.sky{background:linear-gradient(180deg,#7dd3fc,#0ea5e9 55%,#0369a1)}
-.ps-btn.steel{background:linear-gradient(180deg,#94a3b8,#475569 55%,#334155)}
-.ps-btn.indigo{background:linear-gradient(180deg,#a78bfa,#6d28d9 55%,#4c1d95)}
-
-/* Subtle Bottom-Right Meta Threats Pill (Does Not Block Arceus/Mewtwo!) */
-.meta-pill-card{
-  background:rgba(10,16,36,.72);border:1px solid rgba(125,211,252,.35);
-  border-radius:10px;padding:10px 13px;backdrop-filter:blur(8px);
-  max-width:440px;margin-left:auto;box-shadow:0 8px 24px rgba(0,0,0,.48);
-}
-.meta-pill-head{
-  display:flex;justify-content:space-between;align-items:center;gap:10px;
-  font-size:11px;font-weight:bold;color:#bae6fd;margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px;
-}
+#lobbyStage{min-height:calc(100vh - var(--pp-header-height))}
+.hero-art-layer{position:relative;pointer-events:none;overflow:hidden;min-height:300px}
+.art-poke{position:absolute;object-fit:contain;transition:opacity .5s ease, transform .5s ease;user-select:none}
+.art-primary{right:2%;top:4%;width:min(49vw,540px);height:min(82vh,560px);animation:heroFloat 5.2s ease-in-out infinite}
+.art-secondary{right:24%;bottom:-4%;width:min(38vw,420px);height:min(68vh,450px);animation:heroFloat 4.6s ease-in-out infinite;animation-delay:-2.1s}
+.art-accent{left:28%;top:-6%;width:min(28vw,310px);opacity:.26;animation:heroFloat 6.4s ease-in-out infinite;animation-delay:-1.2s}
+@keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.pp-meta-pill{background:var(--pp-surface-alt);border:1px solid var(--pp-border);border-radius:var(--pp-radius-lg);padding:14px;margin-top:16px}
+.pp-meta-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11px;font-weight:700;color:var(--pp-accent);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
 .meta-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.meta-mon{
-  display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:bold;color:#fff;
-  padding:2px 7px 2px 3px;border-radius:99px;background:rgba(30,41,59,.85);border:1px solid rgba(148,163,184,.35);
-}
-.meta-mon img{width:22px;height:20px;object-fit:contain;image-rendering:pixelated}
-.bg-switcher{display:flex;gap:4px;align-items:center;margin-top:7px;font-size:10px;color:#94a3b8}
-.bg-switcher button{
-  padding:2px 7px;font-size:10px;border-radius:4px;cursor:pointer;font-weight:bold;
-  background:rgba(30,41,59,.8);border:1px solid rgba(148,163,184,.35);color:#e2e8f0;
-}
-.bg-switcher button.active{background:#0ea5e9;border-color:#7dd3fc;color:#fff}
-
+.meta-mon{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:bold;color:var(--pp-text);padding:2px 7px 2px 3px;border-radius:99px;background:var(--pp-panel);border:1px solid var(--pp-border)}
+.meta-mon img{width:22px;height:20px;object-fit:contain;image-rendering:pixelated;flex-shrink:0}
+.bg-switcher{display:flex;gap:4px;align-items:center;margin-top:8px;font-size:10px;color:var(--pp-text-muted)}
+.bg-switcher button{padding:3px 8px;font-size:10px;border-radius:4px;cursor:pointer;font-weight:bold;background:transparent;border:1px solid var(--pp-border);color:var(--pp-text)}
+.bg-switcher button.active{background:var(--pp-accent-dim);border-color:var(--pp-accent);color:#ffffff}
 @media(max-width:860px){
   .art-primary{right:-8%;top:8%;width:72vw;opacity:.55}
   .art-secondary{right:18%;bottom:4%;width:60vw;opacity:.48}
   .art-accent{display:none}
-  .lobby-content{padding:14px 12px 24px;flex-direction:column;align-items:stretch}
-  .ps-column{width:100%}
-  .meta-pill-card{max-width:100%;margin-left:0}
 }
 @media(max-width:600px){
-  header.ps-topbar{padding:6px 10px}
   .logo{width:40px;height:40px}
-  .brand-title b{font-size:16px}
-  .ps-tabs{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-  .ps-tabs::-webkit-scrollbar{display:none}
-  .ps-tabs a{flex-shrink:0;padding:6px 9px;font-size:11px;border-radius:5px;margin-bottom:0 !important}
 }
 </style>
 </head>
 <body>
-<header class="ps-topbar">
-  <a class="brand" href="/">
-    <div class="logo"><img src="/static/art/captain-pikachu-3d.png" alt="Captain Pikachu PokémonPilot Logo"></div>
-    <div class="brand-title">
-      <b>PokémonPilot</b>
-      <small>Competitive Showdown Suite</small>
-    </div>
+<nav class="pp-navbar">
+  <a class="pp-brand" href="/">
+    <div class="pp-brand-logo"><img src="/static/art/captain-pikachu-3d.png" alt="Captain Pikachu PokémonPilot Logo"></div>
+    <div class="pp-brand-text"><b>PokémonPilot</b><span>Competitive Showdown Suite</span></div>
   </a>
-  <nav class="ps-tabs">
-    <a href="/" class="active">🏠 Home</a>
-    <a href="/my-teams">💾 My Teams</a>
-    <a href="/team">Team Builder</a>
-    <a href="/generator">Generator</a>
-    <a href="/pvp-arena">🌐 Online PvP</a>
-    <a href="/arena">Arena AI</a>
-    <a href="/calculator">Calc</a>
-    <a href="/replay-analyzer">Replays</a>
-    <a href="/analytics">Stats</a>
-    <a href="/settings">⚙</a>
-    <button type="button" id="ppInstallAppBtn" hidden onclick="window.PPInstallApp && window.PPInstallApp()" style="padding:6px 10px;border-radius:6px;border:1px solid #0284c7;background:#0ea5e9;color:#fff;font-size:11.5px;font-weight:bold;cursor:pointer">📲 Install App</button>
-  </nav>
-</header>
-
-<main class="lobby-stage" id="lobbyStage">
-  <div class="speed-rays"></div>
-  <div class="starfield"></div>
-  <div class="hero-art-layer" id="heroArt">
-    <img class="art-poke art-accent" src="/static/art/rayquaza.webp" loading="lazy" decoding="async" alt="Rayquaza">
-    <img class="art-poke art-primary" src="/static/art/arceus.webp" decoding="async" alt="Arceus">
-    <img class="art-poke art-secondary" src="/static/art/mewtwo.webp" loading="lazy" decoding="async" alt="Mewtwo">
+  <div class="pp-nav">
+    <a href="/" class="active"><span class="pp-icon">🏠</span>Home</a>
+    <a href="/my-teams"><span class="pp-icon">💾</span>My Teams</a>
+    <a href="/team"><span class="pp-icon">✎</span>Team Builder</a>
+    <a href="/generator"><span class="pp-icon">⚡</span>AI Generator</a>
+    <a href="/pvp-arena"><span class="pp-icon">🌐</span>Online PvP</a>
+    <a href="/arena"><span class="pp-icon">⚔</span>Arena AI</a>
+    <a href="/calculator"><span class="pp-icon">🧮</span>Calc</a>
+    <a href="/analytics"><span class="pp-icon">📊</span>Stats</a>
+    <a href="/settings"><span class="pp-icon">⚙</span>Settings</a>
   </div>
-  <div class="left-scrim"></div>
+  <div class="pp-nav-spacer"></div>
+  <button type="button" class="pp-theme-btn" id="ppThemeBtn" onclick="window.PPTheme && window.PPTheme.toggle()">Theme</button>
+  <button type="button" id="ppInstallAppBtn" class="pp-install-btn" onclick="window.PPInstallApp && window.PPInstallApp()" hidden>📲 Install App</button>
+</nav>
 
-  <div class="lobby-content">
-    <div class="ps-column">
-      <!-- Classic Showdown Battle Box -->
-      <div class="ps-panel">
-        <label class="ps-label" for="homeFormat">Format:</label>
-        <select id="homeFormat" class="ps-select" onchange="onFormatChange()">
+<main class="pp-page pp-container pp-main">
+  <section class="pp-section pp-two-col">
+    <div class="pp-panel pp-box pp-flex-col">
+      <div class="pp-section-head">
+        <h2 class="pp-section-title">Battle Lobby</h2>
+      </div>
+      <div class="pp-field pp-mb-12">
+        <label class="pp-label" for="homeFormat">Format</label>
+        <select id="homeFormat" class="pp-select" onchange="onFormatChange()">
           <option value="gen9ou">[Gen 9] OU</option>
           <option value="gen9nationaldex">[Gen 9] National Dex OU</option>
         </select>
-
-        <label class="ps-label" style="margin-top:9px">Team:</label>
-        <a href="/team" class="team-preview-box" id="teamBox">
-          <div class="team-preview-title" id="teamTitle">Random sample team</div>
-          <div class="team-slots-row" id="teamSlots">
-            <span class="t-slot">?</span><span class="t-slot">?</span><span class="t-slot">?</span>
-            <span class="t-slot">?</span><span class="t-slot">?</span><span class="t-slot">?</span>
+      </div>
+      <div class="pp-field pp-mb-12">
+        <label class="pp-label">Active Team</label>
+        <a href="/team" class="pp-card pp-d-flex pp-items-center pp-gap-12" id="teamBox">
+          <div class="pp-sprite pp-sprite-sm"><span class="pp-icon">?</span></div>
+          <div class="pp-flex-col">
+            <div class="pp-text-lg pp-font-bold" id="teamTitle">Random sample team</div>
+            <div class="pp-text-sm pp-text-muted">Click to edit your team</div>
+          </div>
+          <div class="pp-team-slots-row pp-flex pp-gap-4" id="teamSlots">
+            <span class="pp-sprite pp-sprite-sm">?</span><span class="pp-sprite pp-sprite-sm">?</span><span class="pp-sprite pp-sprite-sm">?</span>
+            <span class="pp-sprite pp-sprite-sm">?</span><span class="pp-sprite pp-sprite-sm">?</span><span class="pp-sprite pp-sprite-sm">?</span>
           </div>
         </a>
-
-        <label class="ps-check">
-          <input type="checkbox" id="chkNoSpec" checked>
-          <span>Don't allow spectators (Live Coach privacy)</span>
-        </label>
-
-        <a href="/arena" class="btn-battle" id="battleBtn">
-          <strong>Battle!</strong>
-          <span>Enter Animated PvP Arena</span>
-        </a>
       </div>
-
-      <!-- Primary Showdown Menu Stack -->
-      <div class="ps-panel ps-menu-group">
-        <a href="/team" class="ps-btn coral">Teambuilder</a>
-        <a href="/generator" class="ps-btn teal">AI Team Generator</a>
-        <a href="/lab" class="ps-btn indigo">Team Laboratory</a>
+      <label class="pp-check pp-flex pp-items-center pp-gap-8 pp-mb-12">
+        <input type="checkbox" id="chkNoSpec" checked style="width:auto">
+        <span>Don't allow spectators (Live Coach privacy)</span>
+      </label>
+      <a href="/arena" class="pp-btn pp-btn-primary pp-w-full pp-mb-8" id="battleBtn">
+        <strong>Battle!</strong><span style="display:block;font-size:11px;color:rgba(255,255,255,0.9)">Enter Animated PvP Arena</span>
+      </a>
+      <div class="pp-section-head pp-mt-16">
+        <span class="pp-title">Quick Tools</span>
       </div>
-
-      <!-- Secondary Tools Stack -->
-      <div class="ps-panel ps-menu-group">
-        <a href="/battle-assistant" class="ps-btn indigo">Battle Assistant</a>
-        <a href="/calculator" class="ps-btn bronze">Damage Calculator</a>
-        <a href="/analytics" class="ps-btn sky">Meta Stats & Tracker</a>
-        <a href="/replay-analyzer" class="ps-btn steel">Replay Analyzer</a>
-        <a href="/scouting" class="ps-btn steel">Opponent Scouting</a>
-        <a href="/compare" class="ps-btn steel">Compare Teams & Settings</a>
-        <a href="/account" class="ps-btn indigo">Discord Bot & Account Sync</a>
+      <div class="pp-flex pp-gap-8 pp-flex-wrap">
+        <a href="/team" class="pp-btn pp-btn-ghost pp-flex-1">Teambuilder</a>
+        <a href="/generator" class="pp-btn pp-btn-ghost pp-flex-1">AI Team Generator</a>
+        <a href="/lab" class="pp-btn pp-btn-ghost pp-flex-1">Team Laboratory</a>
+        <a href="/calculator" class="pp-btn pp-btn-ghost pp-flex-1">Damage Calculator</a>
+        <a href="/battle-assistant" class="pp-btn pp-btn-ghost pp-flex-1">Battle Assistant</a>
+        <a href="/analytics" class="pp-btn pp-btn-ghost pp-flex-1">Meta Stats</a>
       </div>
     </div>
 
-    <!-- Bottom-Right Compact Meta Ticker & Wallpaper Theme Switcher -->
-    <div class="meta-pill-card">
-      <div class="meta-pill-head">
-        <span id="metaTitle">Gen 9 OU Top Threats</span>
-        <span id="metaBattles"></span>
+    <aside class="pp-panel pp-box">
+      <div class="pp-meta-pill">
+        <div class="pp-meta-head">
+          <span id="metaTitle">Gen 9 OU Top Threats</span>
+          <span id="metaBattles"></span>
+        </div>
+        <div class="meta-row" id="metaThreats">
+          <span style="font-size:11px;color:var(--pp-text-muted)">Loading live ladder data…</span>
+        </div>
+        <div class="bg-switcher pp-mt-12">
+          <span>Wallpaper:</span>
+          <button type="button" class="active" data-bg="arceus-mewtwo" onclick="setHeroBG('arceus-mewtwo', this)">Arceus &amp; Mewtwo</button>
+          <button type="button" data-bg="mewtwo-rayquaza" onclick="setHeroBG('mewtwo-rayquaza', this)">Mewtwo &amp; Rayquaza</button>
+          <button type="button" data-bg="arceus-rayquaza" onclick="setHeroBG('arceus-rayquaza', this)">Arceus &amp; Rayquaza</button>
+        </div>
       </div>
-      <div class="meta-row" id="metaThreats">
-        <span style="font-size:11px;color:#cbd5e1">Loading live ladder data...</span>
-      </div>
-      <div class="bg-switcher">
-        <span>Wallpaper:</span>
-        <button type="button" class="active" data-bg="arceus-mewtwo" onclick="setHeroBG('arceus-mewtwo', this)">Arceus &amp; Mewtwo</button>
-        <button type="button" data-bg="mewtwo-rayquaza" onclick="setHeroBG('mewtwo-rayquaza', this)">Mewtwo &amp; Rayquaza</button>
-        <button type="button" data-bg="arceus-rayquaza" onclick="setHeroBG('arceus-rayquaza', this)">Arceus &amp; Rayquaza</button>
-      </div>
-    </div>
-  </div>
+    </aside>
+  </section>
 </main>
+
+<div class="hero-art-layer" id="heroArt">
+  <img class="art-poke art-accent" src="/static/art/rayquaza.webp" loading="lazy" decoding="async" alt="Rayquaza">
+  <img class="art-poke art-primary" src="/static/art/arceus.webp" decoding="async" alt="Arceus">
+  <img class="art-poke art-secondary" src="/static/art/mewtwo.webp" loading="lazy" decoding="async" alt="Mewtwo">
+</div>
 
 <script>
 let spriteMap = {};
@@ -375,9 +182,9 @@ function renderSavedTeamPreview(){
     titleEl.textContent = `Your Active Team (${mons.length}/6) — Click to Edit`;
     slotsEl.innerHTML = Array.from({length: 6}, (_, i) => {
       const p = mons[i];
-      if (!p) return `<span class="t-slot">?</span>`;
+      if (!p) return `<span class="pp-sprite pp-sprite-sm">?</span>`;
       const sl = p.sprite || slugOf(p.name || p.species);
-      return `<span class="t-slot" title="${esc(p.name || p.species)}"><img src="${spriteURL(sl)}" alt="" onerror="this.style.display='none'"></span>`;
+      return `<span class="pp-sprite pp-sprite-sm" title="${esc(p.name || p.species)}"><img src="${spriteURL(sl)}" alt="" onerror="this.style.display='none'"></span>`;
     }).join("");
   } catch {}
 }
@@ -390,10 +197,10 @@ async function loadMeta(){
     document.getElementById("metaBattles").textContent = d.battles ? `${Number(d.battles).toLocaleString()} battles` : "";
     const top = (d.top_threats || []).slice(0, 6);
     document.getElementById("metaThreats").innerHTML = top.map(t =>
-      `<span class="meta-mon"><img src="${spriteURL(slugOf(t.name))}" alt="" onerror="this.style.display='none'">${esc(t.name)} <small style="color:#93c5fd">${Number(t.usage||0).toFixed(0)}%</small></span>`
+      `<span class="meta-mon"><img src="${spriteURL(slugOf(t.name))}" alt="" onerror="this.style.display='none'">${esc(t.name)} <small style="color:var(--pp-text-dim)">${Number(t.usage||0).toFixed(0)}%</small></span>`
     ).join("");
   } catch {
-    document.getElementById("metaThreats").innerHTML = `<span style="font-size:11px;color:#94a3b8">Local data ready.</span>`;
+    document.getElementById("metaThreats").innerHTML = `<span style="font-size:11px;color:var(--pp-text-dim)">Local data ready.</span>`;
   }
 }
 
