@@ -1102,7 +1102,9 @@ async function loadRankedTeams() {
   }
 }
 
+let isGenerating = false;
 async function generateTeams() {
+  if (isGenerating) return;
   if (selectedFormatEntry && selectedFormatEntry.status === "unavailable") {
     showError(`${selectedFormatEntry.label} is unavailable in pokemon-showdown@0.11.11. Choose a verified alternative.`);
     return;
@@ -1110,6 +1112,7 @@ async function generateTeams() {
   const fmt = formatSelect.value;
   const isRand = selectedFormatEntry && (selectedFormatEntry.isRandom || selectedFormatEntry.engine_type === "showdown_random");
   const count = Number(countSelect.value) || 3;
+  isGenerating = true;
   generateBtn.disabled = true;
   generateBtn.innerHTML = `<span class="spinner"></span>${isRand ? "Rolling Random Sets..." : "Building Best Teams..."}`;
   statusText.textContent = isRand
@@ -1152,6 +1155,7 @@ async function generateTeams() {
     statusText.textContent = "Generation failed.";
     toast(err.message, true);
   } finally {
+    isGenerating = false;
     applyModeUI(selectedFormatEntry);
   }
 }
@@ -1203,6 +1207,10 @@ function renderTeams() {
     const winCons = Array.isArray(team.win_conditions) && team.win_conditions.length
       ? team.win_conditions
       : (team.strategy?.win_conditions || (team.strategy?.win_condition ? [team.strategy.win_condition] : []));
+    const qualityWarnings = team.quality_warnings || s.quality_warnings || [];
+    const criteria = team.criteria || s.criteria || {};
+    const criteriaKeys = Object.keys(criteria);
+    const sevColor = (sev) => sev === "critical" ? "#f87171" : (sev === "error" ? "#fb923c" : "#fbbf24");
 
     return `
       <article class="team-card">
@@ -1248,6 +1256,25 @@ function renderTeams() {
           ${barHTML("Speed", s.speed)}
           ${barHTML("Roles", s.roles)}
         </div>
+
+        ${criteriaKeys.length ? `
+          <details style="margin-top:6px;background:rgba(15,23,42,.45);border:1px solid #3c485e;border-radius:5px;padding:6px 9px;font-size:11px;color:#cbd5e1">
+            <summary style="cursor:pointer;color:#93c5fd;font-weight:bold">14-Criterion Scoring Breakdown</summary>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 12px;margin-top:5px">
+              ${criteriaKeys.map(ck => {
+                const c = criteria[ck] || {};
+                return `<div><b>${escapeHTML(c.label || ck.replace(/_/g, " "))}</b>: ${c.score ?? 0}/100 <span style="color:#94a3b8">(weight ${c.weight ?? 0}%)</span><div style="color:#94a3b8">${escapeHTML(c.reason || "")}</div></div>`;
+              }).join("")}
+            </div>
+          </details>` : ""}
+
+        ${qualityWarnings.length ? `
+          <div style="margin-top:6px;padding:7px 10px;border-radius:5px;background:rgba(120,53,15,.25);border:1px solid #b45309;font-size:11px;color:#fde68a">
+            <b style="color:#fbbf24">Team Quality Checker (${qualityWarnings.length} finding${qualityWarnings.length === 1 ? "" : "s"})</b>
+            <ul style="margin:4px 0 0;padding-left:17px;line-height:1.45">
+              ${qualityWarnings.map(w => `<li style="margin-bottom:3px"><span style="color:${sevColor(w.severity)}">${escapeHTML(w.message || "")}</span>${w.recommendation ? `<div style="color:#fcd34d">${escapeHTML(w.recommendation)}</div>` : ""}${w.pokemon ? `<span style="color:#94a3b8"> — ${escapeHTML(w.pokemon)}</span>` : ""}</li>`).join("")}
+            </ul>
+          </div>` : ""}
 
         <div class="pokemon-grid">
           ${(team.pokemon || []).map((p, pIdx) => {
@@ -1308,6 +1335,7 @@ function renderTeams() {
         ${(team.strategy || winCons.length) ? `
           <div style="margin-top:8px;padding:9px 12px;border-radius:5px;background:rgba(30,41,59,.68);border:1px solid #4c6485;font-size:11.5px;color:#dce8fa;line-height:1.45">
             <div><b style="color:#93c5fd">Game Plan:</b> ${escapeHTML(typeof team.strategy === "string" ? team.strategy : (team.strategy?.game_plan || ""))}</div>
+            ${typeof team.strategy === "object" && team.strategy ? ["weather_plan", "terrain_plan", "mega_plan", "z_move_plan"].filter(k => team.strategy[k]).map(k => `<div style="margin-top:3px"><b style="color:#c4b5fd">${k === "z_move_plan" ? "Z-Move Plan" : k.replace("_plan", "").replace(/^./, c => c.toUpperCase()) + " Plan"}:</b> ${escapeHTML(team.strategy[k])}</div>`).join("") : ""}
             ${winCons.length ? `<div style="margin-top:4px"><b style="color:#86efac">Win Conditions:</b><ul style="margin:2px 0 0;padding-left:18px">${winCons.map(wc => `<li>${escapeHTML(wc)}</li>`).join("")}</ul></div>` : ""}
             ${(team.recommended_leads || []).length ? `<div style="margin-top:4px"><b style="color:#fcd34d">Recommended Leads:</b> ${team.recommended_leads.map(l => `${escapeHTML(l.species)} (${escapeHTML(l.reason)})`).join(" · ")}</div>` : ""}
             ${(team.weaknesses || []).length ? `<div style="margin-top:3px"><b style="color:#fca5a5">Weaknesses:</b> ${team.weaknesses.map(w => typeof w === "string" ? escapeHTML(w) : `${escapeHTML(w.type)} (${w.weak_count} weak)`).join(", ")}</div>` : ""}

@@ -649,14 +649,17 @@ def competitive_update():
 
 @app.route("/api/generator/formats", methods=["GET"])
 def generator_formats():
-    from engine.multiformat_generator import list_generator_formats
-    mf = list_generator_formats()
-    if mf:
-        return jsonify(mf)
-    return jsonify([
-        {"id": format_id, "label": label}
-        for format_id, label in SUPPORTED_FORMATS.items()
-    ])
+    from engine.generator_catalog import get_generator_catalog
+    cat = get_generator_catalog()
+    # Return the full catalog; the frontend selector uses categories + formats arrays
+    return jsonify({
+        "categories": cat["categories"],
+        "formats": cat["formats"],
+        "totalFormats": cat["totalFormats"],
+        "supportedCount": cat["supportedCount"],
+        "unsupportedCount": cat["unsupportedCount"],
+        "unavailableRequested": cat["unavailableRequested"],
+    })
 
 
 @app.route("/api/generator/mandatory-formats", methods=["GET"])

@@ -25,6 +25,34 @@ from engine.team_analyzer import (
 from engine.team_evaluator import get_multiplier
 from engine.team_reconstructor import reconstructed_to_showdown_paste
 from engine.team_validator import validate_team
+from engine.battle_intelligence import (
+    ALL_TYPES as BI_ALL_TYPES,
+    TERRAIN_NAMES,
+    TERRAIN_SETTER_ABILITIES,
+    WEATHER_NAMES,
+    WEATHER_SETTER_ABILITIES,
+    base_species_name,
+    check_team_quality,
+    derive_context,
+    effective_mon,
+    evaluate_ability,
+    evaluate_item,
+    evaluate_move,
+    get_item,
+    get_move,
+    get_species,
+    infer_roles,
+    is_z_crystal,
+    mega_stone_for_forme,
+    mega_stone_for_forme_map,
+    mega_stone_info,
+    normalize_key as bi_norm,
+    pick_best_ability,
+    pick_best_item,
+    score_team_intelligence,
+    select_best_moves,
+    z_move_for_mon,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 STATS_DIR = ROOT / "data" / "competitive" / "stats"
@@ -350,10 +378,44 @@ def _recommend_fallback_item(d_info, moves, rule_flags, excl_items=()):
     return candidates[0][0], candidates[0][1]
 
 
-def _build_mon_set(species, stats_pokemon, dex, rule_flags, used_items=None, rng=None, vary=False, is_doubles=False, force_item=None):
+def _build_mon_set(
+    species, stats_pokemon, dex, rule_flags, used_items=None, rng=None, vary=False,
+    is_doubles=False, force_item=None, fmt_info=None, playstyle="any", partial_team=None,
+):
+    """Build an intelligent, format-legal set using Showdown mechanics + usage priors."""
+    fmt_info = dict(fmt_info or {})
+    fmt_info.setdefault("allowMega", bool(rule_flags.get("allowMega", False)))
+    fmt_info.setdefault("allowZ", bool(rule_flags.get("allowZ", False)))
+    fmt_info.setdefault("gameType", "doubles" if is_doubles else "singles")
+    fmt_info.setdefault("name", "this format")
+    fmt_info.setdefault("shortName", fmt_info.get("name"))
+    sp_data = get_species(species) or {}
+    is_mega_species = bool(sp_data and ("-Mega" in str(species) or str(sp_data.get("forme") or "").startswith("Mega")))
+    team_members_pre = list(partial_team or [])
+    team_has_mega = any(
+        (m.get("is_mega") or mega_stone_info(m.get("item") or "") or "-Mega" in str(m.get("species") or ""))
+        for m in team_members_pre
+    )
+    team_has_z = any(is_z_crystal(m.get("item") or "") for m in team_members_pre)
+    # Never construct Mega sets in formats that disallow Mega Evolution or when the team already has a Mega user.
+    if is_mega_species and (not fmt_info.get("allowMega") or team_has_mega):
+        base_sp = base_species_name(species)
+        species = base_sp
+        sp_data = get_species(species) or {}
+        is_mega_species = False
     d_info = dex.get(_normalize_key(species), {})
     canon = d_info.get("name") or species
-    rec = stats_pokemon.get(canon) or stats_pokemon.get(species) or {}
+    if is_mega_species:
+        base_canon = base_species_name(species)
+        base_info = dex.get(_normalize_key(base_canon), {})
+        canon = base_info.get("name") or base_canon
+        stats_key = species
+        rec = stats_pokemon.get(species) or stats_pokemon.get(canon) or {}
+        base_dex_info = base_info
+    else:
+        stats_key = canon
+        rec = stats_pokemon.get(canon) or stats_pokemon.get(species) or {}
+        base_dex_info = d_info
     allow_tera = bool(rule_flags.get("allowTera", False))
     allow_ab = rule_flags.get("allowAbilities", True) is not False
     allow_items = rule_flags.get("allowItems", True) is not False
@@ -362,206 +424,241 @@ def _build_mon_set(species, stats_pokemon, dex, rule_flags, used_items=None, rng
     max_lv = int(rule_flags.get("maxLevel") or 100)
     lv = min(default_lv, max_lv)
     ev_limit = rule_flags.get("evLimit", 510)
-
-    excl_items = used_items if (item_clause and used_items) else ()
-    abilities_map = d_info.get("abilities") or {}
-    default_ab = next(iter(abilities_map.values()), "") if isinstance(abilities_map, dict) else ""
-    ability = (_weighted_pick(rec.get("abilities"), rng=rng if vary else None, top_k=2) or default_ab) if allow_ab else ""
+    excl_items = list(used_items) if (item_clause and used_items) else []
+    stone = mega_stone_for_forme(species) if is_mega_species else None
+    if is_mega_species and not allow_items:
+        # Mega Evolution requires the stone; fall back to the base forme in itemless formats.
+        species = canon
+        d_info = base_dex_info or d_info
+        rec = stats_pokemon.get(canon) or rec
+        is_mega_species = False
+        stone = None
+        stats_key = canon
+    effective_fmt = dict(fmt_info)
+    if is_doubles:
+        effective_fmt["gameType"] = "doubles"
+    # Base ability / item drafts so move scoring can see Mega / Z context
+    abilities_map = rec.get("abilities") or {}
+    dex_abilities = list((base_dex_info.get("abilities") or {}).values()) if isinstance(base_dex_info.get("abilities"), dict) else []
+    provisional_ability = next(iter(abilities_map), "") if isinstance(abilities_map, dict) and abilities_map else (dex_abilities[0] if dex_abilities else "")
+    if is_mega_species:
+        post_abilities = [a for a in ((get_species(species) or {}).get("abilities") or {}).values() if a]
+        provisional_ability = post_abilities[0] if post_abilities else provisional_ability
+    items_map = rec.get("items") or {}
+    ranked_items = [k for k, _ in sorted(items_map.items(), key=lambda kv: -float(kv[1] or 0)) if k and k.lower() != "nothing"]
+    focal_items = []
+    if stone:
+        focal_items = [stone]
+    else:
+        if ranked_items:
+            if not ((team_has_mega and mega_stone_info(ranked_items[0])) or (team_has_z and is_z_crystal(ranked_items[0]))):
+                focal_items.append(ranked_items[0])
+        if fmt_info.get("allowZ") and not team_has_z:
+            for it_name in ranked_items[:6]:
+                if is_z_crystal(it_name) and float(items_map.get(it_name) or 0) >= 0.10 and it_name not in focal_items:
+                    focal_items.append(it_name)
+                    break
+        if not focal_items:
+            focal_items = [None]
+    # Extra strategic item candidates (weather rocks, terrain extender, Booster Energy)
+    extra_items = []
+    if allow_items and "champions" not in str(fmt_info.get("id") or "").lower():
+        sel_abilities = {bi_norm(a) for a in (list(abilities_map.keys()) + [provisional_ability]) if a}
+        from engine.battle_intelligence import WEATHER_SETTER_ABILITIES, TERRAIN_SETTER_ABILITIES
+        rock_for = {"drizzle": "Damp Rock", "drought": "Heat Rock", "orichalcumpulse": "Heat Rock", "sandstream": "Smooth Rock", "snowwarning": "Icy Rock"}
+        for ab_key in sel_abilities:
+            if ab_key in rock_for:
+                extra_items.append(rock_for[ab_key])
+            if ab_key in TERRAIN_SETTER_ABILITIES:
+                extra_items.append("Terrain Extender")
+            if ab_key in ("protosynthesis", "quarkdrive"):
+                extra_items.append("Booster Energy")
+            if ab_key in ("swiftswim", "chlorophyll", "sandrush", "slushrush"):
+                extra_items.extend(["Life Orb", "Heavy-Duty Boots"])
+        extra_items.extend(["Heavy-Duty Boots", "Leftovers", "Life Orb"])
+    best_choice = None
+    for focal in focal_items:
+        draft = {
+            "species": canon, "name": canon, "item": focal or "",
+            "ability": provisional_ability, "moves": [],
+            "types": (sp_data or {}).get("types") or d_info.get("types") or [],
+            "baseStats": (sp_data or {}).get("baseStats") or d_info.get("baseStats") or {},
+        }
+        unit_team = list(partial_team or []) + [draft]
+        ctx_unit = derive_context(unit_team, playstyle)
+        # If this mon itself is the planned weather/terrain setter, give its own context
+        if playstyle in ("rain", "sun", "sand", "snow"):
+            ctx_unit["weather"] = ctx_unit.get("weather") or playstyle
+        moves, move_evals, _ = select_best_moves(
+            draft, rec, base_dex_info, ctx_unit, rule_flags, effective_fmt,
+            is_doubles=is_doubles,
+        )
+        if not moves:
+            fallback_moves = [
+                k for k, _ in sorted((rec.get("moves") or {}).items(), key=lambda kv: -float(kv[1] or 0))
+                if k and k.lower() != "nothing"
+            ][:4]
+            moves = fallback_moves
+        draft["moves"] = moves
+        item = ""
+        item_reason = ""
+        item_eval = {"score": 70.0, "warnings": [], "reasons": []}
+        if allow_items:
+            if force_item is not None:
+                item = force_item
+                item_eval = evaluate_item(draft, item, ctx_unit, effective_fmt, rule_flags, team=unit_team)
+                item_reason = (item_eval.get("reasons") or ["Format-legal competitive alternative selected to satisfy legality and Item Clause."])[0]
+            else:
+                item, item_reason, item_eval = pick_best_item(
+                    draft, rec, ctx_unit, rule_flags, effective_fmt,
+                    used_items=excl_items, forced_item=(stone if stone else None),
+                    extra_candidates=extra_items,
+                    block_mega=team_has_mega and not is_mega_species,
+                    block_z=team_has_z,
+                )
+                if item and not item_eval.get("reasons") and not item_eval.get("warnings"):
+                    if float(_prior_value(items_map, item) or 0) >= 0.05:
+                        item_reason = "Top competitive Smogon ladder held item aligned with this role."
+                if not item and not stone:
+                    item, item_reason = _recommend_fallback_item(base_dex_info, moves, rule_flags, excl_items=excl_items)
+            draft["item"] = item
+        else:
+            item_reason = "Held items are not available in this generation."
+        # Ability selection after moves/item so weather/terrain and item synergies are visible
+        if allow_ab:
+            # Use a context that includes the draft mon's own setter ability possibilities
+            ability, ability_reason, ability_eval = pick_best_ability(
+                draft, rec, base_dex_info, ctx_unit, rule_flags, effective_fmt, mode="mega" if is_mega_species else "auto",
+            )
+            if not ability:
+                ability = provisional_ability or (dex_abilities[0] if dex_abilities else "")
+                ability_reason = "Default legal ability for this species."
+                ability_eval = evaluate_ability(draft, ability, ctx_unit, None, effective_fmt, rule_flags)
+        else:
+            ability = ""
+            ability_reason = "Abilities do not exist in this generation."
+            ability_eval = {"ability": "", "score": 85.0, "warnings": [], "reasons": [ability_reason]}
+        draft["ability"] = ability
+        draft["item"] = item
+        # Final move evaluation with the selected item/ability so Z-move compatibility is exact
+        final_evals = {}
+        for mv_name in moves:
+            final_evals[mv_name] = evaluate_move(
+                mv_name, draft, derive_context(unit_team, playstyle),
+                team_moves=[m for m in moves if m != mv_name], usage_pct=_prior_value(rec.get("moves") or {}, mv_name),
+                is_doubles=is_doubles,
+            )
+        move_avg = sum(ev["score"] for ev in final_evals.values()) / max(1, len(final_evals))
+        if item and is_z_crystal(item) and not z_move_for_mon(draft).get("valid"):
+            combo_score = -100.0
+        else:
+            combo_score = move_avg * 0.62 + float(item_eval.get("score", 70.0)) * 0.38
+            # Small penalty for severe item/ability warnings
+            combo_score -= 12.0 * sum(1 for w in (item_eval.get("warnings") or []) if w.get("severity") in ("error", "critical"))
+            combo_score -= 8.0 * sum(1 for w in (ability_eval.get("warnings") or []) if w.get("severity") in ("error", "critical"))
+        if best_choice is None or combo_score > best_choice["combo_score"]:
+            best_choice = {
+                "combo_score": combo_score, "item": item, "item_reason": item_reason, "item_eval": item_eval,
+                "ability": ability, "ability_reason": ability_reason, "ability_eval": ability_eval,
+                "moves": moves, "move_evals": final_evals, "focal": focal,
+            }
+    chosen = best_choice
+    moves = chosen["moves"]
+    ability = chosen["ability"]
+    ability_reason = chosen["ability_reason"]
+    item = chosen["item"]
+    item_reason = chosen["item_reason"]
     tera = _weighted_pick(rec.get("teraTypes"), rng=rng if vary else None, top_k=3) if allow_tera else ""
     spread_raw = _weighted_pick(rec.get("spreads"), rng=rng if vary else None, top_k=3)
     nature, evs = _parse_spread(spread_raw) if spread_raw else ("Serious", {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0})
     evs = _clamp_evs_for_limit(evs, ev_limit)
-
-    moves_dict = rec.get("moves") or {}
-    ranked_moves = [k for k, _ in sorted(moves_dict.items(), key=lambda kv: -float(kv[1])) if k and k.lower() != "nothing"]
-    if is_doubles and len(ranked_moves) > 4:
-        # Gently prioritize Protect/Detect, Fake Out, speed control, and support moves present in top 8 moves
-        top8 = ranked_moves[:8]
-        dbl_pri = [m for m in top8 if m in DOUBLES_PROTECT_MOVES or m in DOUBLES_SPEED_CONTROL or m in DOUBLES_SUPPORT_MOVES]
-        if dbl_pri:
-            must = dbl_pri[0]
-            rest = [m for m in top8 if m != must]
-            if vary and rng and len(rest) > 3:
-                head = rest[:2]
-                tail = rest[2:]
-                rng.shuffle(tail)
-                rest = head + tail
-            moves = [must] + rest[:3]
-        elif vary and rng:
-            top2 = ranked_moves[:2]
-            pool_rest = ranked_moves[2:8]
-            rng.shuffle(pool_rest)
-            moves = (top2 + pool_rest)[:4]
-        else:
-            moves = ranked_moves[:4]
-    elif vary and len(ranked_moves) > 4:
-        top3 = ranked_moves[:2]
-        pool_rest = ranked_moves[2:8]
-        if rng:
-            rng.shuffle(pool_rest)
-        moves = (top3 + pool_rest)[:4]
-    else:
-        moves = ranked_moves[:4]
-
-    item = ""
-    item_reason = ""
-    if allow_items:
-        if force_item is not None:
-            item = force_item
-            item_reason = "Format-legal competitive alternative selected to satisfy legality and Item Clause."
-        else:
-            item = _weighted_pick(rec.get("items"), exclude=excl_items, rng=rng if vary else None, top_k=3)
-            if item:
-                item_reason = "Top competitive ladder held item from Smogon usage data."
-            else:
-                item, item_reason = _recommend_fallback_item(d_info, moves, rule_flags, excl_items=excl_items)
-    else:
-        item_reason = "Held items are not available in this generation."
-
-    return {
+    base_ivs = {"hp": 31, "atk": 31, "def": 31, "spa": 31, "spd": 31, "spe": 31}
+    event_ivs = (get_species(species if is_mega_species else canon) or {}).get("eventIVs")
+    if isinstance(event_ivs, dict):
+        base_ivs = dict(base_ivs)
+        for k in base_ivs:
+            if k in event_ivs:
+                base_ivs[k] = int(event_ivs[k])
+    final_mon = {
         "species": canon,
         "name": canon,
         "level": lv,
         "item": item,
         "item_reason": item_reason,
         "ability": ability,
+        "ability_reason": ability_reason,
         "nature": nature if allow_ab else "Serious",
         "evs": evs,
-        "ivs": {"hp": 31, "atk": 31, "def": 31, "spa": 31, "spd": 31, "spe": 31},
+        "ivs": base_ivs,
         "tera": tera,
         "teraType": tera,
         "moves": moves,
-        "sprite": _sprite_slug(canon),
-        "types": d_info.get("types") or [],
-        "baseStats": d_info.get("baseStats") or {},
+        "sprite": _sprite_slug(species if is_mega_species else canon),
+        "types": (sp_data or {}).get("types") or d_info.get("types") or [],
+        "baseStats": (sp_data or {}).get("baseStats") or d_info.get("baseStats") or {},
+        "stats_key": stats_key,
+        "move_reasons": {mv: "; ".join((ev.get("reasons") or ["selected for coverage/utility"])[:2]) for mv, ev in chosen["move_evals"].items()},
+        "move_evals": {mv: {"score": round(ev.get("score", 0), 1), "reasons": ev.get("reasons") or []} for mv, ev in chosen["move_evals"].items()},
     }
+    if is_mega_species:
+        eff = effective_mon(final_mon)
+        final_mon.update({
+            "is_mega": True,
+            "mega_forme": eff.get("mega_forme"),
+            "mega_stone": eff.get("mega_stone"),
+            "pre_mega_types": eff.get("pre_mega_types"),
+            "pre_mega_stats": eff.get("pre_mega_stats"),
+            "pre_mega_ability": eff.get("pre_mega_ability") or provisional_ability,
+            "post_mega_types": eff.get("post_mega_types"),
+            "post_mega_stats": eff.get("post_mega_stats"),
+            "post_mega_ability": eff.get("post_mega_ability"),
+            "types": eff.get("types") or final_mon["types"],
+            "baseStats": eff.get("baseStats") or final_mon["baseStats"],
+        })
+    ctx_final = derive_context(list(partial_team or []) + [final_mon], playstyle)
+    roles = infer_roles(final_mon, is_doubles=is_doubles, ctx=ctx_final)
+    final_mon["roles"] = roles
+    final_mon["role"] = roles[0]
+    final_mon["playstyle"] = playstyle
+    return final_mon
 
 
-def _score_team(team, stats_pokemon, chart, playstyle, needs, is_doubles=False):
-    """Comprehensive synergy evaluator: teammate correlations + def/off type coverage + Singles/Doubles roles + speed."""
+def _prior_value(mapping, name):
+    if not isinstance(mapping, dict) or not name:
+        return 0.0
+    target = _normalize_key(name)
+    for k, v in mapping.items():
+        if _normalize_key(k) == target:
+            try:
+                return float(v or 0)
+            except (TypeError, ValueError):
+                return 0.0
+    return 0.0
+
+
+def _score_team(team, stats_pokemon, chart, playstyle, needs, is_doubles=False, fmt_info=None, rules=None, validator_problems=None, meta_threats=None):
+    """Transparent 14-criterion intelligence scorer (delegates to battle_intelligence)."""
     if not team:
-        return {"combined": {"score": 0}, "defensive": {"score": 0}, "offensive": {"score": 0}, "speed": 0, "synergy": 0, "roles": 0}
-
-    # 1. Real Smogon teammate co-occurrence synergy
-    pair_sum = 0.0
-    pairs = 0
-    for i in range(len(team)):
-        sp_i = team[i]["species"]
-        tm_map = (stats_pokemon.get(sp_i) or {}).get("teammates") or {}
-        for j in range(i + 1, len(team)):
-            sp_j = team[j]["species"]
-            w = float(tm_map.get(sp_j, 0) or 0)
-            pair_sum += min(1.0, w * 4.5)
-            pairs += 1
-    syn_score = min(100, round((pair_sum / max(1, pairs)) * 115 + 25))
-
-    # 2. Defensive type coverage (penalize 3+ shared weaknesses, reward immunities/resists)
-    weak_counts = Counter()
-    covered_types = 0
-    for atk_t in ALL_TYPES:
-        resists = 0
-        weaks = 0
-        for m in team:
-            mult = get_multiplier(chart, atk_t, m.get("types") or [])
-            if mult <= 0.5:
-                resists += 1
-            elif mult >= 2.0:
-                weaks += 1
-        weak_counts[atk_t] = weaks
-        if resists >= 1:
-            covered_types += 1
-    stack_penalty = sum(max(0, c - 2) * 8 for c in weak_counts.values())
-    def_score = max(10, min(100, round((covered_types / 18.0) * 95 - stack_penalty + 10)))
-
-    # 3. Offensive type coverage (STAB variety)
-    stab_types = {t for m in team for t in (m.get("types") or [])}
-    off_hits = sum(
-        1 for dt in ALL_TYPES
-        if any(get_multiplier(chart, st, [dt]) >= 2.0 for st in stab_types)
-    )
-    off_score = max(15, min(100, round((off_hits / 18.0) * 100)))
-
-    # 4. Speed tier score
-    spes = [int((m.get("baseStats") or {}).get("spe", 70) or 70) for m in team]
-    top_spe = max(spes) if spes else 70
-    avg_spe = sum(spes) / len(spes)
-    spe_score = max(15, min(100, round((top_spe * 0.55 + avg_spe * 0.45) * 0.78)))
-
-    # 5. Roles & playstyle alignment (Doubles/VGC vs Singles aware)
-    all_moves = {mv for m in team for mv in (m.get("moves") or [])}
-    all_abs = {m.get("ability") for m in team if m.get("ability")}
-    role_pts = 50
+        return {"combined": {"score": 0}, "defensive": {"score": 0}, "offensive": {"score": 0}, "speed": 0, "synergy": 0, "roles": 0, "overall": 0, "criteria": {}, "weights": {}}
+    fmt_info = dict(fmt_info or {})
     if is_doubles:
-        protect_count = sum(1 for m in team if set(m.get("moves") or []) & DOUBLES_PROTECT_MOVES)
-        spread_count = sum(1 for m in team if set(m.get("moves") or []) & DOUBLES_SPREAD_MOVES)
-        if protect_count >= 2:
-            role_pts += 14
-        elif protect_count == 1:
-            role_pts += 7
-        if all_moves & DOUBLES_SPEED_CONTROL:
-            role_pts += 14
-        if all_moves & DOUBLES_SUPPORT_MOVES:
-            role_pts += 10
-        if spread_count >= 1:
-            role_pts += 8
-        if "Intimidate" in all_abs:
-            role_pts += 6
-        if all_moves & PRIORITY_MOVES:
-            role_pts += 5
-    else:
-        if all_moves & HAZARD_MOVES:
-            role_pts += 12
-        if all_moves & REMOVAL_MOVES:
-            role_pts += 12
-        if all_moves & PIVOT_MOVES:
-            role_pts += 8
-        if all_moves & PRIORITY_MOVES:
-            role_pts += 6
-        if all_moves & RECOVERY_MOVES:
-            role_pts += 6
-        if all_moves & SETUP_MOVES:
-            role_pts += 6
-
-    ps = str(playstyle or "any").lower()
-    if ps in WEATHER_SETTERS:
-        w_abs, w_mvs = WEATHER_SETTERS[ps]
-        if (all_abs & w_abs) or (all_moves & w_mvs):
-            role_pts += 14
-        else:
-            role_pts -= 18
-    elif ps == "stall":
-        role_pts += sum(5 for m in team if set(m.get("moves") or []) & RECOVERY_MOVES)
-    elif ps == "hyper_offense":
-        role_pts += sum(4 for m in team if set(m.get("moves") or []) & SETUP_MOVES)
-    elif ps == "trick_room":
-        role_pts += 14 if "Trick Room" in all_moves else -18
-    elif ps == "hazard_stack":
-        role_pts += 12 if len(all_moves & HAZARD_MOVES) >= 2 else -8
-
-    for nd in needs or []:
-        if nd == "hazards" and not (all_moves & HAZARD_MOVES):
-            role_pts -= 10
-        elif nd == "hazard_removal" and not (all_moves & REMOVAL_MOVES):
-            role_pts -= 10
-        elif nd == "priority" and not (all_moves & PRIORITY_MOVES):
-            role_pts -= 8
-        elif nd == "setup" and not (all_moves & SETUP_MOVES):
-            role_pts -= 8
-        elif nd == "recovery" and not (all_moves & RECOVERY_MOVES):
-            role_pts -= 8
-        elif nd == "pivot" and not (all_moves & PIVOT_MOVES):
-            role_pts -= 8
-
-    role_score = max(10, min(100, role_pts))
-    combined = round(syn_score * 0.25 + def_score * 0.25 + off_score * 0.20 + role_score * 0.18 + spe_score * 0.12)
-    return {
-        "combined": {"score": combined},
-        "defensive": {"score": def_score},
-        "offensive": {"score": off_score},
-        "synergy": syn_score,
-        "speed": spe_score,
-        "roles": role_score,
-    }
+        fmt_info.setdefault("gameType", "doubles")
+    rules = rules or {}
+    if meta_threats is None:
+        meta_threats = []
+    enriched = score_team_intelligence(
+        team,
+        stats_pokemon=stats_pokemon,
+        chart=chart,
+        playstyle=playstyle,
+        needs=needs,
+        is_doubles=is_doubles,
+        fmt_info=fmt_info,
+        rules=rules,
+        validator_problems=validator_problems,
+        meta_threats=meta_threats,
+    )
+    return enriched
 
 
 def _infer_mon_roles(mon, is_doubles=False):
@@ -602,28 +699,33 @@ def _infer_mon_roles(mon, is_doubles=False):
     return list(dict.fromkeys(roles)) or ["Flex Threat"]
 
 
-def _build_mon_explanation(mon, teammates, chart, fmt_info):
-    """Build a unique, grounded 5-line competitive explanation for each generated Pokémon."""
+def _build_mon_explanation(mon, teammates, chart, fmt_info, ctx=None):
+    """Build a grounded, detailed competitive explanation for each generated Pokémon."""
     sp = mon.get("species") or mon.get("name") or "Pokémon"
     types = mon.get("types") or ["Normal"]
     types_str = "/".join(types)
     is_doubles = fmt_info.get("gameType") == "doubles"
-    roles = _infer_mon_roles(mon, is_doubles=is_doubles)
-    role_str = " / ".join(roles[:2])
+    ctx = ctx or derive_context(list(teammates or []) + [mon], mon.get("playstyle") or "any")
+    roles = mon.get("roles") or infer_roles(mon, is_doubles=is_doubles, ctx=ctx)
+    role_str = " / ".join(roles[:3])
     mvs = [m for m in (mon.get("moves") or []) if m]
     item = mon.get("item") or "No item"
     item_reason = mon.get("item_reason") or ""
     ability = mon.get("ability") or "Standard ability"
+    ability_reason = mon.get("ability_reason") or ""
     nature = mon.get("nature") or "Serious"
     tera = mon.get("teraType") or mon.get("tera") or ""
     lv = int(mon.get("level") or 100)
     fmt_name = fmt_info.get("shortName") or fmt_info.get("name") or "this format"
+    evs = mon.get("evs") or {}
+    ivs = mon.get("ivs") or {}
 
     weak_types = [t for t in ALL_TYPES if get_multiplier(chart, t, types) >= 2.0]
+    resist_types = [t for t in ALL_TYPES if get_multiplier(chart, t, types) <= 0.5]
     best_partner = None
     best_covered = []
     for tm in teammates:
-        if (tm.get("species") or "") == sp:
+        if (tm.get("species") or tm.get("name") or "") == sp and (tm.get("item") or "") == (mon.get("item") or ""):
             continue
         tm_types = tm.get("types") or []
         covered = [wt for wt in weak_types if get_multiplier(chart, wt, tm_types) <= 0.5]
@@ -632,11 +734,20 @@ def _build_mon_explanation(mon, teammates, chart, fmt_info):
             best_partner = tm.get("species") or tm.get("name")
 
     line1 = f"Purpose & Role: {sp} ({types_str}, Lv {lv}) serves as the team's {role_str} in {fmt_name}, leveraging {ability} to anchor key matchups."
+    move_notes = []
+    for mv in mvs[:4]:
+        ev = evaluate_move(mv, mon, ctx, team_moves=[m for m in mvs if m != mv], is_doubles=is_doubles, allow_warnings=False)
+        reason_bits = (ev.get("reasons") or [])[:1]
+        if reason_bits:
+            move_notes.append(f"{mv} ({reason_bits[0]})")
+        else:
+            move_notes.append(mv)
     line2 = (
-        f"Moveset: {', '.join(mvs) or 'Format-legal moves'} combines reliable STAB pressure with targeted coverage/utility"
+        f"Moveset: {', '.join(mvs) or 'Format-legal moves'} — " + ("; ".join(move_notes) if move_notes else "reliable STAB pressure plus targeted coverage/utility")
         + (" and doubles Protect/positioning tools." if is_doubles and (set(mvs) & (DOUBLES_PROTECT_MOVES | DOUBLES_SUPPORT_MOVES))
-           else (" and immediate pivoting momentum." if set(mvs) & PIVOT_MOVES else (" and setup sweep potential." if set(mvs) & SETUP_MOVES else (" plus longevity via recovery." if set(mvs) & RECOVERY_MOVES else " to pressure opposing cores."))))
+           else (" plus setup sweep potential." if set(mvs) & SETUP_MOVES else (" plus longevity via recovery." if set(mvs) & RECOVERY_MOVES else " to pressure opposing cores.")))
     )
+    ev_all = sum(int(evs.get(k, 0) or 0) for k in ("hp", "atk", "def", "spa", "spd", "spe")) if isinstance(evs, dict) else 0
     if item_reason:
         line3 = f"Item Choice: {item} — {item_reason}"
     elif item.lower() == "choice scarf":
@@ -654,23 +765,64 @@ def _build_mon_explanation(mon, teammates, chart, fmt_info):
     else:
         line3 = f"Item Choice: {item} complements {sp}'s {nature} spread and role in {fmt_name}."
 
+    ability_line = f"Ability & Spread: {ability}"
+    if ability_reason:
+        ability_line += f" ({ability_reason})"
+    ability_line += f"; {nature} Nature with {ev_all} EVs"
+    if ivs:
+        ability_line += f" and key IVs ({', '.join(f'{k.upper()} {v}' for k, v in ivs.items() if int(v) != 31) or 'all 31'})"
+    ability_line += f". Notable weaknesses handled by teammates: {', '.join(weak_types[:4]) or 'none'}; resists: {', '.join(resist_types[:4]) or 'none'}."
+    lines = [line1, line2, line3, ability_line]
+
     if best_partner and best_covered:
         line4 = f"Teammate Synergy: Pairs naturally with {best_partner}, which checks {', '.join(best_covered[:3])} attacks aimed at {sp}."
     elif best_partner:
         line4 = f"Teammate Synergy: Works alongside {best_partner} to maintain offensive pressure and defensive switching flexibility."
     else:
         line4 = f"Teammate Synergy: Rounds out the squad's type chart and helps keep momentum across different archetypes."
+    lines.append(line4)
 
-    tera_note = f" Reserve Tera {tera} to flip bad matchups or secure a late-game sweep." if tera else (" Mega Evolution is enabled in this format — time your Mega carefully." if fmt_info.get("allowMega") else "")
-    evs = mon.get("evs") or {}
+    # Mega / Z-Move specifics
+    eff = effective_mon(mon)
+    zinfo = z_move_for_mon(mon) if is_z_crystal(item) else {"is_z": False}
+    if eff.get("is_mega"):
+        pre_types = "/".join(eff.get("pre_mega_types") or [])
+        post_types = "/".join(eff.get("post_mega_types") or [])
+        pre_stats = eff.get("pre_mega_stats") or {}
+        post_stats = eff.get("post_mega_stats") or {}
+        stat_deltas = []
+        for k in ("atk", "def", "spa", "spd", "spe"):
+            d = int(post_stats.get(k, 0) or 0) - int(pre_stats.get(k, 0) or 0)
+            if d:
+                stat_deltas.append(f"{k.upper()} {d:+d}")
+        mega_line = (
+            f"Mega Evolution: Intended Mega Evolution {eff.get('mega_forme')} requires {eff.get('mega_stone') or item}; "
+            f"typing {pre_types or types_str} -> {post_types or types_str}, ability {eff.get('pre_mega_ability') or ability} -> {eff.get('post_mega_ability') or ability} "
+            f"(+{eff.get('post_mega_ability') or 'new ability'}), base stat changes: {', '.join(stat_deltas) or 'redistributed'}. "
+            f"Purpose: use the post-Mega stats/ability to break or sweep; limitation: only one Pokémon may Mega Evolve and the stone occupies the item slot."
+        )
+        lines.append(mega_line)
+    if zinfo.get("is_z"):
+        lines.append(
+            f"Z-Move: Intended Z-Move {zinfo.get('z_move')} requires {zinfo.get('item')} and base move {zinfo.get('base_move')}"
+            + (f" ({zinfo.get('power')} BP, {zinfo.get('type')})" if zinfo.get("power") else f" ({zinfo.get('category')} Z-effect)")
+            + f". Purpose: {zinfo.get('purpose')} Limitation: {zinfo.get('limitations')}"
+        )
+
+    tera_note = f" Reserve Tera {tera} to flip bad matchups or secure a late-game sweep." if tera else (" Mega Evolution is enabled in this format — time your Mega carefully." if fmt_info.get("allowMega") and not eff.get("is_mega") else "")
     ev_sum = sum(evs.values()) if isinstance(evs, dict) else 0
     if ev_sum <= 66 and fmt_info.get("isChampions"):
         ev_focus = "Champions stat-point spread (EV Cap 66)"
     else:
         ev_focus = "offensive speed/power" if (evs.get("spe", 0) >= 200 or evs.get("atk", 0) >= 200 or evs.get("spa", 0) >= 200) else "defensive bulk & longevity"
-    line5 = f"How to Play: Invested in {ev_focus} ({nature} Nature) — bring {sp} in on favorable resists, preserve its HP for its core job, and pivot carefully.{tera_note}"
-
-    return [line1, line2, line3, line4, line5]
+    weather_note = ""
+    if ctx.get("weather"):
+        weather_note = f" Team weather plan: {WEATHER_NAMES.get(ctx['weather'], ctx['weather']).title()}."
+    if ctx.get("terrain"):
+        weather_note += f" Terrain plan: {ctx['terrain'].title()} Terrain."
+    line5 = f"How to Play: Invested in {ev_focus} ({nature} Nature) — bring {sp} in on favorable resists, preserve its HP for its core job, and pivot carefully.{weather_note}{tera_note}"
+    lines.append(line5)
+    return lines
 
 
 def _build_team_strategy(team_sets, ps_label, fmt_info, top_threats):
@@ -914,14 +1066,26 @@ def _validate_pool_sets(format_id, sets):
     return [{"valid": True, "problems": []} for _ in sets]
 
 
-def _filter_legal_pool(pool, stats_pokemon, dex, rules, fmt, is_doubles, rng):
+def _filter_legal_pool(pool, stats_pokemon, dex, rules, fmt, is_doubles, rng, team_size=6, fmt_info=None, playstyle="any"):
     """Filter candidate species to format-legal representatives, repairing Champions/alias item incompatibilities."""
     check_slice = pool[: min(len(pool), 80)]
     if not check_slice:
         return pool, {}
+    if fmt_info is None:
+        try:
+            from engine.format_registry import get_format as _gf
+            fmt_info = _gf(fmt)
+        except Exception:
+            fmt_info = None
+    fmt_info = fmt_info or {
+        "id": fmt, "name": fmt,
+        "allowMega": bool(rules.get("allowMega")),
+        "allowZ": bool(rules.get("allowZ")),
+        "gameType": "doubles" if is_doubles else "singles",
+    }
 
     reps = [
-        _build_mon_set(sp, stats_pokemon, dex, rules, used_items=None, rng=rng, vary=False, is_doubles=is_doubles)
+        _build_mon_set(sp, stats_pokemon, dex, rules, used_items=None, rng=rng, vary=False, is_doubles=is_doubles, fmt_info=fmt_info, playstyle=playstyle)
         for sp, _, _ in check_slice
     ]
     res = _validate_pool_sets(fmt, reps)
@@ -960,13 +1124,36 @@ def _filter_legal_pool(pool, stats_pokemon, dex, rules, fmt, is_doubles, rng):
                 valid_pool.append((sp, rec, u))
                 legal_sets_override[_normalize_key(sp)] = alt_rep
 
-    # Preserve fallback to original pool only if every candidate was rejected by an unexpected validator failure
-    if len(valid_pool) >= 6:
+    # If we have at least team_size valid entries, return them; otherwise, try to extend
+    # the pool by re-running the legal-pool filter with a wider search slice.
+    if len(valid_pool) >= team_size:
         return valid_pool, legal_sets_override
-    return pool, {}
+
+    # Attempt a second pass with an expanded pool slice (up to 160 entries) to find
+    # enough valid candidates. If still insufficient, return what we have with a
+    # flag indicating the team will be incomplete/illegal if forced to count.
+    expanded = pool[: min(len(pool), 160)]
+    if len(expanded) > len(check_slice):
+        reps = [
+            _build_mon_set(sp, stats_pokemon, dex, rules, used_items=None, rng=rng, vary=False, is_doubles=is_doubles, fmt_info=fmt_info, playstyle=playstyle)
+            for sp, _, _ in expanded
+        ]
+        res = _validate_pool_sets(fmt, reps)
+        valid_pool2 = []
+        for (sp, rec, u), rep, chk in zip(expanded, reps, res):
+            if chk.get("valid"):
+                valid_pool2.append((sp, rec, u))
+        if len(valid_pool2) >= team_size:
+            return valid_pool2, legal_sets_override
+
+    # Honestly report insufficiency rather than returning an illegal team.
+    # The caller (generate_multiformat_teams) will treat <team_size valid teams
+    # as "no valid team found" and raise ValueError instead of falling back
+    # to illegal payloads.
+    return valid_pool, legal_sets_override
 
 
-def _enforce_item_clause_on_set(mon, rec, dex, rules, used_items, is_doubles, rng):
+def _enforce_item_clause_on_set(mon, rec, dex, rules, used_items, is_doubles, rng, partial_team=None, fmt_info=None):
     """If Item Clause is active and mon's item collides with used_items, pick a unique legal replacement."""
     if not rules.get("itemClause") or rules.get("allowItems", True) is False:
         return mon
@@ -974,13 +1161,40 @@ def _enforce_item_clause_on_set(mon, rec, dex, rules, used_items, is_doubles, rn
     cur_item = str(mon.get("item") or "")
     if cur_item and cur_item.lower() not in used_low:
         return mon
-    alt = _weighted_pick(rec.get("items"), exclude=used_low, rng=rng, top_k=6)
+    d_info = dex.get(_normalize_key(mon["species"]), {})
+    eff_fmt = dict(fmt_info or {})
+    eff_fmt.setdefault("allowMega", bool(rules.get("allowMega")))
+    eff_fmt.setdefault("allowZ", bool(rules.get("allowZ")))
+    eff_fmt.setdefault("gameType", "doubles" if is_doubles else "singles")
+    eff_fmt.setdefault("name", eff_fmt.get("shortName") or "this format")
+    eff_fmt.setdefault("shortName", eff_fmt.get("name"))
+    members = list(partial_team or [])
+    team_has_mega = any(
+        m.get("is_mega") or mega_stone_info(m.get("item") or "") or "-Mega" in str(m.get("species") or "")
+        for m in members
+    )
+    team_has_z = any(is_z_crystal(m.get("item") or "") for m in members)
+    ctx = derive_context(members + [mon], mon.get("playstyle") or "any")
+    old_item = mon.get("item") or ""
+    alt, reason, ev = pick_best_item(
+        mon, rec, ctx, rules, eff_fmt, used_items=used_low, extra_candidates=None,
+        block_mega=team_has_mega, block_z=team_has_z,
+    )
+    if alt and alt.lower() in used_low:
+        alt = ""
     if not alt:
-        d_info = dex.get(_normalize_key(mon["species"]), {})
         alt, reason = _recommend_fallback_item(d_info, mon.get("moves") or [], rules, excl_items=used_low)
-        mon["item_reason"] = reason
     if alt:
         mon["item"] = alt
+        mon["item_reason"] = reason
+        mon["is_z"] = bool(is_z_crystal(alt))
+        if is_z_crystal(alt):
+            mon["z_analysis"] = z_move_for_mon(mon)
+        elif old_item and is_z_crystal(old_item):
+            mon.pop("z_analysis", None)
+        ev_new = evaluate_item(mon, alt, ctx, fmt_info, rules)
+        if ev_new.get("warnings"):
+            mon.setdefault("quality_warnings", []).extend(ev_new["warnings"])
     return mon
 
 
@@ -1003,7 +1217,6 @@ def _build_team_payload(
     is_doubles = fmt_info.get("gameType") == "doubles"
     allow_tera = bool(rules.get("allowTera", False))
     allow_items = rules.get("allowItems", True) is not False
-    scores = _score_team(team_sets, stats_pokemon, chart, ps, needs, is_doubles=is_doubles)
     val = {"valid": True, "errors": [], "problems": []}
     if validate:
         try:
@@ -1015,6 +1228,17 @@ def _build_team_payload(
     paste = reconstructed_to_showdown_paste(team_sets, allow_tera=allow_tera)
     ps_label = ps.replace("_", " ").title()
     top15 = [sp for sp, _, _ in pool[:15]]
+    validator_problems = list(val.get("problems") or val.get("errors") or []) if not val.get("valid") else []
+    top_meta_records = []
+    for tsp, trec, tu in pool[:15]:
+        top_meta_records.append({"species": tsp, "usage": tu})
+    scores = _score_team(
+        team_sets, stats_pokemon, chart, ps, needs, is_doubles=is_doubles,
+        fmt_info=fmt_info, rules=rules, validator_problems=validator_problems,
+        meta_threats=top_meta_records,
+    )
+    quality_warnings = scores.get("quality_warnings") or []
+    team_ctx = derive_context(team_sets, ps)
     checked = sum(
         1 for tsp in top15
         if any(
@@ -1044,14 +1268,55 @@ def _build_team_payload(
     builder_mons = []
     for m in team_sets:
         bm = _to_builder_pokemon(m, dex, fmt)
-        exp_lines = _build_mon_explanation(m, team_sets, chart, fmt_info)
-        bm["role"] = " / ".join(_infer_mon_roles(m, is_doubles=is_doubles)[:2])
+        roles = m.get("roles") or infer_roles(m, is_doubles=is_doubles, ctx=team_ctx)
+        exp_lines = _build_mon_explanation(m, team_sets, chart, fmt_info, ctx=team_ctx)
+        bm["role"] = " / ".join(roles[:2])
+        bm["roles"] = roles
         bm["explanation_lines"] = exp_lines
         bm["explanation"] = "\n".join(exp_lines)
-        bm["item_reason"] = m.get("item_reason") or ""
+        bm["item_reason"] = m.get("item_reason") or bm.get("item_reason") or ""
+        bm["ability_reason"] = m.get("ability_reason") or ""
+        if m.get("is_mega"):
+            bm.update({k: m.get(k) for k in ("is_mega", "mega_forme", "mega_stone", "pre_mega_types", "pre_mega_stats", "pre_mega_ability", "post_mega_types", "post_mega_stats", "post_mega_ability")})
+            bm["types"] = m.get("types") or bm.get("types")
+            bm["baseStats"] = m.get("baseStats") or bm.get("baseStats")
+            bm["sprite"] = m.get("sprite") or bm.get("sprite")
+        zinfo = z_move_for_mon(m) if is_z_crystal(m.get("item") or "") else None
+        if zinfo and zinfo.get("is_z"):
+            bm["z_move"] = {
+                "item": zinfo.get("item"), "z_move": zinfo.get("z_move"),
+                "base_move": zinfo.get("base_move"), "power": zinfo.get("power"),
+                "type": zinfo.get("type"), "valid": zinfo.get("valid"),
+                "purpose": zinfo.get("purpose"), "limitations": zinfo.get("limitations"),
+            }
+            bm["z_analysis"] = zinfo
+        bm["move_reasons"] = m.get("move_reasons") or bm.get("move_reasons") or {}
+        bm["quality_warnings"] = [
+            w for w in quality_warnings
+            if w.get("pokemon") in (None, "", m.get("species"), m.get("name"))
+        ]
         bm["alternatives"] = _build_slot_alternatives(m, stats_pokemon, used_keys_team, allow_items=allow_items, rule_flags=rules)
         builder_mons.append(bm)
     strategy = _build_team_strategy(team_sets, ps_label, fmt_info, top15)
+    strategy = dict(strategy)
+    strategy["context"] = team_ctx
+    if team_ctx.get("weather"):
+        wname = WEATHER_NAMES.get(team_ctx["weather"], team_ctx["weather"]).title()
+        setter_names = [s["species"] for s in (team_ctx.get("weather_sources") or []) if s.get("weather") == team_ctx["weather"]]
+        strategy["weather_plan"] = f"{wname} plan set by {', '.join(dict.fromkeys(setter_names)) or 'the team'}; abuse it with weather-boosted moves/abilities and avoid conflicting setters."
+        strategy.setdefault("win_conditions", []).append(f"Maintain {wname} pressure from {', '.join(dict.fromkeys(setter_names)) or 'the setter'} to enable boosted attacks/speed.")
+    if team_ctx.get("terrain"):
+        tname = TERRAIN_NAMES.get(team_ctx["terrain"], team_ctx["terrain"]).title()
+        strategy["terrain_plan"] = f"{tname} Terrain set by {', '.join(dict.fromkeys(s['species'] for s in (team_ctx.get('terrain_sources') or [])))}; leverage terrain-boosted moves and respect grounded interactions."
+    mega_users = [m for m in team_sets if m.get("is_mega") or mega_stone_info(m.get("item") or "")]
+    if mega_users:
+        mu = mega_users[0]
+        strategy["mega_plan"] = f"Mega slot: {mu.get('species') or mu.get('name')} @ {mu.get('item')} -> {mu.get('mega_forme') or (effective_mon(mu).get('mega_forme'))} (ability {mu.get('post_mega_ability') or effective_mon(mu).get('post_mega_ability') or mu.get('ability')}); only this Pokémon should Mega Evolve."
+    z_users = [m for m in team_sets if is_z_crystal(m.get("item") or "")]
+    if z_users:
+        zi = z_move_for_mon(z_users[0])
+        strategy["z_move_plan"] = f"Z-Move slot: {z_users[0].get('species') or z_users[0].get('name')} @ {zi.get('item')} uses {zi.get('z_move')} from {zi.get('base_move')}" + (f" ({zi.get('power')} BP)." if zi.get("power") else ".") + f" {zi.get('limitations') or ''}".strip()
+    strategy["quality_warnings"] = quality_warnings
     rec_leads = _recommend_leads(team_sets, dex, chart, is_doubles=is_doubles)
     weaknesses, threats = _build_team_weaknesses_and_threats(team_sets, stats_pokemon, pool, dex, chart)
     meta_src = stats_raw.get("_meta") or {}
@@ -1092,8 +1357,11 @@ def _build_team_payload(
         "scores": {
             **scores,
             "overall": overall,
-            "playstyle_fit": scores["roles"],
+            "playstyle_fit": scores.get("roles", 0),
         },
+        "quality_warnings": quality_warnings,
+        "hard_penalties": scores.get("hard_penalties") or [],
+        "criteria": scores.get("criteria") or {},
         "meta_matchups": {
             "checked_count": checked,
             "total_threats": len(top15),
@@ -1148,19 +1416,40 @@ def generate_multiformat_teams(
             if nd not in needs:
                 needs.append(nd)
 
-    # Rank viable pool by real ladder weighted usage
-    raw_pool = [
-        (sp, rec, _usage_val(rec))
-        for sp, rec in stats_pokemon.items()
-        if isinstance(rec, dict) and _normalize_key(sp) not in excludes
-    ]
+    # Rank viable pool by real ladder weighted usage (plus Mega formes in Mega-enabled formats)
+    allow_mega = bool(fmt_info.get("allowMega") or rules.get("allowMega"))
+    raw_pool = []
+    for sp, rec in stats_pokemon.items():
+        if not isinstance(rec, dict):
+            continue
+        if _normalize_key(sp) in excludes:
+            continue
+        sp_data = get_species(sp) or {}
+        is_mega_entry = "-Mega" in sp or str(sp_data.get("forme") or "").startswith("Mega")
+        if is_mega_entry and not allow_mega:
+            continue
+        # Skip illegal/unobtainable Future Megas entirely
+        if is_mega_entry and sp_data.get("isNonstandard") == "Future":
+            continue
+        raw_pool.append((sp, rec, _usage_val(rec)))
     raw_pool.sort(key=lambda x: -x[2])
     raw_pool = raw_pool[:95]
+    if allow_mega and not any("-Mega" in sp for sp, _, _ in raw_pool):
+        # Ensure at least the most common legal Mega formes are candidates even if outside top 95 usage
+        mega_extras = [
+            (sp, rec, _usage_val(rec))
+            for sp, rec in stats_pokemon.items()
+            if isinstance(rec, dict) and "-Mega" in sp
+            and _normalize_key(sp) not in excludes
+            and (get_species(sp) or {}).get("isNonstandard") != "Future"
+        ]
+        mega_extras.sort(key=lambda x: -x[2])
+        raw_pool.extend(mega_extras[:6])
 
     rng = random.Random(42 + len(seeds) * 7 + len(raw_pool))
     # Authoritatively filter pool for legality (critical for Doubles UU/Ubers, Champions, aliased regs, LC, CAP)
     if validate:
-        pool, legal_reps = _filter_legal_pool(raw_pool, stats_pokemon, dex, rules, fmt, is_doubles, rng)
+        pool, legal_reps = _filter_legal_pool(raw_pool, stats_pokemon, dex, rules, fmt, is_doubles, rng, team_size=team_size, fmt_info=fmt_info, playstyle=ps)
     else:
         pool, legal_reps = raw_pool, {}
     pool_names = [x[0] for x in pool]
@@ -1180,25 +1469,54 @@ def generate_multiformat_teams(
             mono_type = type_counts.most_common(1)[0][0] if type_counts else "Steel"
 
     def eligible(sp, chosen_keys):
-        if _normalize_key(sp) in chosen_keys or _normalize_key(sp) in excludes:
+        sp_key = _normalize_key(sp)
+        base_key = _normalize_key(base_species_name(sp))
+        if sp_key in chosen_keys or base_key in chosen_keys or sp_key in excludes:
             return False
         if mono_type:
-            ts = (dex.get(_normalize_key(sp)) or {}).get("types") or []
+            ts = (dex.get(_normalize_key(sp)) or {}).get("types") or (get_species(base_species_name(sp)) or {}).get("types") or []
             if mono_type not in ts:
                 return False
         return True
 
-    def make_mon(sp, used_items, vary_flag):
+    def _partial_ctx_team(chosen_sets):
+        return list(chosen_sets)
+
+    def _rep_conflicts(rep, team_members):
+        if not rep:
+            return True
+        item = rep.get("item") or ""
+        members = list(team_members or [])
+        has_mega = any(
+            m.get("is_mega") or mega_stone_info(m.get("item") or "") or "-Mega" in str(m.get("species") or "")
+            for m in members
+        )
+        has_z = any(is_z_crystal(m.get("item") or "") for m in members)
+        allow_mega_fmt = bool(rules.get("allowMega") or fmt_info.get("allowMega"))
+        allow_z_fmt = bool(rules.get("allowZ") or fmt_info.get("allowZ"))
+        if (mega_stone_info(item) or "-Mega" in str(rep.get("species") or "")) and (not allow_mega_fmt or has_mega):
+            return True
+        if is_z_crystal(item) and (not allow_z_fmt or has_z):
+            return True
+        return False
+
+    def make_mon(sp, used_items, vary_flag, partial_team=None):
         key = _normalize_key(sp)
         rec = stats_pokemon.get(sp) or {}
-        if not vary_flag and key in legal_reps:
+        if not vary_flag and key in legal_reps and not _rep_conflicts(legal_reps[key], partial_team):
             mon = copy.deepcopy(legal_reps[key])
-            return _enforce_item_clause_on_set(mon, rec, dex, rules, used_items, is_doubles, rng)
-        mon = _build_mon_set(sp, stats_pokemon, dex, rules, used_items=used_items, rng=rng, vary=vary_flag, is_doubles=is_doubles)
+            return _enforce_item_clause_on_set(mon, rec, dex, rules, used_items, is_doubles, rng, partial_team=partial_team, fmt_info=fmt_info)
+        mon = _build_mon_set(
+            sp, stats_pokemon, dex, rules, used_items=used_items, rng=rng, vary=vary_flag,
+            is_doubles=is_doubles, fmt_info=fmt_info, playstyle=ps, partial_team=partial_team,
+        )
         if key in legal_reps and mon.get("item") != legal_reps[key].get("item"):
-            if not rules.get("itemClause") or str(legal_reps[key].get("item") or "").lower() not in {x.lower() for x in used_items}:
-                mon["item"] = legal_reps[key]["item"]
-        return _enforce_item_clause_on_set(mon, rec, dex, rules, used_items, is_doubles, rng)
+            rep_item = legal_reps[key].get("item")
+            rep_candidate = dict(mon, item=rep_item)
+            if not _rep_conflicts(rep_candidate, partial_team):
+                if not rules.get("itemClause") or str(rep_item or "").lower() not in {x.lower() for x in used_items}:
+                    mon["item"] = rep_item
+        return _enforce_item_clause_on_set(mon, rec, dex, rules, used_items, is_doubles, rng, partial_team=partial_team, fmt_info=fmt_info)
 
     candidates = []
     seen_sigs = set()
@@ -1212,25 +1530,32 @@ def generate_multiformat_teams(
         for s_sp in seeds:
             if len(chosen_sets) >= team_size:
                 break
-            mon = make_mon(s_sp, used_items, attempt_idx > 0)
+            mon = make_mon(s_sp, used_items, attempt_idx > 0, partial_team=_partial_ctx_team(chosen_sets))
             if mon["item"]:
                 used_items.add(mon["item"])
             chosen_sets.append(mon)
             chosen_keys.add(_normalize_key(mon["species"]))
 
-        # 2. Seed playstyle anchor (weather setter / Trick Room setter)
+        # 2. Seed playstyle anchor (weather setter / Trick Room setter) — pick strongest usage setter
         if len(chosen_sets) < team_size and ps in WEATHER_SETTERS:
             w_abs, w_mvs = WEATHER_SETTERS[ps]
-            setters = [
-                sp for sp in pool_names[:60]
-                if eligible(sp, chosen_keys) and (
-                    any(a in w_abs for a in (stats_pokemon[sp].get("abilities") or {}))
-                    or any(mv in w_mvs for mv in (stats_pokemon[sp].get("moves") or {}))
-                )
-            ]
-            if setters:
-                pick = setters[attempt_idx % min(len(setters), 3)]
-                mon = make_mon(pick, used_items, attempt_idx > 0)
+            setter_candidates = []
+            for sp in pool_names[:70]:
+                if not eligible(sp, chosen_keys):
+                    continue
+                rec = stats_pokemon.get(sp) or {}
+                ab_keys = {str(a).lower() for a in (rec.get("abilities") or {})}
+                mv_keys = {str(mv).lower() for mv in (rec.get("moves") or {})}
+                if (ab_keys & {str(a).lower() for a in w_abs}) or (mv_keys & {str(mv).lower() for mv in w_mvs}):
+                    has_ability_setter = bool(ab_keys & {str(a).lower() for a in w_abs})
+                    setter_candidates.append((has_ability_setter, _usage_val(rec), sp))
+            if setter_candidates:
+                if attempt_idx == 0:
+                    pick = sorted(setter_candidates, key=lambda x: (-int(x[0]), -x[1], x[2]))[0][2]
+                else:
+                    setter_candidates.sort(key=lambda x: (-int(x[0]), -x[1]))
+                    pick = setter_candidates[min(attempt_idx, len(setter_candidates) - 1)][2]
+                mon = make_mon(pick, used_items, attempt_idx > 0, partial_team=_partial_ctx_team(chosen_sets))
                 if mon["item"]:
                     used_items.add(mon["item"])
                 chosen_sets.append(mon)
@@ -1240,8 +1565,8 @@ def generate_multiformat_teams(
         if not chosen_sets:
             top_cands = [sp for sp in pool_names[:24] if eligible(sp, chosen_keys)]
             if top_cands:
-                pick = top_cands[attempt_idx % len(top_cands)]
-                mon = make_mon(pick, used_items, attempt_idx > 0)
+                pick = top_cands[attempt_idx % min(len(top_cands), 6)]
+                mon = make_mon(pick, used_items, attempt_idx > 0, partial_team=_partial_ctx_team(chosen_sets))
                 if mon["item"]:
                     used_items.add(mon["item"])
                 chosen_sets.append(mon)
@@ -1281,14 +1606,49 @@ def generate_multiformat_teams(
                         dbl_bonus += 3.0
                     if sp_top_mvs & DOUBLES_SPREAD_MOVES:
                         dbl_bonus += 1.5
-                total_w = tm_bonus + def_bonus + dbl_bonus + u * 22.0 + rng.uniform(0, 1.8)
+                # Weather / terrain / role / Mega fit bonuses grounded in the team context
+                fit_bonus = 0.0
+                sp_rec_ab = {bi_norm(a) for a in (rec.get("abilities") or {})}
+                sp_top_mvs_all = {k for k, _ in sorted((rec.get("moves") or {}).items(), key=lambda kv: -float(kv[1]))[:10]}
+                cur_mv_keys = {bi_norm(mv) for mv in cur_moves}
+                if ps in ("rain", "sun", "sand", "snow"):
+                    w_map = {"rain": {"Drizzle", "Swift Swim", "Rain Dish", "Dry Skin"}, "sun": {"Drought", "Chlorophyll", "Solar Power", "Protosynthesis"}, "sand": {"Sand Stream", "Sand Rush", "Sand Force"}, "snow": {"Snow Warning", "Slush Rush", "Ice Body"}}
+                    if sp_rec_ab & {bi_norm(a) for a in w_map[ps]}:
+                        fit_bonus += 6.5
+                    weather_moves = {"rain": {"Hurricane", "Thunder", "Weather Ball", "Surf"}, "sun": {"Solar Beam", "Weather Ball", "Heat Wave", "Flamethrower"}, "sand": {"Weather Ball"}, "snow": {"Blizzard", "Aurora Veil", "Weather Ball"}}
+                    if sp_top_mvs_all & weather_moves[ps]:
+                        fit_bonus += 3.0
+                # Reward adding missing core roles (hazards, removal, speed control, setup, recovery, pivot)
+                joined_mvs = {bi_norm(mv) for cm in chosen_sets for mv in (cm.get("moves") or [])}
+                has_key = lambda names: any(bi_norm(n) in joined_mvs for n in names)
+                sp_top_mv_keys = {bi_norm(m) for m in sp_top_mvs_all}
+                if not is_doubles:
+                    if not has_key({"Stealth Rock", "Spikes"}) and (sp_top_mv_keys & {"stealthrock", "spikes"}):
+                        fit_bonus += 4.0
+                    if not (has_key({"Rapid Spin", "Defog", "Mortal Spin"}) or any(m in ("Heavy-Duty Boots",) for cm in chosen_sets for m in [cm.get("item")])) and (sp_top_mv_keys & {"rapidspin", "defog", "mortalspin"}):
+                        fit_bonus += 3.5
+                if not (cur_moves & (SETUP_MOVES | DOUBLES_SPEED_CONTROL)) and (sp_top_mvs_all & {"Swords Dance", "Nasty Plot", "Calm Mind", "Dragon Dance", "Quiver Dance", "Bulk Up", "Iron Defense", "Agility"}):
+                    fit_bonus += 2.5
+                # Mega / Z strategic desirability (one Mega max; only in allowed formats)
+                allow_mega_fmt = bool(fmt_info.get("allowMega") or rules.get("allowMega"))
+                allow_z_fmt = bool(fmt_info.get("allowZ") or rules.get("allowZ"))
+                if allow_mega_fmt and ("-Mega" in sp) and attempt_idx % 2 == 0:
+                    fit_bonus += 2.0
+                if allow_z_fmt and not any(is_z_crystal(cm.get("item") or "") for cm in chosen_sets):
+                    rec_items = rec.get("items") or {}
+                    if any(is_z_crystal(it) and float(v or 0) >= 0.10 for it, v in rec_items.items()):
+                        fit_bonus += 1.5
+                total_w = tm_bonus + def_bonus + dbl_bonus + fit_bonus + u * 22.0
+                # Small seeded diversity jitter only for alternate attempts (never arbitrary scoring)
+                if attempt_idx > 0:
+                    total_w += ((attempt_idx * 7 + len(scored_next)) % 5) * 0.12
                 scored_next.append((total_w, sp))
             if not scored_next:
                 break
-            scored_next.sort(key=lambda x: -x[0])
+            scored_next.sort(key=lambda x: (-x[0], x[1]))
             pick_pool = scored_next[: min(5, len(scored_next))]
-            chosen_sp = pick_pool[rng.randrange(len(pick_pool))][1]
-            mon = make_mon(chosen_sp, used_items, attempt_idx > 0)
+            chosen_sp = pick_pool[min(attempt_idx, len(pick_pool) - 1)][1] if attempt_idx > 0 else pick_pool[0][1]
+            mon = make_mon(chosen_sp, used_items, attempt_idx > 0, partial_team=_partial_ctx_team(chosen_sets))
             if mon["item"]:
                 used_items.add(mon["item"])
             chosen_sets.append(mon)
@@ -1299,7 +1659,7 @@ def generate_multiformat_teams(
             continue
         seen_sigs.add(sig)
 
-        scores = _score_team(chosen_sets, stats_pokemon, chart, ps, needs, is_doubles=is_doubles)
+        scores = _score_team(chosen_sets, stats_pokemon, chart, ps, needs, is_doubles=is_doubles, fmt_info=fmt_info, rules=rules, meta_threats=[{"species": sp} for sp, _, _ in pool[:15]])
         candidates.append((scores["combined"]["score"], chosen_sets, scores))
 
     candidates.sort(key=lambda x: -x[0])
@@ -1331,7 +1691,12 @@ def generate_multiformat_teams(
         else:
             fallback_teams.append(payload)
 
-    teams_out = valid_teams if valid_teams else fallback_teams[:count]
+    if not valid_teams:
+        raise ValueError(
+            f"No valid team could be generated for format '{fmt}' after {attempts} attempts. "
+            f"Consider adjusting playstyle, exclusions, or checking format legality."
+        )
+    teams_out = valid_teams[:count]
     for i, t in enumerate(teams_out, start=1):
         t["rank"] = i
 
@@ -1386,20 +1751,23 @@ def regenerate_single_slot(format_id, current_team, slot_index, excludes=None, p
         shared = set.intersection(*[ts for ts in type_sets if ts]) if any(type_sets) else set()
         mono_type = sorted(shared)[0] if shared else None
 
+    allow_mega_regen = bool(fmt_info.get("allowMega") or rules.get("allowMega"))
     raw_pool = [
         (sp, rec, _usage_val(rec))
         for sp, rec in stats_pokemon.items()
         if isinstance(rec, dict)
         and _normalize_key(sp) not in used_keys
         and _normalize_key(sp) not in excl_keys
-        and (not mono_type or mono_type in ((dex.get(_normalize_key(sp)) or {}).get("types") or []))
+        and (allow_mega_regen or ("-Mega" not in sp and str((get_species(sp) or {}).get("forme") or "") != "Mega"))
+        and (get_species(sp) or {}).get("isNonstandard") != "Future"
+        and (not mono_type or mono_type in ((dex.get(_normalize_key(sp)) or {}).get("types") or (get_species(sp) or {}).get("types") or []))
     ]
     raw_pool.sort(key=lambda x: -x[2])
     raw_pool = raw_pool[:60]
 
     rng = random.Random()
     if validate:
-        pool, legal_reps = _filter_legal_pool(raw_pool, stats_pokemon, dex, rules, fmt, is_doubles, rng)
+        pool, legal_reps = _filter_legal_pool(raw_pool, stats_pokemon, dex, rules, fmt, is_doubles, rng, fmt_info=fmt_info, playstyle=str(playstyle or "any").lower())
     else:
         pool, legal_reps = raw_pool, {}
 
@@ -1409,7 +1777,7 @@ def regenerate_single_slot(format_id, current_team, slot_index, excludes=None, p
         for cm in kept:
             tm_map = (stats_pokemon.get(cm.get("species") or cm.get("name") or "") or {}).get("teammates") or {}
             tm_bonus += float(tm_map.get(sp, 0) or 0) * 18.0
-        sp_types = (dex.get(_normalize_key(sp)) or {}).get("types") or []
+        sp_types = (dex.get(_normalize_key(sp)) or {}).get("types") or (get_species(sp) or {}).get("types") or []
         def_bonus = 0.0
         for atk_t in ALL_TYPES:
             cur_weak = sum(1 for cm in kept if get_multiplier(chart, atk_t, cm.get("types") or []) >= 2.0)
@@ -1418,21 +1786,36 @@ def regenerate_single_slot(format_id, current_team, slot_index, excludes=None, p
                 def_bonus += 2.2
             elif cur_weak >= 2 and mult >= 2.0:
                 def_bonus -= 2.5
-        scored.append((tm_bonus + def_bonus + u * 20.0 + rng.uniform(0, 2.5), sp))
+        scored.append((tm_bonus + def_bonus + u * 20.0, sp))
     scored.sort(key=lambda x: -x[0])
 
     if not scored:
         raise ValueError("No eligible replacement Pokémon found for that slot under format rules.")
 
     best_payload = None
+    valid_found = False
+    kept_has_mega = any(
+        m.get("is_mega") or mega_stone_info(m.get("item") or "") or "-Mega" in str(m.get("species") or "")
+        for m in kept
+    )
+    kept_has_z = any(is_z_crystal(m.get("item") or "") for m in kept)
     for _, cand_sp in scored[: min(10, len(scored))]:
         key = _normalize_key(cand_sp)
         rec = stats_pokemon.get(cand_sp) or {}
+        rep = None
         if key in legal_reps:
-            rep = copy.deepcopy(legal_reps[key])
-        else:
-            rep = _build_mon_set(cand_sp, stats_pokemon, dex, rules, used_items=used_items, rng=rng, vary=False, is_doubles=is_doubles)
-        rep = _enforce_item_clause_on_set(rep, rec, dex, rules, used_items, is_doubles, rng)
+            candidate_rep = legal_reps[key]
+            rep_item = candidate_rep.get("item") or ""
+            conflict = False
+            if (mega_stone_info(rep_item) or "-Mega" in str(candidate_rep.get("species") or "")) and (not allow_mega_regen or kept_has_mega):
+                conflict = True
+            if is_z_crystal(rep_item) and (not bool(fmt_info.get("allowZ") or rules.get("allowZ")) or kept_has_z):
+                conflict = True
+            if not conflict:
+                rep = copy.deepcopy(candidate_rep)
+        if rep is None:
+            rep = _build_mon_set(cand_sp, stats_pokemon, dex, rules, used_items=used_items, rng=rng, vary=False, is_doubles=is_doubles, fmt_info=fmt_info, playstyle=str(playstyle or "any").lower(), partial_team=kept)
+        rep = _enforce_item_clause_on_set(rep, rec, dex, rules, used_items, is_doubles, rng, partial_team=kept, fmt_info=fmt_info)
 
         candidate_list = [copy.deepcopy(m) for m in current_team]
         for j, m in enumerate(candidate_list):
@@ -1459,11 +1842,19 @@ def regenerate_single_slot(format_id, current_team, slot_index, excludes=None, p
             mono_type=mono_type,
             validate=validate,
         )
-        if not best_payload:
-            best_payload = payload
         if payload["legality"].get("valid"):
             best_payload = payload
+            valid_found = True
             break
+        # Keep the first payload as fallback only if no valid one found
+        if not best_payload:
+            best_payload = payload
+
+    if not valid_found:
+        raise ValueError(
+            f"No valid team could be regenerated for format '{fmt}' slot {idx} after examining candidates. "
+            f"Consider adjusting exclusions or checking format legality."
+        )
 
     return {
         "ok": True,

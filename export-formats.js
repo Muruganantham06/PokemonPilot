@@ -1,6 +1,6 @@
 const fs = require("fs");
 const path = require("path");
-const { Dex } = require("pokemon-showdown");
+const { Dex, TeamValidator } = require("pokemon-showdown");
 
 const OUT_PATH = path.join(__dirname, "data", "showdown-formats.json");
 const PS_PKG = require("./node_modules/pokemon-showdown/package.json");
@@ -46,7 +46,9 @@ const CATEGORIES = [
 // Honest record of items from user spec not present in pokemon-showdown@0.11.11
 const UNAVAILABLE_REQUESTED = [
   { label: "[Gen 9] OU (Suspect Test)", reason: "Active suspect tests rotate temporarily and are not bundled in pokemon-showdown 0.11.11." },
+  { label: "[Gen 9] UU (Suspect Test)", reason: "Active suspect tests rotate temporarily and are not bundled in pokemon-showdown 0.11.11." },
   { label: "[Champions] OU (Suspect Test)", reason: "Not present in pokemon-showdown 0.11.11 registry." },
+  { label: "[Champions] Ubers", reason: "No official [Champions] Ubers format exists in pokemon-showdown 0.11.11." },
   { label: "[Champions] National Dex / Doubles OU / NatDex Doubles OU", reason: "Not present in pokemon-showdown 0.11.11 (available Champions formats are OU, UU, Random Battle, VGC 2026 Reg M-A/M-B, BSS Reg M-A/M-B, 4v4 Doubles UU)." },
   { label: "[Champions] VGC 2026 Reg M-D / Reg M-D (Bo3) / BSS Reg M-D", reason: "pokemon-showdown 0.11.11 includes Reg M-A and Reg M-B (including Bo3) — Reg M-D is not in this package version." },
   { label: "9 for 9 Random Battle", reason: "Not present in pokemon-showdown 0.11.11 registry." },
@@ -56,7 +58,7 @@ const COMPETITIVE_STATS_FORMATS = new Set([
   "gen9ou", "gen9nationaldex", "gen9ubers", "gen9uu", "gen9ru", "gen9nu", "gen9pu", "gen9zu",
   "gen9lc", "gen8lc", "gen7lc", "gen6lc", "gen5lc", "gen4lc", "gen3lc",
   "gen9monotype", "gen9anythinggoes", "gen9cap", "gen9doublesou", "gen9doublesubers", "gen9doublesuu",
-  "gen9bssregi", "gen9vgc2025regi", "gen9ubersuu",
+  "gen9bssregi", "gen9vgc2025regi", "gen9vgc2024regg", "gen9vgc2023regd", "gen9vgc2023regc", "gen9ubersuu",
   "gen9championsou", "gen9championsuu",
   "gen9championsvgc2026regma", "gen9championsvgc2026regmb",
   "gen9championsvgc2026regmabo3", "gen9championsvgc2026regmbbo3",
@@ -72,6 +74,201 @@ function inferGen(fmt) {
   if (m) return Number(m[1]);
   const m2 = String(fmt.mod || "").match(/gen(\d)/);
   return m2 ? Number(m2[1]) : 9;
+}
+
+const NON_TIER_TAGS = new Set([
+  "unobtainable", "nonexistent", "unreleased", "mythical", "restrictedlegendary",
+  "sublegendary", "paradox", "mega", "gigantamax", "past", "future", "cap", "custom",
+  "allpokemon", "allitems", "allmoves", "allabilities", "lgpe", "letsgo", "pokebank",
+  "partner", "noability", "nonexistent", "unreleased", "unobtainable", "sketch",
+]);
+
+// Parse the Showdown RuleTable into structured ban categories used by both UI and generator backend.
+function resolveStructuredBans(fmt, rt) {
+  const direct = {
+    pokemon: [], moves: [], abilities: [], items: [], tiers: [], tags: [], rules: [],
+  };
+  const add = (arr, val) => {
+    const clean = String(val || "").trim();
+    if (clean && !arr.includes(clean)) arr.push(clean);
+  };
+  const lookupName = (kind, id) => {
+    try {
+      const mod = Dex.mod(fmt.mod || "gen9");
+      if (kind === "species") return (mod.species.get(id) || Dex.species.get(id) || {}).name || id;
+      if (kind === "move") return (mod.moves.get(id) || Dex.moves.get(id) || {}).name || id;
+      if (kind === "ability") return (mod.abilities.get(id) || Dex.abilities.get(id) || {}).name || id;
+      if (kind === "item") return (mod.items.get(id) || Dex.items.get(id) || {}).name || id;
+    } catch {}
+    return id;
+  };
+
+  let keys = [];
+  try { keys = [...rt.keys()]; } catch { keys = []; }
+  for (const rawKey of keys) {
+    const key = String(rawKey || "");
+    if (key.startsWith("-pokemon:")) add(direct.pokemon, lookupName("species", key.slice(9)));
+    else if (key.startsWith("-basepokemon:")) add(direct.pokemon, lookupName("species", key.slice(13)));
+    else if (key.startsWith("-move:")) add(direct.moves, lookupName("move", key.slice(6)));
+    else if (key.startsWith("-ability:")) add(direct.abilities, lookupName("ability", key.slice(9)));
+    else if (key.startsWith("-item:")) add(direct.items, lookupName("item", key.slice(6)));
+    else if (key.startsWith("-tag:")) {
+      const tag = key.slice(5).toLowerCase();
+      if (NON_TIER_TAGS.has(tag)) add(direct.tags, tag);
+      else add(direct.tiers, tag);
+    } else if (key.startsWith("-")) {
+      add(direct.rules, key.slice(1));
+    }
+  }
+
+  // Also classify raw banlist entries (keeps values even if RuleTable represents them via a composite rule).
+  const rawBanlist = Array.isArray(fmt.banlist) ? fmt.banlist : [];
+  for (const entry of rawBanlist) {
+    const s = String(entry || "").trim();
+    if (!s) continue;
+    const low = s.toLowerCase();
+    if (low.startsWith("!")) continue;
+    const sp = Dex.species.get(s);
+    const mv = Dex.moves.get(s);
+    const ab = Dex.abilities.get(s);
+    const it = Dex.items.get(s);
+    if (sp && sp.exists && sp.name === s) add(direct.pokemon, sp.name);
+    else if (mv && mv.exists && mv.name === s) add(direct.moves, mv.name);
+    else if (ab && ab.exists && ab.name === s) add(direct.abilities, ab.name);
+    else if (it && it.exists && it.name === s) add(direct.items, it.name);
+    else if (/^(uber|ag|ou|uu|ru|nu|pu|zu|lc|nfe|uubl|rubl|nubl|publ|zubl|duber|dou|duu|dnu|nd\s?[a-z]+|monotype|cap|1v1|2v2)$/i.test(s)) {
+      add(direct.tiers, low.replace(/\s+/g, ""));
+    } else if (low.includes("clause") || low.includes("mod") || low.includes("limit")) {
+      add(direct.rules, s);
+    } else {
+      const tag = low.replace(/[^a-z0-9]/g, "");
+      if (NON_TIER_TAGS.has(tag)) add(direct.tags, tag);
+    }
+  }
+
+  const prettyTier = t => {
+    const map = {
+      uber: "Uber", ag: "AG", ou: "OU", uubl: "UUBL", uu: "UU", rubl: "RUBL",
+      ru: "RU", nubl: "NUBL", nu: "NU", publ: "PUBL", pu: "PU", zu: "ZU", lc: "LC",
+      nfe: "NFE", duber: "Doubles Ubers", dou: "Doubles OU", duu: "Doubles UU", dnu: "Doubles NU",
+      nduber: "NatDex Uber", ndag: "NatDex AG", ndou: "NatDex OU", nduu: "NatDex UU",
+      ndru: "NatDex RU", ndnu: "NatDex NU", ndpu: "NatDex PU", ndzu: "NatDex ZU",
+    };
+    return map[t] || t.toUpperCase();
+  };
+  const prettyTag = t => String(t)
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/^./, c => c.toUpperCase());
+  const tierRestrictions = [];
+  for (const t of direct.tiers) add(tierRestrictions, prettyTier(t));
+  for (const t of direct.tags) {
+    if (["mythical", "restrictedlegendary", "sublegendary", "paradox", "mega", "gigantamax", "cap"].includes(t)) {
+      add(tierRestrictions, prettyTag(t));
+    }
+  }
+  for (const r of (Array.isArray(fmt.restricted) ? fmt.restricted : [])) {
+    add(tierRestrictions, `Limit: ${r}`);
+  }
+  const restrictTags = keys.filter(k => String(k).startsWith("*tag:")).map(k => prettyTag(String(k).slice(5)));
+  for (const t of restrictTags) add(tierRestrictions, `Limited: ${t}`);
+
+  return {
+    bannedPokemon: direct.pokemon,
+    bannedMoves: direct.moves,
+    bannedAbilities: direct.abilities,
+    bannedItems: direct.items,
+    bannedTags: direct.tags,
+    bannedTiers: direct.tiers.map(prettyTier),
+    bannedRules: direct.rules,
+    tierRestrictions,
+  };
+}
+
+function computeAvailability(fmt, rt, isChampions, isNatDex, isVGC, isRandom, gen) {
+  const mode = isRandom ? "random_pool"
+    : isChampions ? "champions_roster"
+    : isNatDex ? "national_dex_all_generations"
+    : rt.has("littlecup") || /lc$/i.test(fmt.id) || /little cup/i.test(fmt.name) ? "little_cup_first_stage"
+    : isVGC ? "vgc_regulation_roster"
+    : fmt.gameType === "doubles" ? "doubles_roster"
+    : /monotype/i.test(fmt.id) ? "monotype_roster"
+    : gen < 9 ? `gen${gen}_roster`
+    : "standard_roster";
+
+  if (isRandom) {
+    return {
+      mode,
+      legalCount: null,
+      restrictedCount: 0,
+      restrictedPokemon: [],
+      sample: [],
+      notes: ["Official Pokémon Showdown random set pool generated by Teams.generate()."],
+    };
+  }
+
+  let validator = null;
+  try { validator = TeamValidator.get(fmt.id); } catch { validator = null; }
+  if (!validator) {
+    return { mode, legalCount: 0, restrictedCount: 0, restrictedPokemon: [], sample: [], notes: ["Validator unavailable."] };
+  }
+  const dex = validator.dex;
+  const toID = Dex.toID;
+  const isLC = mode === "little_cup_first_stage";
+  const legal = [];
+  const banned = [];
+  const restricted = [];
+  for (const s of dex.species.all()) {
+    if (!s.exists) continue;
+    const setHas = {};
+    setHas["tag:" + toID(s.tier)] = true;
+    setHas["tag:" + toID(s.doublesTier === "(DUU)" ? "DNU" : s.doublesTier)] = true;
+    setHas["tag:nd" + toID(s.natDexTier)] = true;
+    if (Array.isArray(s.tags)) for (const t of s.tags) setHas["tag:" + toID(t)] = true;
+    let problem = null;
+    try { problem = validator.checkSpecies({ name: s.name, species: s.name }, s, s, setHas); }
+    catch { problem = "validation error"; }
+    if (problem) {
+      if (/banned|tagged/i.test(problem) && !/does not exist|not obtainable|unreleased|unobtainable/i.test(problem)) {
+        banned.push(s.name);
+      }
+      continue;
+    }
+    if (isLC) {
+      if (s.prevo && dex.species.get(s.prevo).gen <= dex.gen) continue;
+      if (!s.nfe) continue;
+    }
+    legal.push(s.name);
+    try {
+      if (rt.isRestrictedSpecies && rt.isRestrictedSpecies(s, {})) restricted.push(s.name);
+    } catch {}
+  }
+  const notes = [];
+  if (isChampions) notes.push("Champions roster only (mod=champions); National Dex species and Mega/Z mechanics are not automatically available.");
+  if (isNatDex) notes.push("National Dex all-generation roster allowed by Showdown National Dex rules; banned tiers/species remain excluded.");
+  if (isLC) notes.push("Little Cup: only first-stage Pokémon that can still evolve; Level 5 enforced by Showdown.");
+  if (isVGC) notes.push("VGC regulation roster and restricted limits are enforced by the Showdown RuleTable.");
+  if (fmt.gameType === "doubles") notes.push("Doubles format (4 active slots unless the format specifies otherwise).");
+  return {
+    mode,
+    legalCount: legal.length,
+    restrictedCount: restricted.length,
+    restrictedPokemon: restricted.slice(0, 40),
+    sample: legal.slice(0, 12),
+    notes,
+    banned: banned,
+  };
+}
+
+function gameCategoryFor(fmt, { isChampions, isNatDex, isVGC, isRandom, isOM, gen, gameType }) {
+  if (isChampions) return "Pokémon Champions";
+  if (isNatDex) return gameType === "doubles" ? "National Dex Doubles" : "National Dex";
+  if (isVGC) return "VGC Doubles";
+  if (isRandom) return "Random Battle";
+  if (gameType === "doubles") return "Doubles";
+  if (gameType === "freeforall") return "Free-For-All";
+  if (gen < 9) return `Past Generation (Gen ${gen})`;
+  if (isOM) return "Other Metagame";
+  return "Standard Singles";
 }
 
 function resolveRules(fmt) {
@@ -184,14 +381,41 @@ function resolveRules(fmt) {
     descParts.unshift(LC_CUP_LABELS[fmt.id]);
   }
 
+  const structured = resolveStructuredBans(fmt, rt);
+  const availabilityRaw = computeAvailability(fmt, rt, isChampions, isNatDex, isVGC, isRandom, gen);
+  const availabilityBanned = availabilityRaw.banned || [];
+  const bannedPokemon = [...new Set([...(structured.bannedPokemon || []), ...availabilityBanned])].sort();
+  const availability = { ...availabilityRaw };
+  delete availability.banned;
+  const gameCategory = gameCategoryFor(fmt, {
+    isChampions, isNatDex, isVGC, isRandom, isOM, gen, gameType: fmt.gameType || "singles",
+  });
+  const specialMechanics = {
+    tera: allowTera,
+    mega: allowMega,
+    zMoves: allowZ,
+    dynamax: allowDynamax,
+    abilities: allowAbilities,
+    items: allowItems,
+    level: defaultLevel,
+    maxLevel,
+    evLimit,
+    teamPreview: !isRandom,
+    pickedTeamSize,
+    maxTeamSize,
+    clauses: ruleSummary.filter(x => /Clause|Ban|Sheets|Tera|Mega|Z-Moves|Dynamax/.test(x)),
+  };
+
   return {
     id: fmt.id,
     name: fmt.name,
+    displayName: fmt.name,
     shortName: fmt.name.replace(/^\[Gen \d+(?: Champions)?\]\s*/i, ""),
     section: fmt.section || "",
     gen,
     mod: fmt.mod || `gen${gen}`,
     gameType: fmt.gameType || "singles",
+    gameCategory,
     teamType: isRandom ? "random" : "constructed",
     teamMode: fmt.team || "constructed",
     isRandom,
@@ -216,6 +440,16 @@ function resolveRules(fmt) {
     banlist: banlist.slice(0, 30),
     unbanlist: unbanlist.slice(0, 15),
     restricted: restricted.slice(0, 20),
+    bannedPokemon,
+    bannedMoves: structured.bannedMoves,
+    bannedAbilities: structured.bannedAbilities,
+    bannedItems: structured.bannedItems,
+    bannedTags: structured.bannedTags,
+    bannedTiers: structured.bannedTiers,
+    bannedRules: structured.bannedRules,
+    tierRestrictions: structured.tierRestrictions,
+    availability,
+    specialMechanics,
     description: descParts.join(" · "),
     hasCompetitiveStats: COMPETITIVE_STATS_FORMATS.has(fmt.id),
     capabilities: {

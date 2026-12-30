@@ -33,6 +33,27 @@ from engine.team_analyzer import (
 from engine.team_evaluator import TeamEvaluator
 from engine.team_normalizer import normalize_team
 from engine.team_validator import validate_team
+from engine.battle_intelligence import (
+    TERRAIN_NAMES,
+    WEATHER_NAMES,
+    WEATHER_SETTER_ABILITIES,
+    base_species_name as _bi_base_species,
+    check_team_quality,
+    derive_context as _bi_derive_context,
+    effective_mon as _bi_effective_mon,
+    evaluate_ability as _bi_evaluate_ability,
+    evaluate_item as _bi_evaluate_item,
+    evaluate_move as _bi_evaluate_move,
+    get_item as _bi_get_item,
+    get_move as _bi_get_move,
+    get_species as _bi_get_species,
+    infer_roles as _bi_infer_roles,
+    is_z_crystal as _bi_is_z_crystal,
+    mega_stone_info as _bi_mega_stone_info,
+    normalize_key as _bi_norm,
+    score_team_intelligence as _bi_score_team,
+    z_move_for_mon as _bi_z_move_for_mon,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -738,13 +759,15 @@ def _to_builder_pokemon(pokemon, dex_index, format_id="gen9ou"):
         "name": species,
         "species": species,
         "id": info.get("id") or _normalize_key(species),
-        "sprite": _sprite_slug(species),
+        "sprite": cleaned.get("sprite") or _sprite_slug(species),
         "role": cleaned.get("role", ""),
-        "types": info.get("types", []),
-        "baseStats": info.get("baseStats", {}),
+        "types": cleaned.get("types") or info.get("types", []),
+        "baseStats": cleaned.get("baseStats") or info.get("baseStats", {}),
         "abilities": abilities,
         "ability": cleaned.get("ability", abilities[0] if abilities else ""),
+        "ability_reason": cleaned.get("ability_reason", ""),
         "item": cleaned.get("item", ""),
+        "item_reason": cleaned.get("item_reason", ""),
         "nature": cleaned.get("nature", "Serious"),
         "level": int(cleaned.get("level", 100) or 100),
         "gender": cleaned.get("gender", ""),
@@ -754,6 +777,21 @@ def _to_builder_pokemon(pokemon, dex_index, format_id="gen9ou"):
         "evs": cleaned.get("evs", {stat: 0 for stat in STAT_KEYS}),
         "ivs": ivs,
         "image": "",
+        "move_reasons": cleaned.get("move_reasons") or {},
+        "roles": cleaned.get("roles") or [],
+        "is_mega": bool(cleaned.get("is_mega")),
+        "mega_forme": cleaned.get("mega_forme"),
+        "mega_stone": cleaned.get("mega_stone"),
+        "pre_mega_types": cleaned.get("pre_mega_types"),
+        "pre_mega_stats": cleaned.get("pre_mega_stats"),
+        "pre_mega_ability": cleaned.get("pre_mega_ability"),
+        "post_mega_types": cleaned.get("post_mega_types"),
+        "post_mega_stats": cleaned.get("post_mega_stats"),
+        "post_mega_ability": cleaned.get("post_mega_ability"),
+        "stats_key": cleaned.get("stats_key") or species,
+        "z_move": cleaned.get("z_move"),
+        "z_analysis": cleaned.get("z_analysis"),
+        "quality_warnings": cleaned.get("quality_warnings") or [],
     }
 
 
@@ -779,7 +817,28 @@ def _summarize_candidate(
     style_report = _evaluate_playstyle_and_needs(team, playstyle, wanted_needs, dex_index)
     meta_matchups = _evaluate_meta_matchups(team, bundle)
 
-    base_overall = combined.get("score", 0)
+    fmt_id = analyzed.get("format") or "gen9ou"
+    fmt_info, fmt_rules = _get_fmt_info_and_rules(fmt_id)
+    stats_pokemon_bi = (bundle.get("stats") or {}).get("pokemon") or {}
+    validator_problems = []
+    if not legality_info.get("valid", True):
+        validator_problems = list(legality_info.get("problems") or [])
+        if legality_info.get("error"):
+            validator_problems.append(str(legality_info["error"]))
+    intel = _bi_score_team(
+        team,
+        stats_pokemon=stats_pokemon_bi,
+        playstyle=playstyle,
+        needs=wanted_needs,
+        is_doubles=(fmt_info.get("gameType") == "doubles"),
+        fmt_info=fmt_info,
+        rules=fmt_rules,
+        validator_problems=validator_problems,
+        meta_threats=bundle.get("top_threats") or [],
+    )
+    quality_warnings = intel.get("quality_warnings") or []
+
+    base_overall = intel.get("combined", {}).get("score", combined.get("score", 0))
     needs_ratio = (
         style_report["needs_met"] / style_report["needs_total"]
         if style_report["needs_total"]
@@ -794,9 +853,22 @@ def _summarize_candidate(
             + meta_matchups["coverage_pct"] * 0.15
             + (needs_ratio * 100) * 0.10
         )
+    # Critical legality conflicts must dominate any high raw score
+    if not legality_info.get("valid", False) or intel.get("hard_penalties"):
+        cap = 42 if not legality_info.get("valid", False) else 100
+        for hp in intel.get("hard_penalties") or []:
+            if hp.get("code") == "legality_cap":
+                cap = min(cap, 30)
+            if hp.get("severity") == "critical":
+                cap = min(cap, 42)
+        final_overall = min(final_overall, cap)
 
-    fmt_id = analyzed.get("format") or "gen9ou"
     builder_team = [_to_builder_pokemon(p, dex_index, fmt_id) for p in team]
+    for bm in builder_team:
+        bm["quality_warnings"] = [
+            w for w in quality_warnings
+            if w.get("pokemon") in (None, "", bm.get("species"), bm.get("name"))
+        ]
 
     return {
         "name": analyzed.get("name", "PokemonPilot Team"),
@@ -814,12 +886,21 @@ def _summarize_candidate(
             "base_overall": base_overall,
             "playstyle_fit": style_report["playstyle_fit"],
             "meta_coverage": meta_matchups["coverage_pct"],
-            "defensive": defensive.get("score", 0),
-            "offensive": offensive.get("score", 0),
-            "speed": scores.get("speed", 0),
-            "roles": scores.get("roles", 0),
+            "defensive": intel.get("defensive", {}).get("score", defensive.get("score", 0)),
+            "offensive": intel.get("offensive", {}).get("score", offensive.get("score", 0)),
+            "speed": intel.get("speed", scores.get("speed", 0)),
+            "roles": intel.get("roles", scores.get("roles", 0)),
+            "synergy": intel.get("synergy", scores.get("synergy", 0)),
             "matchups": scores.get("matchups", 0),
+            "criteria": intel.get("criteria") or {},
+            "weights": intel.get("weights") or {},
+            "hard_penalties": intel.get("hard_penalties") or [],
+            "combined": intel.get("combined") or {"score": base_overall},
+            "context": intel.get("context") or {},
         },
+        "criteria": intel.get("criteria") or {},
+        "quality_warnings": quality_warnings,
+        "hard_penalties": intel.get("hard_penalties") or [],
         "playstyle": style_report,
         "meta_matchups": meta_matchups,
         "roles": role_analysis.get("roles", []),
@@ -985,23 +1066,199 @@ def get_ranked_teams(
     }
 
 
-def _select_best_set_for_playstyle(species, bundle, dex_index, playstyle, wanted_needs, existing_tags):
+def _get_fmt_info_and_rules(fmt):
+    try:
+        from engine.format_registry import get_format, get_format_rules
+        fmt_info = get_format(fmt)
+        rules = (get_format_rules(fmt) or {}).get("rules") or {}
+        if fmt_info:
+            return fmt_info, rules
+    except Exception:
+        pass
+    return {
+        "id": fmt, "name": SUPPORTED_FORMATS.get(fmt, fmt), "shortName": SUPPORTED_FORMATS.get(fmt, fmt),
+        "allowMega": fmt in ("gen9nationaldex", "gen9nationaldexubers"),
+        "allowZ": fmt in ("gen9nationaldex", "gen9nationaldexubers"),
+        "allowTera": fmt == "gen9ou",
+        "gameType": "singles", "gen": 9,
+    }, {"allowTera": fmt == "gen9ou", "allowMega": fmt in ("gen9nationaldex", "gen9nationaldexubers"), "allowZ": fmt in ("gen9nationaldex", "gen9nationaldexubers")}
+
+
+def _set_intel(opt, species, dex_index, fmt, playstyle, fmt_info, rules, cache):
+    """Cached Showdown-grounded evaluation of one pool set."""
+    key = (playstyle, species, id(opt))
+    if key in cache:
+        return cache[key]
+    info = dex_index.get(_normalize_key(species), {})
+    draft = dict(opt)
+    draft.setdefault("species", species)
+    draft.setdefault("name", species)
+    draft["types"] = info.get("types") or (draft.get("types") or [])
+    draft["baseStats"] = info.get("baseStats") or (draft.get("baseStats") or {})
+    draft.setdefault("playstyle", playstyle)
+    ctx = _bi_derive_context([draft], playstyle if playstyle in ("rain", "sun", "sand", "snow") else "any")
+    moves = list(draft.get("moves") or [])
+    move_evals = {}
+    move_warnings = []
+    for mv_name in moves:
+        ev = _bi_evaluate_move(
+            mv_name, draft, ctx,
+            team_moves=[m for m in moves if m != mv_name],
+            usage_pct=None, is_doubles=(fmt_info.get("gameType") == "doubles"),
+        )
+        move_evals[mv_name] = ev
+        move_warnings.extend(ev.get("warnings") or [])
+    ability_ev = _bi_evaluate_ability(draft, draft.get("ability"), ctx, [draft], fmt_info, rules)
+    item_ev = _bi_evaluate_item(draft, draft.get("item"), ctx, fmt_info, rules, team=[draft], allow_warnings=True)
+    move_avg = sum(ev["score"] for ev in move_evals.values()) / max(1, len(move_evals))
+    roles = _bi_infer_roles(draft, is_doubles=(fmt_info.get("gameType") == "doubles"), ctx=ctx)
+    warnings = move_warnings + (ability_ev.get("warnings") or []) + (item_ev.get("warnings") or [])
+    warning_penalty = 0.0
+    for w in warnings:
+        warning_penalty += 12.0 if w.get("severity") in ("critical", "error") else 2.5
+    eff = _bi_effective_mon(draft)
+    intel_score = move_avg * 0.36 + float(item_ev.get("score", 65.0)) * 0.30 + float(ability_ev.get("score", 65.0)) * 0.24 + min(10.0, len(roles) * 2.0)
+    zinfo = _bi_z_move_for_mon(draft) if _bi_is_z_crystal(draft.get("item") or "") else {"is_z": False, "valid": True}
+    result = {
+        "intel_score": max(0.0, min(100.0, intel_score - warning_penalty)),
+        "move_avg": move_avg,
+        "move_evals": move_evals,
+        "ability_eval": ability_ev,
+        "item_eval": item_ev,
+        "roles": roles,
+        "warnings": warnings,
+        "ctx": ctx,
+        "eff": eff,
+        "zinfo": zinfo,
+        "mega": bool(_bi_mega_stone_info(draft.get("item") or "") or eff.get("is_mega")),
+    }
+    cache[key] = result
+    return result
+
+
+def _enrich_live_mon(mon, species, dex_index, fmt, playstyle, intel):
+    info = dex_index.get(_normalize_key(species), {})
+    mon["species"] = mon.get("species") or species
+    mon["name"] = mon.get("name") or mon.get("species")
+    mon["types"] = mon.get("types") or info.get("types") or []
+    mon["baseStats"] = mon.get("baseStats") or info.get("baseStats") or {}
+    mon["sprite"] = mon.get("sprite") or _sprite_slug(mon.get("species"))
+    mon["stats_key"] = mon.get("stats_key") or mon.get("species")
+    mon["roles"] = intel.get("roles") or _bi_infer_roles(mon, ctx=intel.get("ctx"))
+    mon["role"] = " / ".join(mon["roles"][:2])
+    mon["move_reasons"] = {
+        mv: "; ".join((ev.get("reasons") or ["selected for coverage/utility"])[:2])
+        for mv, ev in (intel.get("move_evals") or {}).items()
+    }
+    item_ev = intel.get("item_eval") or {}
+    mon["item_reason"] = mon.get("item_reason") or (item_ev.get("reasons") or ["Top competitive Smogon ladder held item aligned with this role."])[0]
+    ability_ev = intel.get("ability_eval") or {}
+    mon["ability_reason"] = mon.get("ability_reason") or (ability_ev.get("reasons") or ["Most common competitive ability for this set."])[0]
+    eff = _bi_effective_mon(mon)
+    if eff.get("is_mega"):
+        mon.update({
+            "is_mega": True,
+            "mega_forme": eff.get("mega_forme"),
+            "mega_stone": eff.get("mega_stone"),
+            "pre_mega_types": eff.get("pre_mega_types"),
+            "pre_mega_stats": eff.get("pre_mega_stats"),
+            "pre_mega_ability": eff.get("pre_mega_ability") or mon.get("ability"),
+            "post_mega_types": eff.get("post_mega_types"),
+            "post_mega_stats": eff.get("post_mega_stats"),
+            "post_mega_ability": eff.get("post_mega_ability"),
+        })
+    zinfo = _bi_z_move_for_mon(mon) if _bi_is_z_crystal(mon.get("item") or "") else None
+    if zinfo and zinfo.get("is_z"):
+        mon["z_analysis"] = zinfo
+    return mon
+
+
+def _select_best_set_for_playstyle(species, bundle, dex_index, playstyle, wanted_needs, existing_tags, team=None, fmt=None, attempt_idx=0, prefer_alternative=False):
     options = bundle["pool"][species]
+    fmt = fmt or bundle.get("format") or "gen9ou"
+    fmt_info, rules = _get_fmt_info_and_rules(fmt)
+    cache = bundle.setdefault("_intel_cache", {})
+    team = list(team or [])
+    team_has_mega = any(
+        (m.get("is_mega") or _bi_mega_stone_info(m.get("item") or ""))
+        for m in team
+    )
+    team_has_z = any(_bi_is_z_crystal(m.get("item") or "") for m in team)
     scored = []
-    for opt in options:
+    for idx, opt in enumerate(options):
+        item_name = opt.get("item") or ""
+        is_stone = bool(_bi_mega_stone_info(item_name))
+        is_z = _bi_is_z_crystal(item_name)
+        # Format / one-Mega / Z compatibility hard guards
+        if is_stone and not (fmt_info.get("allowMega") or rules.get("allowMega")):
+            continue
+        if is_z and not (fmt_info.get("allowZ") or rules.get("allowZ")):
+            continue
+        if is_stone and team_has_mega:
+            continue
+        if is_z and team_has_z:
+            continue
         prof = _extract_set_profile(opt, dex_index)
         s = _score_set_for_playstyle(prof, playstyle, wanted_needs, existing_tags)
-        scored.append((opt, s + random.uniform(0, 1.2)))
-    scored.sort(key=lambda x: -x[1])
-    best = scored[0][0]
-    return _sanitize_pokemon_for_showdown(best)
+        intel = _set_intel(opt, species, dex_index, fmt, playstyle, fmt_info, rules, cache)
+        if is_z and not intel["zinfo"].get("valid"):
+            continue
+        if any(w.get("severity") in ("critical", "error") for w in intel["warnings"]):
+            # Invalid ability/ability-item/weather failure: strongly deprioritize (still allowed if only option)
+            s -= 40.0
+        # Favor the team's actual weather/terrain plan when already established
+        ctx_team = _bi_derive_context(team + [dict(opt, species=species, types=prof.get("types") or [], baseStats={})], playstyle)
+        player_weather = ctx_team.get("weather")
+        if player_weather:
+            eff_ab = _bi_effective_mon(dict(opt, species=species, types=prof.get("types") or [])).get("ability") or ""
+            ab_key = _bi_norm(eff_ab)
+            if ab_key in WEATHER_SETTER_ABILITIES and WEATHER_SETTER_ABILITIES[ab_key] == player_weather:
+                s += 4.0
+            if ab_key in ("chlorophyll", "swiftswim", "sandrush", "slushrush", "solarpower", "sandforce", "raindish", "dryskin") and player_weather in ("sun", "rain", "sand", "snow"):
+                s += 2.5
+        s += intel["intel_score"] * 0.42
+        # Strategic Mega / Z preference (not forced; only when legal and compatible)
+        if is_stone and (fmt_info.get("allowMega") or rules.get("allowMega")):
+            s += 2.0
+        if is_z and intel["zinfo"].get("valid"):
+            s += 1.2 + min(2.0, float(intel["zinfo"].get("power") or 0) / 100.0)
+        # Attack coverage/speed role balance bonus based on current team
+        if team:
+            role_counts = {}
+            for m in team:
+                for r in (m.get("roles") or []):
+                    role_counts[r] = role_counts.get(r, 0) + 1
+            for r in intel["roles"]:
+                if r == "Hazard Setter" and role_counts.get("Hazard Setter") == 0:
+                    s += 2.0
+                if r == "Hazard Remover" and role_counts.get("Hazard Remover") == 0:
+                    s += 1.8
+                if r in ("Speed Control", "Revenge Killer") and role_counts.get(r, 0) == 0:
+                    s += 1.2
+                if r in ("Setup Sweeper", "Wallbreaker") and role_counts.get(r, 0) == 0:
+                    s += 1.4
+            # Ensure chosen set has an attacking move matching the team's needs
+        scored.append((opt, s, intel, idx))
+    if not scored:
+        # Fallback: allow first option only if no hard format conflicts with item types
+        scored = [(options[0], -100.0, _set_intel(options[0], species, dex_index, fmt, playstyle, fmt_info, rules, cache), 0)]
+    scored.sort(key=lambda x: (-x[1], x[3]))
+    pick = scored[0]
+    if prefer_alternative and len(scored) > 1:
+        pick = scored[min(attempt_idx, len(scored) - 1)]
+    best, _, intel, _ = pick
+    mon = _sanitize_pokemon_for_showdown(best)
+    # Map default atk IV for special attackers / event IVs where applicable
+    mon = _enrich_live_mon(mon, species, dex_index, fmt, playstyle, intel)
+    return mon
 
 
-def _choose_next_species_smart(team, bundle, dex_index, playstyle, wanted_needs, excluded_set):
+def _choose_next_species_smart(team, bundle, dex_index, playstyle, wanted_needs, excluded_set, fmt=None, attempt_idx=0):
     selected = {p["species"] for p in team}
+    selected_base = {_bi_base_species(p.get("species") or "") for p in team}
     remaining = [
         sp for sp in bundle["pool"]
-        if sp not in selected and sp not in excluded_set
+        if sp not in selected and _bi_base_species(sp) not in selected_base and sp not in excluded_set
     ]
     if not remaining:
         return None
@@ -1012,25 +1269,70 @@ def _choose_next_species_smart(team, bundle, dex_index, playstyle, wanted_needs,
 
     stats = bundle["stats"]
     sample_pair_scores = bundle["sample_pair_scores"]
+    fmt = fmt or bundle.get("format") or "gen9ou"
+    fmt_info, rules = _get_fmt_info_and_rules(fmt)
+    cache = bundle.setdefault("_intel_cache", {})
+    team_has_mega = any(m.get("is_mega") or _bi_mega_stone_info(m.get("item") or "") for m in team)
+    team_has_z = any(_bi_is_z_crystal(m.get("item") or "") for m in team)
     ranked = []
 
     for species in remaining:
+        options = bundle["pool"][species]
+        usable = []
+        for opt in options:
+            item_name = opt.get("item") or ""
+            if _bi_mega_stone_info(item_name):
+                if not (fmt_info.get("allowMega") or rules.get("allowMega")) or team_has_mega:
+                    continue
+            if _bi_is_z_crystal(item_name):
+                if not (fmt_info.get("allowZ") or rules.get("allowZ")) or team_has_z:
+                    continue
+            usable.append(opt)
+        if not usable:
+            continue
         synergy = sum(
             get_pair_score(species, member, stats, sample_pair_scores)
             for member in selected
         )
         usage = get_usage(species, stats)
 
-        best_style_bonus = max(
-            _score_set_for_playstyle(
-                _extract_set_profile(opt, dex_index),
-                playstyle,
-                wanted_needs,
-                existing_tags,
-            )
-            for opt in bundle["pool"][species]
-        )
-
+        best_style_bonus = 0.0
+        best_intel_bonus = 0.0
+        species_roles = []
+        best_opt = None
+        best_opt_score = -1e9
+        for opt in usable:
+            prof = _extract_set_profile(opt, dex_index)
+            sb = _score_set_for_playstyle(prof, playstyle, wanted_needs, existing_tags)
+            intel = _set_intel(opt, species, dex_index, fmt, playstyle, fmt_info, rules, cache)
+            if _bi_is_z_crystal(opt.get("item") or "") and not intel["zinfo"].get("valid"):
+                continue
+            ib = intel["intel_score"]
+            if any(w.get("severity") in ("critical", "error") for w in intel["warnings"]):
+                ib -= 45.0
+            if sb + ib > best_opt_score:
+                best_opt_score = sb + ib
+                best_style_bonus = sb
+                best_intel_bonus = ib
+                species_roles = intel["roles"]
+                best_opt = opt
+        if best_opt is None:
+            continue
+        # Weather/terrain plan fit
+        plan_bonus = 0.0
+        if playstyle in ("rain", "sun", "sand", "snow"):
+            prof = _extract_set_profile(best_opt, dex_index)
+            if _is_weather_setter(prof, playstyle):
+                plan_bonus += 8.0
+            elif _is_weather_abuser(prof, playstyle):
+                plan_bonus += 4.5
+        # Role balance bonuses (only when missing)
+        team_roles = {r for m in team for r in (m.get("roles") or [])}
+        for r in species_roles:
+            if r in ("Hazard Setter", "Hazard Remover") and r not in team_roles:
+                plan_bonus += 2.2
+            elif r in ("Setup Sweeper", "Speed Control", "Revenge Killer", "Wallbreaker") and r not in team_roles:
+                plan_bonus += 1.2
         # Counter bonus: reward species that check threats currently unchecked
         threat_bonus = 0.0
         sp_key = _normalize_key(species)
@@ -1040,37 +1342,54 @@ def _choose_next_species_smart(team, bundle, dex_index, playstyle, wanted_needs,
                 if not any(_normalize_key(m["species"]) in t_counters for m in team):
                     threat_bonus += 0.9
 
+        # Slight bonus for bringing a legal Mega / Z option in formats that allow them
+        sp_mega_bonus = 0.0
+        if not team_has_mega and (fmt_info.get("allowMega") or rules.get("allowMega")):
+            if any(_bi_mega_stone_info(o.get("item") or "") for o in usable):
+                sp_mega_bonus += 1.6
+        if not team_has_z and (fmt_info.get("allowZ") or rules.get("allowZ")):
+            if any(_bi_is_z_crystal(o.get("item") or "") for o in usable):
+                sp_mega_bonus += 1.0
+
         score = (
             synergy * 4.5
             + best_style_bonus * 0.45
+            + best_intel_bonus * 0.32
+            + plan_bonus
             + threat_bonus
+            + sp_mega_bonus
             + usage * 3.0
         )
-        score *= random.uniform(0.84, 1.16)
         ranked.append((species, score))
 
-    ranked.sort(key=lambda item: item[1], reverse=True)
+    ranked.sort(key=lambda item: (-item[1], item[0]))
     shortlist = ranked[:min(6, len(ranked))]
-    return random.choice(shortlist)[0]
+    if not shortlist:
+        return None
+    if attempt_idx <= 0:
+        return shortlist[0][0]
+    return shortlist[min(attempt_idx, len(shortlist) - 1)][0]
 
 
-def _build_team_smart(bundle, dex_index, seeds, excluded_set, playstyle, wanted_needs):
+def _build_team_smart(bundle, dex_index, seeds, excluded_set, playstyle, wanted_needs, fmt=None, attempt_idx=0):
     pool = bundle["pool"]
     available = [sp for sp in pool if sp not in excluded_set]
     if len(available) < 6:
         raise ValueError("Too many excluded Pokémon — fewer than 6 available in the pool.")
+    fmt = fmt or bundle.get("format") or "gen9ou"
 
     team = []
     existing_tags = set()
 
     for species in seeds:
         chosen = _select_best_set_for_playstyle(
-            species, bundle, dex_index, playstyle, wanted_needs, existing_tags
+            species, bundle, dex_index, playstyle, wanted_needs, existing_tags,
+            team=team, fmt=fmt, attempt_idx=attempt_idx, prefer_alternative=(attempt_idx > 0),
         )
         team.append(chosen)
         existing_tags.update(_extract_set_profile(chosen, dex_index)["tags"])
 
-    # Auto-pick a weather setter if user picked a weather playstyle without seeding one
+    # Auto-pick a weather setter if user picked a weather playstyle without seeding one (deterministic best)
     if playstyle in WEATHER_SETTERS and len(team) < 6:
         already_has_setter = any(
             _is_weather_setter(_extract_set_profile(p, dex_index), playstyle)
@@ -1086,9 +1405,11 @@ def _build_team_smart(bundle, dex_index, seeds, excluded_set, playstyle, wanted_
                 )
             ]
             if setters:
-                setter_sp = random.choice(setters)
+                setters.sort(key=lambda sp: (-get_usage(sp, bundle["stats"]), sp))
+                setter_sp = setters[min(attempt_idx, len(setters) - 1)] if attempt_idx > 0 else setters[0]
                 chosen = _select_best_set_for_playstyle(
-                    setter_sp, bundle, dex_index, playstyle, wanted_needs, existing_tags
+                    setter_sp, bundle, dex_index, playstyle, wanted_needs, existing_tags,
+                    team=team, fmt=fmt, attempt_idx=0,
                 )
                 team.append(chosen)
                 existing_tags.update(_extract_set_profile(chosen, dex_index)["tags"])
@@ -1107,22 +1428,26 @@ def _build_team_smart(bundle, dex_index, seeds, excluded_set, playstyle, wanted_
                 for opt in pool[sp]
             )
             scored_starters.append((sp, best_b + get_usage(sp, bundle["stats"]) * 12))
-        scored_starters.sort(key=lambda x: -x[1])
-        starter_sp = random.choice(scored_starters[:min(14, len(scored_starters))])[0]
+        scored_starters.sort(key=lambda x: (-x[1], x[0]))
+        starter_sp = scored_starters[min(attempt_idx, min(11, len(scored_starters) - 1))][0] if attempt_idx > 0 else scored_starters[0][0]
         chosen = _select_best_set_for_playstyle(
-            starter_sp, bundle, dex_index, playstyle, wanted_needs, existing_tags
+            starter_sp, bundle, dex_index, playstyle, wanted_needs, existing_tags,
+            team=team, fmt=fmt, attempt_idx=0,
         )
         team.append(chosen)
         existing_tags.update(_extract_set_profile(chosen, dex_index)["tags"])
 
     while len(team) < 6:
         next_sp = _choose_next_species_smart(
-            team, bundle, dex_index, playstyle, wanted_needs, excluded_set
+            team, bundle, dex_index, playstyle, wanted_needs, excluded_set,
+            fmt=fmt, attempt_idx=attempt_idx if attempt_idx > 0 else 0,
         )
         if not next_sp:
             return None
         chosen = _select_best_set_for_playstyle(
-            next_sp, bundle, dex_index, playstyle, wanted_needs, existing_tags
+            next_sp, bundle, dex_index, playstyle, wanted_needs, existing_tags,
+            team=team, fmt=fmt, attempt_idx=attempt_idx if attempt_idx > 0 else 0,
+            prefer_alternative=(attempt_idx > 0 and len(team) >= 4),
         )
         team.append(chosen)
         existing_tags.update(_extract_set_profile(chosen, dex_index)["tags"])
@@ -1187,7 +1512,8 @@ def generate_live_teams(
     while len(raw_scored) < attempts and tries < max_tries:
         tries += 1
         team = _build_team_smart(
-            bundle, dex_index, seeds, excluded_set, playstyle, wanted_needs
+            bundle, dex_index, seeds, excluded_set, playstyle, wanted_needs,
+            fmt=fmt, attempt_idx=tries - 1,
         )
         if not team:
             continue
@@ -1291,16 +1617,53 @@ def generate_live_teams(
         for t in teams:
             mons = t.get("pokemon") or []
             used_keys = {_normalize_key(m.get("species") or m.get("name") or "") for m in mons}
+            team_ctx = _bi_derive_context(mons, playstyle)
+            q_warnings = t.get("quality_warnings") or []
             for m in mons:
                 if not m.get("types"):
-                    m["types"] = (dex_index.get(_normalize_key(m.get("species") or m.get("name") or "")) or {}).get("types") or []
+                    m["types"] = (dex_index.get(_normalize_key(m.get("species") or m.get("name") or "")) or {}).get("types") or (_bi_get_species(m.get("species") or "") or {}).get("types") or []
                 if not m.get("baseStats"):
-                    m["baseStats"] = (dex_index.get(_normalize_key(m.get("species") or m.get("name") or "")) or {}).get("baseStats") or {}
-                m["role"] = " / ".join(_infer_mon_roles(m)[:2])
+                    m["baseStats"] = (dex_index.get(_normalize_key(m.get("species") or m.get("name") or "")) or {}).get("baseStats") or (_bi_get_species(m.get("species") or "") or {}).get("baseStats") or {}
+                roles = m.get("roles") or _bi_infer_roles(m, ctx=team_ctx)
+                m["roles"] = roles
+                m["role"] = " / ".join(roles[:2])
                 if not m.get("explanation_lines"):
-                    ex = _build_mon_explanation(m, mons, chart, fmt_info)
+                    ex = _build_mon_explanation(m, mons, chart, fmt_info, ctx=team_ctx)
                     m["explanation_lines"] = ex
                     m["explanation"] = "\n".join(ex)
+                ex_ctx = _bi_derive_context(mons, playstyle)
+                if m.get("is_mega") or _bi_mega_stone_info(m.get("item") or ""):
+                    eff = _bi_effective_mon(m)
+                    m.update({
+                        "is_mega": True,
+                        "mega_forme": eff.get("mega_forme"),
+                        "mega_stone": eff.get("mega_stone"),
+                        "pre_mega_types": eff.get("pre_mega_types"),
+                        "pre_mega_stats": eff.get("pre_mega_stats"),
+                        "pre_mega_ability": eff.get("pre_mega_ability") or m.get("ability"),
+                        "post_mega_types": eff.get("post_mega_types"),
+                        "post_mega_stats": eff.get("post_mega_stats"),
+                        "post_mega_ability": eff.get("post_mega_ability"),
+                    })
+                    if eff.get("mega_forme") and "Mega Evolution:" not in " ".join(m.get("explanation_lines") or []):
+                        ex = _build_mon_explanation(m, mons, chart, fmt_info, ctx=ex_ctx)
+                        m["explanation_lines"] = ex
+                        m["explanation"] = "\n".join(ex)
+                if _bi_is_z_crystal(m.get("item") or ""):
+                    zi = _bi_z_move_for_mon(m)
+                    m["z_move"] = {
+                        "item": zi.get("item"), "z_move": zi.get("z_move"), "base_move": zi.get("base_move"),
+                        "power": zi.get("power"), "type": zi.get("type"), "valid": zi.get("valid"),
+                        "purpose": zi.get("purpose"), "limitations": zi.get("limitations"),
+                    }
+                    if "Z-Move:" not in " ".join(m.get("explanation_lines") or []):
+                        ex = _build_mon_explanation(m, mons, chart, fmt_info, ctx=ex_ctx)
+                        m["explanation_lines"] = ex
+                        m["explanation"] = "\n".join(ex)
+                m["quality_warnings"] = [
+                    w for w in q_warnings
+                    if w.get("pokemon") in (None, "", m.get("species"), m.get("name"))
+                ]
                 m["alternatives"] = _build_slot_alternatives(m, stats_pokes, used_keys, allow_items=True)
             t["recommended_leads"] = _recommend_leads(mons, dex_index, chart)
             w_list, thr_list = _build_team_weaknesses_and_threats(mons, stats_pokes, pool_ranked, dex_index, chart)
@@ -1308,7 +1671,28 @@ def generate_live_teams(
             t["threats"] = thr_list
             if not t.get("strategy"):
                 t["strategy"] = _build_team_strategy(mons, PLAYSTYLE_MAP[playstyle]["label"], fmt_info, [x[0] for x in pool_ranked[:10]])
-            t["win_conditions"] = t["strategy"].get("win_conditions") or [t["strategy"].get("win_condition", "")]
+            strategy = dict(t["strategy"])
+            strategy["context"] = team_ctx
+            if team_ctx.get("weather"):
+                wname = WEATHER_NAMES.get(team_ctx["weather"], team_ctx["weather"]).title()
+                w_setters = [s["species"] for s in (team_ctx.get("weather_sources") or []) if s.get("weather") == team_ctx["weather"]]
+                strategy["weather_plan"] = f"{wname} plan set by {', '.join(dict.fromkeys(w_setters)) or 'the team'}; abuse it with weather-boosted moves/abilities and avoid conflicting setters."
+                strategy.setdefault("win_conditions", []).append(f"Maintain {wname} pressure from {', '.join(dict.fromkeys(w_setters)) or 'the setter'} to enable boosted attacks/speed.")
+            if team_ctx.get("terrain"):
+                tname = TERRAIN_NAMES.get(team_ctx["terrain"], team_ctx["terrain"]).title()
+                strategy["terrain_plan"] = f"{tname} Terrain set by {', '.join(dict.fromkeys(s['species'] for s in (team_ctx.get('terrain_sources') or [])))}; leverage terrain-boosted moves."
+            mega_users = [m for m in mons if m.get("is_mega") or _bi_mega_stone_info(m.get("item") or "")]
+            if mega_users:
+                mu = mega_users[0]
+                eff = _bi_effective_mon(mu)
+                strategy["mega_plan"] = f"Mega slot: {mu.get('species')} @ {mu.get('item')} -> {eff.get('mega_forme') or mu.get('mega_forme')} (ability {eff.get('post_mega_ability') or mu.get('post_mega_ability') or mu.get('ability')}); only this Pokémon should Mega Evolve."
+            z_users = [m for m in mons if _bi_is_z_crystal(m.get("item") or "")]
+            if z_users:
+                zi = _bi_z_move_for_mon(z_users[0])
+                strategy["z_move_plan"] = f"Z-Move slot: {z_users[0].get('species')} @ {zi.get('item')} uses {zi.get('z_move')} from {zi.get('base_move')}" + (f" ({zi.get('power')} BP)." if zi.get("power") else ".") + f" {zi.get('limitations') or ''}".strip()
+            strategy["quality_warnings"] = q_warnings
+            t["strategy"] = strategy
+            t["win_conditions"] = strategy.get("win_conditions") or [strategy.get("win_condition", "")]
             t["mechanics"] = mech
             t["is_random"] = False
             t["generator_engine"] = "ou_live"
@@ -1320,7 +1704,8 @@ def generate_live_teams(
                 "isolation_notice": f"Strictly generated using {SUPPORTED_FORMATS[fmt]} data only.",
             }
     except Exception:
-        pass
+        import traceback
+        traceback.print_exc()
 
     for index, item in enumerate(teams, start=1):
         item["rank"] = index

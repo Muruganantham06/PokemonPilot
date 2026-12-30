@@ -218,6 +218,9 @@ STATS_SOURCE_ALIAS = {
 COMPOSITE_POOL_SOURCES = {
     "gen9doublesubers": ["gen9ubers", "gen9doublesou", "gen9vgc2025"],
     "gen9doublesuu": ["gen9doublesou", "gen9uu", "gen9ru"],
+    "gen9vgc2024regg": ["gen9vgc2025", "gen9doublesou"],
+    "gen9vgc2023regd": ["gen9vgc2025", "gen9doublesou"],
+    "gen9vgc2023regc": ["gen9vgc2025", "gen9doublesou"],
 }
 
 GROUPS_ORDER = [

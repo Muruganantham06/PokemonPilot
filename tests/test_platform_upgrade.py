@@ -103,21 +103,34 @@ class TestPlatformUpgrade(unittest.TestCase):
         a1 = store.register_account("PlayerOne", "pass1234", "pass1234")["account"]
         a2 = store.register_account("PlayerTwo", "pass1234", "pass1234")["account"]
 
-        # Self-match prevented & duplicate queue returns existing ticket
-        pair, t1 = mm.join_queue(a1, "gen9ou", "ranked", [], timeout_sec=0.25)
-        self.assertIsNone(pair)
-        self.assertEqual(t1["status"], "searching")
-        pair_dup, _ = mm.join_queue(a1, "gen9ou", "ranked", [], timeout_sec=0.25)
-        self.assertIsNone(pair_dup)
+        # Intended matchmaking window is 30 seconds for real queue joins.
+        self.assertEqual(mm.QUEUE_TIMEOUT_SEC, 30.0)
 
-        # Incompatible format does NOT match!
-        pair_bad, _ = mm.join_queue(a2, "gen9nationaldex", "ranked", [], timeout_sec=1.0)
-        self.assertIsNone(pair_bad)
+        # Controlled clock: freeze pvp_matchmaker's monotonic clock inside this
+        # block so neither the incompatible-format join's stale sweep nor the
+        # background janitor thread (which also calls cleanup_expired every 1s)
+        # can consume the expired ticket before this test observes it.
+        t0 = time.monotonic()
 
-        # Timeout expires cleanly after window (NO fake bot match!)
-        time.sleep(0.35)
-        exp = mm.cleanup_expired()
-        self.assertTrue(any(e["account_id"] == a1["id"] for e in exp))
+        class _FrozenClock:
+            def monotonic(self):
+                return t0
+
+        with mock.patch.object(mm, "time", _FrozenClock()):
+            # Self-match prevented & duplicate queue returns existing ticket
+            pair, t1 = mm.join_queue(a1, "gen9ou", "ranked", [], timeout_sec=0.25)
+            self.assertIsNone(pair)
+            self.assertEqual(t1["status"], "searching")
+            pair_dup, _ = mm.join_queue(a1, "gen9ou", "ranked", [], timeout_sec=0.25)
+            self.assertIsNone(pair_dup)
+
+            # Incompatible format does NOT match!
+            pair_bad, _ = mm.join_queue(a2, "gen9nationaldex", "ranked", [], timeout_sec=1.0)
+            self.assertIsNone(pair_bad)
+
+            # Timeout expires cleanly after window (NO fake bot match!)
+            exp = mm.cleanup_expired(now=t0 + 0.35)
+            self.assertTrue(any(e["account_id"] == a1["id"] for e in exp))
 
         # Compatible format matches 2 real humans!
         mm.reset_queue()

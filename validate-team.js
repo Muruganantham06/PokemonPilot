@@ -1,4 +1,3 @@
-
 const fs = require("fs");
 const { TeamValidator } = require("pokemon-showdown");
 
@@ -13,9 +12,15 @@ function main() {
             throw new Error("A format and team array are required.");
         }
 
-        if (team.length !== 6) {
+        // Use format's maxTeamSize instead of hardcoding 6
+        const fmtData = TeamValidator.get(format);
+        const maxTeamSize = fmtData && fmtData.maxTeamSize
+            ? fmtData.maxTeamSize
+            : (format.maxTeamSize || 6);
+
+        if (team.length < 1 || team.length > maxTeamSize) {
             throw new Error(
-                `A team must contain exactly 6 Pokemon. Found: ${team.length}`
+                `A team must contain between 1 and ${maxTeamSize} Pokemon. Found: ${team.length}`
             );
         }
 
@@ -26,7 +31,8 @@ function main() {
             format,
             valid: !problems || problems.length === 0,
             problems: problems || [],
-            pokemon_count: team.length
+            pokemon_count: team.length,
+            maxTeamSize
         };
 
         process.stdout.write(JSON.stringify(result));
@@ -35,7 +41,8 @@ function main() {
         process.stdout.write(JSON.stringify({
             valid: false,
             error: error.message,
-            problems: []
+            problems: [],
+            maxTeamSize: 6
         }));
 
         process.exitCode = 1;
