@@ -67,9 +67,14 @@ button.danger{background:#5b2930;border-color:#9f4854;color:#ffd0d6}
   </section>
 
   <section class="box">
+    <div class="title">Live Discord Bot &amp; API Diagnostics</div>
+    <div id="botHealthBox" style="font-size:12px;color:var(--ps-muted)">Checking API configuration…</div>
+  </section>
+
+  <section class="box">
     <div class="title">Discord Bot Dual-Access Modes</div>
     <ul style="margin:0;padding-left:18px;line-height:1.8">
-      <li><b>Public Mode:</b> Anyone can invite PokémonPilot and use <code>/team-build</code>, <code>/replay-analyze</code>, <code>/damage-calc</code>, <code>/counter-team</code>, and more.</li>
+      <li><b>Public Mode:</b> Anyone can invite PokémonPilot and use <code>/team-build</code>, <code>/replay-analyze</code>, <code>/damage-calc</code>, <code>/pokemon</code>, <code>/import-pokepaste</code>, <code>/status</code>, and more.</li>
       <li><b>Private Mode:</b> Admins restrict access via <code>/server-settings</code>, <code>/server-roles</code>, and <code>/server-commands</code> (server-side verified).</li>
     </ul>
   </section>
@@ -96,6 +101,22 @@ async function unlinkAcc(revoke){
   if(!res.ok){showMsg(d.error||"Action failed.",false);return;}
   showMsg(`Done! Account status is now "${d.link_status}". Both accounts' saved data remain preserved.`,true);
 }
+(async () => {
+  const el = document.getElementById("botHealthBox");
+  if (!el) return;
+  try {
+    const r = await fetch("/api/discord/health");
+    const d = await r.json();
+    const badge = (ok, label) => `<span style="display:inline-block;padding:4px 9px;border-radius:999px;margin:2px 4px 2px 0;font-weight:bold;background:${ok?"#163d2c":"#472026"};color:${ok?"#8ef0be":"#ffadb9"};border:1px solid ${ok?"#2ea06c":"#9f3e4c"}">${ok?"✅":"⚠️"} ${label}</span>`;
+    el.innerHTML =
+      badge(d.ok, "API Online") +
+      badge(d.api_key_configured, "API Key Set") +
+      badge(d.passkey_configured, "Passkey Set") +
+      badge(d.oauth_configured, "OAuth 2.0 Set");
+  } catch {
+    el.textContent = "Could not load API health status.";
+  }
+})();
 window.addEventListener("pp:format-change",()=>{});
 </script>
 </body>

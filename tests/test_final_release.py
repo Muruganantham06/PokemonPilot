@@ -195,6 +195,34 @@ class TestFinalRelease(unittest.TestCase):
         norm = _canonicalize_paste_for_pokepaste(raw)
         self.assertIn("Urshi (Urshifu-Rapid-Strike) (M) @ Mystic's Water", norm)
 
+    def test_phase2_discord_sync_and_import_ui(self):
+        # Discord bot source contains upgraded commands & startup health check
+        bot_src = (Path(flask_app.app.root_path) / "discord_bot" / "bot.py").read_text(encoding="utf-8")
+        for tok in ('name="import-pokepaste"', 'name="status"', "get_pokemon_info", "create_pokepaste", "health_check"):
+            self.assertIn(tok, bot_src, f"Missing Discord bot upgrade: {tok}")
+
+        # Dynamic auto-sync discovers all downloaded stats JSONs
+        from engine.data_sync_service import get_sync_status
+        st = get_sync_status()
+        self.assertGreaterEqual(len(st["tracked_formats"]), 30)
+        self.assertIn("auto_sync_enabled", st)
+
+        # Team Builder Import Modal supports PokéPaste URL import
+        team_html = self.client.get("/team").get_data(as_text=True)
+        self.assertIn("importPokepasteUrl", team_html)
+        self.assertIn("/api/pokepaste/import", team_html)
+        self.assertIn('value="PokémonPilot"', team_html)
+
+        # Account page has live Discord health diagnostics; Settings has data sync button
+        acc_html = self.client.get("/account").get_data(as_text=True)
+        self.assertIn("/api/discord/health", acc_html)
+        set_html = self.client.get("/settings").get_data(as_text=True)
+        self.assertIn("triggerDataSync", set_html)
+        # Battle Assistant tab no longer says Overlay Settings
+        ba_html = self.client.get("/battle-assistant").get_data(as_text=True)
+        self.assertNotIn("Overlay Settings", ba_html)
+        self.assertIn("Manual Paste Guide", ba_html)
+
 
 if __name__ == "__main__":
     unittest.main()

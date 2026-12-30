@@ -117,6 +117,12 @@ app.register_blueprint(ba_bp)
 app.register_blueprint(pvp_bp)
 app.register_blueprint(intel_bp)
 
+try:
+    from engine.data_sync_service import start_auto_sync_scheduler
+    start_auto_sync_scheduler()
+except Exception:
+    pass
+
 import gzip
 import hashlib
 import hmac

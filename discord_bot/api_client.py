@@ -197,3 +197,19 @@ class PilotAPIClient:
             "team": team,
             "notes": notes,
         }, user_id=user_id, guild_id=guild_id)
+
+    def get_team_detail(self, team_id, user_id=""):
+        return self.request("GET", f"/api/teams/{int(team_id)}", user_id=user_id)
+
+    def health_check(self):
+        return self.request("GET", "/api/discord/health")
+
+    def import_pokepaste(self, url_or_id, format_id="gen9ou"):
+        return self.request("POST", "/api/pokepaste/import", {
+            "url": str(url_or_id or "").strip(),
+            "format": format_id,
+        })
+
+    def get_pokemon_info(self, format_id, species_name):
+        from urllib.parse import quote
+        return self.request("GET", f"/api/builder/suggestions/{quote(str(format_id))}/{quote(str(species_name))}")

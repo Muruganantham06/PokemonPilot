@@ -561,7 +561,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <button type="button" id="undoToolbarBtn" onclick="undoDelete()" disabled title="Undo deleted Pokémon (Ctrl+Z)">↶ Undo</button>
   <button onclick="clearTeam()" class="btn-danger">Clear</button>
   <span class="author-wrap">
-    Author: <input id="pasteAuthor" value="PokemonPilot" placeholder="PokemonPilot">
+    Author: <input id="pasteAuthor" value="PokémonPilot" placeholder="PokémonPilot">
   </span>
 </div>
 <div id="pokepasteBanner" class="banner" style="display:none"></div>
@@ -797,11 +797,15 @@ button:disabled{opacity:.55;cursor:not-allowed}
       <h3 style="margin:0;color:#fff">Import Pokémon Showdown Team</h3>
       <button type="button" onclick="closeImportModal()">×</button>
     </div>
-    <p style="margin:6px 0 0;font-size:12px;color:var(--ps-muted)">Paste any standard Showdown export (up to 6 Pokémon). Nicknames, shiny, EVs, IVs, Tera Types & moves are preserved.</p>
-    <textarea id="importPasteText" placeholder="Great Tusk @ Heavy-Duty Boots&#10;Ability: Protosynthesis&#10;Tera Type: Steel&#10;EVs: 252 Atk / 4 Def / 252 Spe&#10;Jolly Nature&#10;- Headlong Rush&#10;- Rapid Spin&#10;- Ice Spinner&#10;- Stealth Rock"></textarea>
+    <p style="margin:6px 0 0;font-size:12px;color:var(--ps-muted)">Import from a <b>PokéPaste link</b> OR paste any standard Showdown export (up to 6 Pokémon). Nicknames, shiny, EVs, IVs, Tera Types &amp; moves are preserved.</p>
+    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+      <input id="importPokepasteUrl" placeholder="https://pokepast.es/abc123def456 or paste ID..." style="flex:1;min-width:200px">
+      <button type="button" class="btn-primary" onclick="importPokepasteIntoBuilder()">↗ Import PokéPaste</button>
+    </div>
+    <textarea id="importPasteText" placeholder="Or paste Showdown text:&#10;Great Tusk @ Heavy-Duty Boots&#10;Ability: Protosynthesis&#10;Tera Type: Steel&#10;EVs: 252 Atk / 4 Def / 252 Spe&#10;Jolly Nature&#10;- Headlong Rush&#10;- Rapid Spin&#10;- Ice Spinner&#10;- Stealth Rock"></textarea>
     <div style="display:flex;gap:8px;justify-content:flex-end">
       <button type="button" onclick="closeImportModal()">Cancel</button>
-      <button type="button" class="btn-primary" onclick="submitImportTeam()">Import Team</button>
+      <button type="button" class="btn-primary" onclick="submitImportTeam()">Import Paste</button>
     </div>
   </div>
 </div>
@@ -1639,6 +1643,37 @@ async function submitImportTeam() {
     closeImportModal();
     render();
     toast(`Imported ${team.length} Pokémon!`);
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+async function importPokepasteIntoBuilder() {
+  const url = (document.getElementById("importPokepasteUrl")?.value || "").trim();
+  if (!url) { toast("Enter a PokéPaste URL or paste ID first.", true); return; }
+  const format = document.getElementById("format").value;
+  try {
+    const res = await fetch("/api/pokepaste/import", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ url, format }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "PokéPaste import failed");
+    team = (data.team || []).map(p => ({
+      ...p,
+      sprite: getSpriteSlug(p.name, p.sprite),
+      level: p.level || 100,
+    }));
+    selected = team.length ? 0 : -1;
+    undoStack = [];
+    updateUndoButtons();
+    localStorage.setItem("pokemonpilot-team", JSON.stringify({ format, team }));
+    document.getElementById("importPokepasteUrl").value = "";
+    closeImportModal();
+    if (typeof switchBuilderView === "function") switchBuilderView("editor");
+    render();
+    toast(`Imported ${team.length} Pokémon from PokéPaste!`);
   } catch (err) {
     toast(err.message, true);
   }

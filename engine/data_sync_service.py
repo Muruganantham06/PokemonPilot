@@ -105,14 +105,27 @@ def sync_single_dataset(format_id, dataset="stats", fetcher=None):
         return {"format": fmt, "dataset": dataset, "status": "failed_retained_previous", "error": str(exc), "retained_previous": current_path.exists()}
 
 
+def _discover_sync_formats():
+    stats_dir = DATA_DIR / "stats"
+    if stats_dir.exists():
+        found = sorted(p.stem for p in stats_dir.glob("*.json") if p.stem.startswith("gen"))
+        if found:
+            return found
+    return list(SYNC_FORMATS)
+
+
+_SCHEDULER_STARTED = False
+
+
 def run_sync_cycle(formats=None):
     global _RUNNING
     if _RUNNING:
         return {"status": "already_running", "results": []}
     _RUNNING = True
     try:
-        results = [sync_single_dataset(fmt, "stats") for fmt in (formats or SYNC_FORMATS)]
-        return {"status": "completed", "completed_at": _now_iso(), "results": results}
+        target_formats = list(formats) if formats else _discover_sync_formats()
+        results = [sync_single_dataset(fmt, "stats") for fmt in target_formats]
+        return {"status": "completed", "completed_at": _now_iso(), "count": len(results), "results": results}
     finally:
         _RUNNING = False
 
@@ -125,7 +138,41 @@ def start_sync_background(formats=None):
     return True
 
 
+def start_auto_sync_scheduler(interval_hours=None):
+    """Start an optional daemon thread that periodically refreshes Smogon usage stats (no-op unless POKEMONPILOT_AUTO_SYNC=1)."""
+    import os
+    import time
+
+    global _SCHEDULER_STARTED
+    if _SCHEDULER_STARTED:
+        return False
+    enabled = str(os.environ.get("POKEMONPILOT_AUTO_SYNC", "0")).strip().lower() in ("1", "true", "yes")
+    if not enabled:
+        return False
+    hours = float(interval_hours if interval_hours is not None else os.environ.get("POKEMONPILOT_AUTO_SYNC_HOURS", "24") or 24)
+    hours = max(1.0, min(168.0, hours))
+    _SCHEDULER_STARTED = True
+
+    def _loop():
+        time.sleep(20.0)  # Let web server boot cleanly first
+        while True:
+            try:
+                run_sync_cycle()
+            except Exception:
+                pass
+            time.sleep(hours * 3600.0)
+
+    threading.Thread(target=_loop, daemon=True, name="pp-auto-sync").start()
+    return True
+
+
 def get_sync_status(limit=25):
+    import os
+    enabled = str(os.environ.get("POKEMONPILOT_AUTO_SYNC", "0")).strip().lower() in ("1", "true", "yes")
+    try:
+        hours = float(os.environ.get("POKEMONPILOT_AUTO_SYNC_HOURS", "24") or 24)
+    except ValueError:
+        hours = 24.0
     with _SYNC_LOCK:
         conn = _connect()
         try:
@@ -135,7 +182,10 @@ def get_sync_status(limit=25):
             ).fetchone()
             return {
                 "running": _RUNNING,
-                "tracked_formats": SYNC_FORMATS,
+                "auto_sync_enabled": enabled,
+                "scheduler_started": _SCHEDULER_STARTED,
+                "interval_hours": hours,
+                "tracked_formats": _discover_sync_formats(),
                 "source": "data.pkmn.cc (Smogon Usage Statistics)",
                 "last_successful_update": dict(last_ok) if last_ok else None,
                 "history": [dict(r) for r in logs],

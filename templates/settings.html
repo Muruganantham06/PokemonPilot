@@ -95,6 +95,14 @@ th{background:#303d52;color:#dce8fa;font-size:10.5px;text-transform:uppercase}
   </section>
 
   <section class="box">
+    <div class="title">Smogon &amp; Showdown Auto-Update Data Sync</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+      <div id="syncStatusText" style="font-size:12px;color:var(--ps-muted)">Loading sync status…</div>
+      <button type="button" class="primary" style="margin-top:0" onclick="triggerDataSync()">↻ Refresh Smogon Data Now</button>
+    </div>
+  </section>
+
+  <section class="box">
     <div class="title">Platform Recognition & Execution Adapters</div>
     <table>
       <thead><tr><th>Adapter</th><th>Recognition</th><th>Can Auto-Act?</th><th>Status</th><th>Notes</th></tr></thead>
@@ -160,7 +168,29 @@ function saveSettings() {
       <td>${a.notes}</td>
     </tr>
   `).join("");
+  refreshSyncStatus();
 })();
+async function refreshSyncStatus() {
+  const el = document.getElementById("syncStatusText");
+  if (!el) return;
+  try {
+    const d = await (await fetch("/api/battle-assistant/data-sync/status")).json();
+    const last = d.last_successful_update ? `${d.last_successful_update.format_id} (${d.last_successful_update.created_at.slice(0,16).replace("T"," ")})` : "Built-in snapshots active";
+    el.textContent = `${(d.tracked_formats || []).length} formats tracked · Auto-sync: ${d.auto_sync_enabled ? `ON (every ${d.interval_hours || 24}h)` : "Manual"} · Last update: ${last}`;
+  } catch {
+    el.textContent = "Could not load sync status.";
+  }
+}
+async function triggerDataSync() {
+  const el = document.getElementById("syncStatusText");
+  if (el) el.textContent = "Starting Smogon usage stats refresh in background…";
+  try {
+    await fetch("/api/battle-assistant/data-sync/run", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({}) });
+    setTimeout(refreshSyncStatus, 2500);
+  } catch {
+    if (el) el.textContent = "Sync trigger failed.";
+  }
+}
 window.addEventListener("pp:formats-ready", () => {
   const sel = document.getElementById("defFormat");
   if (!window.PPFormats || !sel) return;

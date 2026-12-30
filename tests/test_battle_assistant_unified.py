@@ -169,7 +169,7 @@ class TestUnifiedBattleAssistant(unittest.TestCase):
         r = self.client.get("/battle-assistant")
         self.assertEqual(r.status_code, 200)
         html = r.get_data(as_text=True)
-        for sec in ("1. Session Setup", "2. My Team", "3. Battle Log", "4. Current Battle", "5. Recommended Moves", "6. Damage Analysis", "7. Opponent Intelligence", "8. Overlay Settings", "9. Session History"):
+        for sec in ("1. Session Setup", "2. My Team", "3. Battle Log", "4. Current Battle", "5. Recommended Moves", "6. Damage Analysis", "7. Opponent Intelligence", "8. Manual Paste Guide", "9. Session History"):
             self.assertIn(sec, html)
 
 

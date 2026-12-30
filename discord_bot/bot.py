@@ -139,6 +139,15 @@ class PilotBot(commands.Bot):
 
     async def setup_hook(self):
         await self.tree.sync()
+        try:
+            health = self.api.health_check()
+            print(
+                f"[PokémonPilot Bot] API connected | api_key={health.get('api_key_configured')} "
+                f"| passkey={health.get('passkey_configured')} | oauth={health.get('oauth_configured')}",
+                flush=True,
+            )
+        except Exception as exc:
+            print(f"[PokémonPilot Bot] WARNING: Could not reach API at {self.api.base_url}: {exc}", flush=True)
 
     async def guard(self, interaction: discord.Interaction, command_name: str) -> bool:
         """Server-side authorization + per-user/per-server rate limit check via shared API."""
@@ -311,11 +320,80 @@ def build_bot(api_client: PilotAPIClient | None = None) -> PilotBot:
         except PilotAPIError as e:
             await interaction.response.send_message(f"Error: {e}", ephemeral=True)
 
-    @bot.tree.command(name="pokemon", description="Inspect a Pokémon's format rules/usage info")
+    def _format_showdown_paste(team_list):
+        blocks = []
+        for p in team_list or []:
+            sp = str(p.get("species") or p.get("name") or "").strip()
+            if not sp:
+                continue
+            item = str(p.get("item") or "").strip()
+            head = f"{sp} @ {item}" if item else sp
+            lines = [head]
+            if p.get("ability"):
+                lines.append(f"Ability: {p['ability']}")
+            if p.get("teraType") or p.get("tera"):
+                lines.append(f"Tera Type: {p.get('teraType') or p.get('tera')}")
+            evs = p.get("evs") or {}
+            if isinstance(evs, dict) and any(int(v or 0) > 0 for v in evs.values()):
+                ev_map = [("hp", "HP"), ("atk", "Atk"), ("def", "Def"), ("spa", "SpA"), ("spd", "SpD"), ("spe", "Spe")]
+                parts = [f"{int(evs.get(k, 0) or 0)} {lbl}" for k, lbl in ev_map if int(evs.get(k, 0) or 0) > 0]
+                if parts:
+                    lines.append("EVs: " + " / ".join(parts))
+            if p.get("nature"):
+                lines.append(f"{p['nature']} Nature")
+            for mv in (p.get("moves") or [])[:4]:
+                if str(mv or "").strip():
+                    lines.append(f"- {str(mv).strip()}")
+            blocks.append("\n".join(lines))
+        return "\n\n".join(blocks)
+
+    @bot.tree.command(name="pokemon", description="Show top Smogon items, abilities, moves & spreads for a Pokémon")
     async def pokemon_cmd(interaction: discord.Interaction, name: str, format: str = "gen9ou"):
         if not await bot.guard(interaction, "pokemon"):
             return
-        await interaction.response.send_message(f"Open **{name}** in the Team Builder / Damage Calculator: {web_base}/team", ephemeral=True)
+        await interaction.response.defer(ephemeral=True)
+        try:
+            info = bot.api.get_pokemon_info(format, name)
+            embed = discord.Embed(title=f"📊 {name} — {format}", color=0x38BDF8)
+            items = ", ".join(f"{x['name']} ({x['pct']}%)" for x in (info.get("items") or [])[:5])
+            abils = ", ".join(f"{x['name']} ({x.get('pct', 0)}%)" for x in (info.get("abilities") or [])[:3])
+            moves = ", ".join(f"{x['name']} ({x['pct']}%)" for x in (info.get("moves") or [])[:8])
+            spreads = "\n".join(f"• {x['label']} ({x['pct']}%)" for x in (info.get("spreads") or [])[:3])
+            teras = ", ".join(f"{x['name']} ({x['pct']}%)" for x in (info.get("tera_types") or [])[:4])
+            embed.add_field(name="Top Items", value=items or "No usage data", inline=False)
+            embed.add_field(name="Abilities", value=abils or "—", inline=False)
+            embed.add_field(name="Common Moves", value=moves or "—", inline=False)
+            if spreads:
+                embed.add_field(name="Popular Spreads", value=spreads, inline=False)
+            if teras:
+                embed.add_field(name="Tera Types", value=teras, inline=False)
+            embed.set_footer(text=f"Build full sets at {web_base}/team")
+            await interaction.followup.send(embed=embed, ephemeral=True)
+        except PilotAPIError as e:
+            await interaction.followup.send(f"Could not fetch stats for **{name}** in `{format}`: {e}\nOpen Team Builder: {web_base}/team", ephemeral=True)
+
+    @bot.tree.command(name="import-pokepaste", description="Import a public pokepast.es link straight into your saved teams")
+    async def import_pokepaste_cmd(interaction: discord.Interaction, url: str, name: str = "Imported PokéPaste", format: str = "gen9ou"):
+        if not await bot.guard(interaction, "import-pokepaste"):
+            return
+        await interaction.response.defer(ephemeral=True)
+        try:
+            imp = bot.api.import_pokepaste(url, format_id=format)
+            saved = bot.api.save_user_team(
+                user_id=interaction.user.id,
+                username=interaction.user.name,
+                guild_id=str(interaction.guild_id or ""),
+                name=name,
+                format_id=format,
+                team=imp.get("team") or [],
+            )
+            mons = ", ".join(m.get("species") or m.get("name", "") for m in (imp.get("team") or []))
+            await interaction.followup.send(
+                f"✅ Imported **{saved['team']['name']}** (`#{saved['team']['id']}`, {imp.get('count', 0)} Pokémon) into `{format}`!\n{mons}",
+                ephemeral=True,
+            )
+        except PilotAPIError as e:
+            await interaction.followup.send(f"Import failed: {e}", ephemeral=True)
 
     @bot.tree.command(name="my-teams", description="View your saved PokémonPilot teams")
     async def my_teams(interaction: discord.Interaction):
@@ -343,16 +421,45 @@ def build_bot(api_client: PilotAPIClient | None = None) -> PilotBot:
         except PilotAPIError as e:
             await interaction.response.send_message(f"Error: {e}", ephemeral=True)
 
-    @bot.tree.command(name="export-team", description="Export one of your saved teams as Showdown paste")
+    @bot.tree.command(name="export-team", description="Export one of your saved teams as Showdown paste + PokéPaste link")
     async def export_team(interaction: discord.Interaction, team_id: int):
         if not await bot.guard(interaction, "export-team"):
             return
+        await interaction.response.defer(ephemeral=True)
         try:
-            res = bot.api.request("GET", f"/api/teams/{team_id}", user_id=interaction.user.id)
-            mons = ", ".join(m.get("name") or m.get("species", "") for m in (res.get("team") or []))
-            await interaction.response.send_message(f"**{res.get('name')}** (`{res.get('format')}`): {mons}\nManage full paste at {web_base}/team", ephemeral=True)
+            res = bot.api.get_team_detail(team_id, user_id=interaction.user.id)
+            paste = _format_showdown_paste(res.get("team") or [])
+            pp_url = ""
+            if paste:
+                try:
+                    pp = bot.api.create_pokepaste(paste, title=res.get("name") or "PokémonPilot Team", author="PokémonPilot")
+                    pp_url = pp.get("url") or ""
+                except PilotAPIError:
+                    pass
+            msg = f"**{res.get('name')}** (`{res.get('format')}`)"
+            if pp_url:
+                msg += f"\nPokéPaste (Author: PokémonPilot): {pp_url}"
+            msg += f"\n```\n{_trim(paste, 1650)}\n```"
+            await interaction.followup.send(msg, ephemeral=True)
         except PilotAPIError as e:
-            await interaction.response.send_message(f"Error: {e}", ephemeral=True)
+            await interaction.followup.send(f"Error: {e}", ephemeral=True)
+
+    @bot.tree.command(name="status", description="Check PokémonPilot API, passkey, and format registry status")
+    async def status_cmd(interaction: discord.Interaction):
+        await interaction.response.defer(ephemeral=True)
+        try:
+            health = bot.api.health_check()
+            fmts = bot.api.list_formats()
+            embed = discord.Embed(title="🩺 PokémonPilot Bot Status", color=0x10B981)
+            embed.add_field(name="API Connection", value="✅ Online", inline=True)
+            embed.add_field(name="Verified Formats", value=str(fmts.get("totalFormats", "?")), inline=True)
+            embed.add_field(name="API Key Configured", value="✅ Yes" if health.get("api_key_configured") else "⚠️ Unset", inline=True)
+            embed.add_field(name="Passkey Configured", value="✅ Yes" if health.get("passkey_configured") else "⚠️ Unset", inline=True)
+            embed.add_field(name="OAuth2 Configured", value="✅ Yes" if health.get("oauth_configured") else "⚠️ Unset", inline=True)
+            embed.add_field(name="Website", value=web_base, inline=False)
+            await interaction.followup.send(embed=embed, ephemeral=True)
+        except PilotAPIError as e:
+            await interaction.followup.send(f"❌ API unreachable at `{web_base}`: {e}", ephemeral=True)
 
     @bot.tree.command(name="account", description="View Discord-only or linked PokémonPilot website account status")
     async def account_cmd(interaction: discord.Interaction):
@@ -385,8 +492,8 @@ def build_bot(api_client: PilotAPIClient | None = None) -> PilotBot:
             "**PokémonPilot Bot Commands**\n"
             "• First time here? Run `/verify` with your private passkey to activate access (one-time setup).\n"
             "• `/team-build`, `/team-analyze`, `/improve-team`, `/counter-team`\n"
-            "• `/replay-analyze`, `/damage-calc`, `/pokemon`, `/formats`\n"
-            "• `/my-teams`, `/import-team`, `/export-team`, `/account`, `/settings`\n"
+            "• `/replay-analyze`, `/damage-calc`, `/pokemon`, `/formats`, `/status`\n"
+            "• `/my-teams`, `/import-team`, `/import-pokepaste`, `/export-team`, `/account`, `/settings`\n"
             "• Admin: `/server-settings`, `/server-roles`, `/server-commands`, `/server-info`\n"
             f"Website: {web_base}"
         )
